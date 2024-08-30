@@ -1,10 +1,11 @@
-import {defineConfig} from '@tarojs/cli';
+import { defineConfig } from '@tarojs/cli';
+import path from 'path';
 
 import devConfig from './dev';
 import prodConfig from './prod';
 
 // https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
-export default defineConfig(async (merge, {command, mode}) => {
+export default defineConfig(async (merge, { command, mode }) => {
   const baseConfig = {
     projectName: 'qflow',
     date: '2024-8-28',
@@ -25,6 +26,9 @@ export default defineConfig(async (merge, {command, mode}) => {
         }
       ]
     ],
+    alias: {
+      '@': path.resolve(__dirname, '..', 'src')
+    },
     defineConstants: {},
     copy: {
       patterns: [],

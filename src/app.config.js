@@ -1,13 +1,15 @@
 export default defineAppConfig({
   pages: [
+    'components/RemoteSelectPage/index',
     'pages/index/index',
     'pages/detail/index',
-    'pages/handle/index'
+    'pages/handle/index',
+    'pages/new/index'
   ],
   window: {
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#fff',
-    navigationBarTitleText: 'WeChat',
+    navigationBarTitleText: 'Lark',
     navigationBarTextStyle: 'black'
   }
 })

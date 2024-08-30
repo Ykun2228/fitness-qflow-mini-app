@@ -1,29 +1,35 @@
-import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
+import { useState, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 import Taro from '@tarojs/taro';
-import { View, Text, Input, ScrollView, Skeleton } from '@tarojs/components';
-import request from '../../utils/request';
+import { View, Text, Input, ScrollView, Skeleton, Button, Form } from '@tarojs/components';
+import { debounce } from 'lodash';
+import request from '@/utils/request';
+import FormComponent from '@/components/FormComponent';
+import Context from '@/components/FormComponent/Context';
 import './index.scss';
 
 export default function HandlePage(props) {
   const formRef = useRef();
+  const taskRef = useRef(null);
   const [data, setData] = useState({});
   const [components, setComponents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [remoteOptionContext, setRemoteOptionContext] = useState({});
+  const [values, setValues] = useState({});
 
   const loadData = () => {
     setLoading(true);
-    Request.post('/qflow/order/toHandle', {
-      orderId: props.orderId,
-      taskOrderId: props.taskOrderId,
-      operateType: props.operateType
-    })
+    request
+      .post('/qflow/order/toHandle', {
+        orderId: taskRef.current.orderId,
+        taskOrderId: taskRef.current.taskOrderId,
+        operateType: taskRef.current.operateType
+      })
       .then((res) => {
         const d = res.data?.data;
         setData(d);
         setComponents(d?.formSchema?.components || []);
         setLoading(false);
-
+        console.log(d?.formSchema?.components);
         const initData = d?.initData || {};
         if (formRef.current) {
           const values = {};
@@ -46,7 +52,8 @@ export default function HandlePage(props) {
               }
             }
           });
-          formRef.current.setFieldsValue(values);
+          // formRef.current.setFieldsValue(values);
+          setValues(values);
         }
 
         setRemoteOptionContext({
@@ -54,13 +61,13 @@ export default function HandlePage(props) {
           flowVersion: d?.flowVersion,
           taskNodeId: d?.taskNodeId,
           taskOrderId: d?.taskOrderId,
-          operateType: props.operateType,
+          operateType: taskRef.current.operateType,
           formData: {
             values: makeValues(d?.formSchema?.components || [], {})
           }
         });
 
-        loadDraft();
+        // loadDraft();
       })
       .catch((e) => {
         setLoading(false);
@@ -68,62 +75,70 @@ export default function HandlePage(props) {
   };
 
   const loadDraft = () => {
-    if (props.taskOrderId) {
-      Request.post(`/qflow/order/draft/task/query/v1`, {
-        orderId: props.orderId,
-        taskOrderId: props.taskOrderId,
-        operateType: props.operateType
-      }).then((res) => {
-        const draftData = res.data.data;
-        if (draftData) {
-          Modal.confirm({
-            title: '草稿提示',
-            content: '检测到有未提交的草稿，是否继续编辑？',
-            okText: '继续编辑',
-            cancelText: '删除草稿',
-            onOk() {
-              const formData = draftData?.formData?.values;
-              const values = {};
-              formData?.forEach((value) => {
-                const fieldId = value.fieldId;
+    if (taskRef.current.taskOrderId) {
+      request
+        .post(`/qflow/order/draft/task/query/v1`, {
+          orderId: taskRef.current.orderId,
+          taskOrderId: taskRef.current.taskOrderId,
+          operateType: taskRef.current.operateType
+        })
+        .then((res) => {
+          const draftData = res.data.data;
+          if (draftData) {
+            Modal.confirm({
+              title: '草稿提示',
+              content: '检测到有未提交的草稿，是否继续编辑？',
+              okText: '继续编辑',
+              cancelText: '删除草稿',
+              onOk() {
+                const formData = draftData?.formData?.values;
+                const values = {};
+                formData?.forEach((value) => {
+                  const fieldId = value.fieldId;
 
-                if (value.children) {
-                  values[fieldId] = [];
-                  value.children.forEach((subValue, i) => {
-                    values[fieldId][i] = {};
-                    const subValues = subValue.values;
-                    subValues?.forEach((subValue) => {
-                      const subFieldId = subValue.fieldId;
-                      values[fieldId][i][subFieldId] = subValue.value;
+                  if (value.children) {
+                    values[fieldId] = [];
+                    value.children.forEach((subValue, i) => {
+                      values[fieldId][i] = {};
+                      const subValues = subValue.values;
+                      subValues?.forEach((subValue) => {
+                        const subFieldId = subValue.fieldId;
+                        values[fieldId][i][subFieldId] = subValue.value;
+                      });
                     });
+                  } else {
+                    values[fieldId] = value.value;
+                  }
+                });
+                console.log(values);
+                formRef.current.setFieldsValue(values);
+              },
+              onCancel() {
+                request
+                  .post(`/qflow/order/draft/task/clear/v1`, {
+                    orderId: taskRef.current.orderId,
+                    taskOrderId: taskRef.current.taskOrderId,
+                    operateType: taskRef.current.operateType
+                  })
+                  .then(() => {
+                    // message.success('草稿已删除');
                   });
-                } else {
-                  values[fieldId] = value.value;
-                }
-              });
-              console.log(values);
-              formRef.current.setFieldsValue(values);
-            },
-            onCancel() {
-              Request.post(`/qflow/order/draft/task/clear/v1`, {
-                orderId: props.orderId,
-                taskOrderId: props.taskOrderId,
-                operateType: props.operateType
-              }).then(() => {
-                message.success('草稿已删除');
-              });
-            }
-          });
-        }
-      });
+              }
+            });
+          }
+        });
     }
   };
 
-  useEffect(() => {
-    if (props.open) {
-      loadData();
-    }
-  }, [props.open]);
+  Taro.useLoad((options) => {
+    taskRef.current = {
+      orderId: parseInt(options.orderId, 10),
+      taskOrderId: options.taskOrderId,
+      operateType: options.operateType
+    };
+
+    loadData();
+  });
 
   const makeValues = (components, formData) => {
     const values = [];
@@ -159,16 +174,16 @@ export default function HandlePage(props) {
       flowVersion: data.flowVersion,
       orderId: data.orderId,
       taskOrderId: data.taskOrderId,
-      operateType: props.operateType,
+      operateType: taskRef.current.operateType,
       formData: {
         values: makeValues(components, formData)
       }
     };
 
-    Request.post('/qflow/order/handle', postData).then((res) => {
-      message.success(`操作成功`);
-      props.onClose();
-      props.onDone(props.operateType);
+    request.post('/qflow/order/handle', postData).then((res) => {
+      // message.success(`操作成功`);
+      taskRef.current.onClose();
+      taskRef.current.onDone(taskRef.current.operateType);
     });
   };
 
@@ -182,16 +197,16 @@ export default function HandlePage(props) {
           values: makeValues(data.components, data.formData)
         }
       };
-      Request.post('/qflow/order/draft/task/save/v1', postData).then((res) => {});
+      request.post('/qflow/order/draft/task/save/v1', postData).then((res) => {});
     }, 2000),
     []
   );
 
   const onFormChange = (changedValues, formData) => {
     saveDraft({
-      orderId: props.orderId,
-      taskOrderId: props.taskOrderId,
-      operateType: props.operateType,
+      orderId: taskRef.current.orderId,
+      taskOrderId: taskRef.current.taskOrderId,
+      operateType: taskRef.current.operateType,
       formData,
       components
     });
@@ -201,32 +216,37 @@ export default function HandlePage(props) {
       flowVersion: data.flowVersion,
       taskNodeId: data.taskNodeId,
       taskOrderId: data.taskOrderId,
-      operateType: props.operateType,
+      operateType: taskRef.current.operateType,
       formData: {
         values: makeValues(components, formData)
       }
     });
   };
+  console.log(123, components);
+
+  const onSubmit = (e, a) => {
+    // e.preventDefault();
+    console.log(e, a);
+  };
+
+  const onChange = (value, name) => {
+    console.log(value, name);
+    return;
+    setValues((prevValues) => ({
+      ...prevValues,
+      [name]: value
+    }));
+    onFormChange({ [name]: value }, { ...values, [name]: value });
+  };
 
   return (
     <Context.Provider value={{ remoteOptionContext }}>
-      <Form
-        ref={formRef}
-        layout="vertical"
-        labelCol={{ span: 24 }}
-        wrapperCol={{ span: 24 }}
-        initialValues={{}}
-        onValuesChange={onFormChange}
-        onFinish={onSave}>
+      <Form className="qf-form" ref={formRef} onSubmit={onSubmit}>
         {components.map((item) => (
-          <FormComponent key={item.fieldId} config={item} />
+          <FormComponent key={item.fieldId} config={item} value={values?.[item.fieldId]} onChange={onChange} />
         ))}
-        <Button type="primary" htmlType="submit">
-          确认
-        </Button>
+        <Button type="submit">确认</Button>
       </Form>
     </Context.Provider>
   );
 }
-
-export default HandlePage;

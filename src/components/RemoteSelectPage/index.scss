@@ -1,0 +1,97 @@
+.task-center {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.header {
+  padding: 0 20rpx 20rpx 20rpx;
+  flex-shrink: 0;
+}
+
+.tabs {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 20rpx;
+  overflow: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tab {
+  flex-shrink: 0;
+  background: #f5f5f5;
+  height: 64rpx;
+  border-radius: 32rpx;
+  font-size: 24rpx;
+  line-height: 64rpx;
+  padding: 0 20rpx;
+  margin-right: 20rpx;
+}
+
+.tab-selected {
+  background: rgba(42, 130, 228, 0.25);
+  color: #2a82e4;
+}
+
+.tab-count {
+  color: #ff0000;
+}
+
+.search-input {
+  background: #f5f5f5;
+  border-radius: 32rpx;
+  padding: 0 20rpx;
+  font-size: 24rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+}
+
+.task-list {
+  background: #f5f5f5;
+  flex-grow: 1;
+  overflow: auto;
+
+  .task-item {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+  }
+
+  .task-type {
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .task-node,
+  .task-initiator,
+  .task-time {
+    font-size: 16px;
+    margin-top: 5px;
+  }
+}
+
+.qf-task-item {
+  font-size: 28rpx;
+  height: 150rpx;
+  padding: 20rpx 30rpx;
+  overflow: hidden;
+  border-top: 1px solid #e5e5e5;
+  border-left: 3px solid transparent;
+  cursor: default;
+  background: #fff;
+}
+
+.qf-task-item-caption {
+  color: #999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qf-task-item-selected {
+  border-left: 3px solid #2a82e4;
+  background: #fff;
+}

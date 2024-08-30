@@ -1,0 +1,79 @@
+'use client';
+import React, { useState, useEffect } from 'react';
+import { Checkbox, CheckboxGroup, Label } from '@tarojs/components';
+import { AtCheckbox } from 'taro-ui';
+import request from '@/utils/request';
+
+export default function FlowCheckbox(props) {
+  const {
+    type,
+    fieldId,
+    name,
+    title,
+    desc,
+    state,
+    dataSource,
+    inputConfig,
+    defaultValueRule,
+    validation,
+    showHidden,
+    advanced,
+    scan,
+    children
+  } = props.config;
+
+  const [options, setOptions] = useState([]);
+  const [defaultValue, setDefaultValue] = useState(null);
+
+  useEffect(() => {
+    if (dataSource?.type === 'custom') {
+      setOptions(
+        dataSource?.options?.map((option) => {
+          return {
+            label: option.label,
+            value: option.value
+          };
+        })
+      );
+      setDefaultValue(dataSource?.options?.filter((option) => option.selected)?.map((option) => option.value));
+    } else if (dataSource?.type === 'gateWay') {
+      request.get(dataSource.url, {}).then((res) => {
+        const data = res.data?.data;
+        setOptions(data || []);
+      });
+    }
+  }, [dataSource]);
+
+  const onChange = (e) => {
+    const values = e.target.value;
+    const selectedOptions = options.filter((option) => values.includes(option.value));
+    if (selectedOptions?.length) {
+      props.onChange({
+        options: selectedOptions
+      });
+    } else {
+      props.onChange(null);
+    }
+  };
+
+  const componentProps = {
+    value: (props.value?.options ? props.value?.options?.map((option) => option.value) : defaultValue) || null,
+    onChange: onChange,
+    disabled: state === 'disabled',
+    readOnly: state === 'readonly'
+  };
+
+  return (
+    <CheckboxGroup onChange={onChange}>
+      {options.map((item, i) => {
+        return (
+          <Label for={i} key={i}>
+            <Checkbox value={item.value} checked={props.value?.options?.find((option) => option.value === item.value)}>
+              {item.label}
+            </Checkbox>
+          </Label>
+        );
+      })}
+    </CheckboxGroup>
+  );
+}

@@ -62,7 +62,6 @@ const TaskDetail = (props) => {
   const { task } = props;
   const [data, setData] = useState({});
   const [operateType, setOperateType] = useState('');
-  const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isSubFlowDrawerOpen, setIsSubFlowDrawerOpen] = useState(false);
   const [subFlowTaskOrderId, setSubFlowTaskOrderId] = useState(null);
@@ -183,11 +182,13 @@ const TaskDetail = (props) => {
           });
       } else if (operateType === 'applySubFlow') {
         Taro.navigateTo({
-          url: `/user/flow/new?flowCode=${button.subFlowCode}&parentOrderId=${taskRef.current?.orderId}`
+          url: `/pages/handle/index?flowCode=${button.subFlowCode}&parentOrderId=${taskRef.current?.orderId}`
         });
       } else {
         setOperateType(operateType);
-        setOpen(true);
+        Taro.navigateTo({
+          url: `/pages/handle/index?orderId=${taskRef.current?.orderId}&taskOrderId=${taskRef.current?.taskOrderId}&operateType=${operateType}`
+        });
       }
     },
     [onDone]
