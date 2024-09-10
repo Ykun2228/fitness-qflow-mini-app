@@ -1,4 +1,3 @@
-'use client';
 import React, { useState, useEffect } from 'react';
 import Taro from '@tarojs/taro';
 import { View, Button } from '@tarojs/components';
@@ -55,12 +54,9 @@ export default function FlowImageUpload(props) {
       props.onChange({
         urls: newData
       });
-
-      // message.success('上传成功');
     } catch (error) {
       console.error(error);
       onError(error);
-      // message.error('上传失败');
     }
   };
 
@@ -95,9 +91,9 @@ export default function FlowImageUpload(props) {
 
   const chooseImage = () => {
     Taro.chooseImage({
-      count: 1, // 最多可以选择的图片张数
-      sizeType: ['compressed'], // 可以指定是原图还是压缩图，默认二者都有
-      sourceType: ['album', 'camera'], // 可以指定来源是相册还是相机，默认二者都有
+      count: 1,
+      sizeType: ['compressed'],
+      sourceType: ['album', 'camera'],
       success: (res) => {
         const tempFilePaths = res.tempFilePaths;
         this.setState({
@@ -107,5 +103,9 @@ export default function FlowImageUpload(props) {
     });
   };
 
-  return <Button onClick={chooseImage}>选择图片</Button>;
+  return (
+    <View style={{ width: 80, height: 80, border: '1px solid #eee' }}>
+      <Button onClick={chooseImage}>选择图片</Button>
+    </View>
+  );
 }

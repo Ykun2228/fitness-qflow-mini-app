@@ -42,7 +42,7 @@ export default function FlowDatePicker(props) {
 
   return (
     <Picker mode="date" {...componentProps}>
-      <View style={{ border: '1px solid #eee', padding: 5 }}>{props.value?.text || '请选择'}</View>
+      <View className="qf-input">{props.value?.text || '请选择'}</View>
     </Picker>
   );
 }

@@ -8,6 +8,7 @@ import Context from '@/components/FormComponent/Context';
 import './index.scss';
 
 export default function NewTaskPage(props) {
+  console.log(props);
   const formRef = useRef();
   const taskRef = useRef(null);
   const [data, setData] = useState({});
@@ -16,11 +17,11 @@ export default function NewTaskPage(props) {
   const [remoteOptionContext, setRemoteOptionContext] = useState({});
   const [values, setValues] = useState({});
 
-  const loadData = () => {
+  const loadData = (flowCode) => {
     setLoading(true);
     request
       .post('/qflow/order/toApply', {
-        flowCode: '1355000002'
+        flowCode: flowCode
       })
       .then((res) => {
         const d = res.data?.data;
@@ -28,66 +29,56 @@ export default function NewTaskPage(props) {
         setComponents(d?.formSchema?.components || []);
         setLoading(false);
         const initData = d?.initData || {};
-        if (formRef.current) {
-          const values = {};
-          Object.keys(initData).forEach((key) => {
-            const v = initData[key];
-            if (v.childrenValues) {
-              const component = components.find((c) => c.fieldId === key);
-              if (component && component.type === 'group') {
-                values[key] = {};
-                const childrenValues = v.childrenValues[0];
-                Object.keys(childrenValues || {}).forEach((ckey) => {
-                  const v = childrenValues[ckey];
-                  values[key][ckey] = v.initValues ? v.initValues : v.defaultValues ? v.defaultValues : null;
-                });
-              }
-            } else {
-              values[key] = v.initValues ? v.initValues : v.defaultValues ? v.defaultValues : null;
-              if (values[key]?.text === null) {
-                values[key] = null;
-              }
+        const values = {};
+        Object.keys(initData).forEach((key) => {
+          const v = initData[key];
+          if (v.childrenValues) {
+            const component = components.find((c) => c.fieldId === key);
+            if (component && component.type === 'group') {
+              values[key] = {};
+              const childrenValues = v.childrenValues[0];
+              Object.keys(childrenValues || {}).forEach((ckey) => {
+                const v = childrenValues[ckey];
+                values[key][ckey] = v.initValues ? v.initValues : v.defaultValues ? v.defaultValues : null;
+              });
             }
-          });
-          // formRef.current.setFieldsValue(values);
-          setValues(values);
-        }
+          } else {
+            values[key] = v.initValues ? v.initValues : v.defaultValues ? v.defaultValues : null;
+            if (values[key]?.text === null) {
+              values[key] = null;
+            }
+          }
+        });
+        setValues(values);
 
         setRemoteOptionContext({
-          flowCode: d?.flowCode,
-          flowVersion: d?.flowVersion,
-          taskNodeId: d?.taskNodeId,
-          taskOrderId: d?.taskOrderId,
-          operateType: taskRef.current.operateType,
+          flowCode: res.data.data.flowCode,
+          flowVersion: res.data.data.flowVersion,
           formData: {
-            values: makeValues(d?.formSchema?.components || [], {})
+            values: makeValues(components, {})
           }
         });
 
-        // loadDraft();
+        loadDraft(flowCode);
       })
       .catch((e) => {
         setLoading(false);
       });
   };
 
-  const loadDraft = () => {
-    if (taskRef.current.taskOrderId) {
-      request
-        .post(`/qflow/order/draft/apply/query/v1`, {
-          orderId: taskRef.current.orderId,
-          taskOrderId: taskRef.current.taskOrderId,
-          operateType: taskRef.current.operateType
-        })
-        .then((res) => {
-          const draftData = res.data.data;
-          if (draftData) {
-            Modal.confirm({
-              title: '草稿提示',
-              content: '检测到有未提交的草稿，是否继续编辑？',
-              okText: '继续编辑',
-              cancelText: '删除草稿',
-              onOk() {
+  const loadDraft = (flowCode) => {
+    if (flowCode) {
+      request.post(`/qflow/order/draft/apply/query/v1`, { flowCode: flowCode }).then((res) => {
+        const draftData = res.data.data;
+        if (draftData) {
+          Taro.showModal({
+            title: '草稿提示',
+            content: '检测到有未提交的草稿，是否继续编辑？',
+            showCancel: true,
+            cancelText: '删除草稿',
+            confirmText: '继续编辑',
+            success: function (res) {
+              if (res.confirm) {
                 const formData = draftData?.formData?.values;
                 const values = {};
                 formData?.forEach((value) => {
@@ -108,37 +99,26 @@ export default function NewTaskPage(props) {
                   }
                 });
                 console.log(values);
-                formRef.current.setFieldsValue(values);
-              },
-              onCancel() {
+                setValues(values);
+              } else if (res.cancel) {
                 request
-                  .post(`/qflow/order/draft/task/clear/v1`, {
-                    orderId: taskRef.current.orderId,
-                    taskOrderId: taskRef.current.taskOrderId,
-                    operateType: taskRef.current.operateType
-                  })
+                  .post(`/qflow/order/draft/apply/clear/v1?flowCode=${flowCode}`, { flowCode: flowCode })
                   .then(() => {
-                    // message.success('草稿已删除');
+                    message.success('草稿已删除');
                   });
               }
-            });
-          }
-        });
+            }
+          });
+        }
+      });
     }
   };
 
   Taro.useLoad((options) => {
-    taskRef.current = {
-      orderId: parseInt(options.orderId, 10),
-      taskOrderId: options.taskOrderId,
-      operateType: options.operateType
-    };
-
-    loadData();
+    loadData(options.flowCode);
   });
 
   const makeValues = (components, formData) => {
-    const values = [];
     return components.map((component) => {
       const cValues = [];
       if (component.fieldId in formData) {
@@ -152,6 +132,12 @@ export default function NewTaskPage(props) {
             values: makeValues(component.children || [], data || {})
           };
         });
+      } else if (component.type === 'group') {
+        children = [
+          {
+            values: makeValues(component.children || [], formData[component.fieldId] || {})
+          }
+        ];
       }
 
       return {
@@ -159,37 +145,35 @@ export default function NewTaskPage(props) {
         type: component.type,
         title: component.title,
         state: component.state,
-        value: component.type !== 'comboBox' ? formData[component.fieldId] : null,
+        value: component.type !== 'comboBox' && component.type !== 'group' ? formData[component.fieldId] : null,
         children: children
       };
     });
   };
 
   const onSave = (formData) => {
+    const parentOrderId = searchParams.get('parentOrderId');
     const postData = {
       flowCode: data.flowCode,
       flowVersion: data.flowVersion,
-      orderId: data.orderId,
-      taskOrderId: data.taskOrderId,
-      operateType: taskRef.current.operateType,
       formData: {
         values: makeValues(components, formData)
       }
     };
+    if (parentOrderId) {
+      postData.parentOrderId = parentOrderId;
+    }
 
-    request.post('/qflow/order/handle', postData).then((res) => {
-      // message.success(`操作成功`);
-      taskRef.current.onClose();
-      taskRef.current.onDone(taskRef.current.operateType);
+    request.post('/qflow/order/apply', postData).then((res) => {
+      console.log(22);
     });
   };
 
   const saveDraft = useCallback(
     debounce((data) => {
       const postData = {
-        orderId: data.orderId,
-        taskOrderId: data.taskOrderId,
-        operateType: data.operateType,
+        flowCode: data.flowCode,
+        flowVersion: data.flowVersion,
         formData: {
           values: makeValues(data.components, data.formData)
         }
@@ -201,9 +185,8 @@ export default function NewTaskPage(props) {
 
   const onFormChange = (changedValues, formData) => {
     saveDraft({
-      orderId: taskRef.current.orderId,
-      taskOrderId: taskRef.current.taskOrderId,
-      operateType: taskRef.current.operateType,
+      flowCode: data.flowCode,
+      flowVersion: data.flowVersion,
       formData,
       components
     });
@@ -211,24 +194,20 @@ export default function NewTaskPage(props) {
     setRemoteOptionContext({
       flowCode: data.flowCode,
       flowVersion: data.flowVersion,
-      taskNodeId: data.taskNodeId,
-      taskOrderId: data.taskOrderId,
-      operateType: taskRef.current.operateType,
       formData: {
         values: makeValues(components, formData)
       }
     });
   };
-  console.log(123, components);
 
   const onSubmit = (e, a) => {
     // e.preventDefault();
-    console.log(e, a);
+    console.log(222, values);
   };
 
   const onChange = (value, name) => {
     console.log(value, name);
-    return;
+    // return;
     setValues((prevValues) => ({
       ...prevValues,
       [name]: value
@@ -239,10 +218,24 @@ export default function NewTaskPage(props) {
   return (
     <Context.Provider value={{ remoteOptionContext }}>
       <Form className="qf-form" ref={formRef} onSubmit={onSubmit}>
-        {components.map((item) => (
-          <FormComponent key={item.fieldId} config={item} value={values?.[item.fieldId]} onChange={onChange} />
-        ))}
-        <Button type="submit">确认</Button>
+        <View style={{ overflow: 'auto', height: '100vh', padding: '15px 15px 100px 15px', boxSizing: 'border-box' }}>
+          {components.map((item) => (
+            <FormComponent key={item.fieldId} config={item} value={values?.[item.fieldId]} onChange={onChange} />
+          ))}
+        </View>
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            padding: '5px 15px',
+            width: '100%',
+            boxSizing: 'border-box'
+          }}>
+          <Button type="primary" onClick={onSubmit}>
+            确认
+          </Button>
+        </View>
       </Form>
     </Context.Provider>
   );

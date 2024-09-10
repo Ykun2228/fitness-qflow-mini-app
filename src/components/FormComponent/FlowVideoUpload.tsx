@@ -130,5 +130,7 @@ export default function FlowVideoUpload(props) {
     });
   };
 
-  return <Button onClick={chooseVideo}>选择</Button>;
+  return <View className="qf-upload-button">
+      <Button onClick={chooseVideo}>选择图片</Button>
+    </View>;
 }

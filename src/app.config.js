@@ -1,6 +1,5 @@
 export default defineAppConfig({
   pages: [
-    'components/RemoteSelectPage/index',
     'pages/index/index',
     'pages/detail/index',
     'pages/handle/index',

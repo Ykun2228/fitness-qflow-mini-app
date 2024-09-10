@@ -222,7 +222,6 @@ export default function HandlePage(props) {
       }
     });
   };
-  console.log(123, components);
 
   const onSubmit = (e, a) => {
     // e.preventDefault();

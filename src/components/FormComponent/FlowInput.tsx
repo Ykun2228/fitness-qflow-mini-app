@@ -29,7 +29,7 @@ export default function FlowInput(props) {
 
   const componentProps = {
     value: props.value?.text || '',
-    onChange: onChange,
+    onInput: onChange,
     placeholder: inputConfig?.placeholder,
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
@@ -41,5 +41,5 @@ export default function FlowInput(props) {
     componentProps.maxLength = validation?.maxlength?.value;
   }
 
-  return <Input style={{ border: '1rpx solid rgba(0, 0, 0, 0.15)', background: '#eee' }} {...componentProps} />;
+  return <Input className="qf-input" {...componentProps} />;
 }

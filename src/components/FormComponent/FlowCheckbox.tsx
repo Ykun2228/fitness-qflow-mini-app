@@ -64,14 +64,16 @@ export default function FlowCheckbox(props) {
   };
 
   return (
-    <CheckboxGroup onChange={onChange}>
+    <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onChange}>
       {options.map((item, i) => {
         return (
-          <Label for={i} key={i}>
-            <Checkbox value={item.value} checked={props.value?.options?.find((option) => option.value === item.value)}>
-              {item.label}
-            </Checkbox>
-          </Label>
+          <Checkbox
+            color="#2A82E4"
+            key={i}
+            value={item.value}
+            checked={props.value?.options?.find((option) => option.value === item.value)}>
+            {item.label}
+          </Checkbox>
         );
       })}
     </CheckboxGroup>

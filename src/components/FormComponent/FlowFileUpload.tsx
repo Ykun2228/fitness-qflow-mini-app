@@ -104,5 +104,9 @@ export default function FlowFileUpload(props) {
     });
   };
 
-  return <Button onClick={chooseImage}>选择图片</Button>;
+  return (
+    <View className="qf-upload-button">
+      <Button onClick={chooseImage}>选择图片</Button>
+    </View>
+  );
 }

@@ -1,1 +1,26 @@
 @import '~taro-ui/dist/style/index.scss';
+
+:host {
+    --radio-normal-color: red!important;
+    --radio-checked-color: red!important;
+}
+
+.input.input-checked {
+  width: 28rpx!important;
+  width: 28rpx!important;
+  border-radius: 8rpx!important;
+}
+
+#app {
+  background: #eee;
+}
+
+.input {
+  width: 28rpx;
+  width: 28rpx;
+  border-radius: 8rpx;
+}
+
+radio {
+  
+}

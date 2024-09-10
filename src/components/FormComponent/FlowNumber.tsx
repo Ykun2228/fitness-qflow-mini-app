@@ -21,19 +21,19 @@ export default function FlowInput(props) {
     initData
   } = props.config;
 
-  const onChange = (v) => {
+  const onChange = (e) => {
     props.onChange({
-      text: v
+      text: e.target.value
     });
   };
-  console.log(22, props.value?.text);
+
   const componentProps = {
     value: props.value?.text || '',
-    onChange: onChange,
+    onInput: onChange,
     placeholder: inputConfig?.placeholder,
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
 
-  return <Input type="number" {...componentProps} />;
+  return <Input type="number" className="qf-input" {...componentProps} />;
 }

@@ -33,8 +33,7 @@ export default function FlowMultiSelect(props) {
       };
     });
     const onChange = (e) => {
-      console.log(e);
-      return;
+      const values = e.target.value;
       const selectedOptions = options.filter((option) => values.includes(option.value));
       if (selectedOptions?.length) {
         props.onChange({
@@ -67,14 +66,19 @@ export default function FlowMultiSelect(props) {
     // );
     return (
       <View>
-        <View>
-          <Text>已选择: {props.value?.options?.map((option) => option.label).join(', ')}</Text>
+        <View onClick={() => setIsOpened(true)}>
+          <View className="qf-input">
+            {!props.value?.options?.length && <View className="qf-placeholder">请选择</View>}
+            {props.value?.options?.map((option) => option.label).join(', ')}
+          </View>
         </View>
         <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
-          <CheckboxGroup onChange={onChange}>
+          <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onChange}>
             {options.map((option) => (
               <View key={option.value}>
-                <Checkbox value={option.value}>{option.label}</Checkbox>
+                <Checkbox color="#2A82E4" value={option.value}>
+                  {option.label}
+                </Checkbox>
               </View>
             ))}
           </CheckboxGroup>

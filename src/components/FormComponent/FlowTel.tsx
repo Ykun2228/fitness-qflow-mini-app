@@ -35,7 +35,6 @@ export default function FlowTel(props) {
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
-  
-  return <View></View>
-  return <Input type="text" {...componentProps} />;
+
+  return <Input type="number" {...componentProps} />;
 }

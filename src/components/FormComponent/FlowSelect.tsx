@@ -57,7 +57,8 @@ export default function FlowSelect(props) {
 
     return (
       <Picker mode="selector" {...componentProps}>
-        <View style={{ border: '1px solid #eee', padding: 5 }}>
+        <View className="qf-input">
+          {!props.value && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
           {props.value?.option?.label || inputConfig?.placeholder}
         </View>
       </Picker>
@@ -99,7 +100,7 @@ export default function FlowSelect(props) {
         };
       }
     };
-    console.log(1222222222);
+
     // return <Picker mode="date" {...componentProps} >asdfa</Picker>;
     return <RemoteSelect config={sconfig} {...componentProps} />;
   }

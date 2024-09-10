@@ -42,7 +42,14 @@ export default function FlowTextarea(props) {
 
   return (
     <Textarea
-      style={{ border: '1rpx solid rgba(0, 0, 0, 0.15)', height: 80, width: '100%', padding: '10rpx' }}
+      style={{
+        border: '1rpx solid rgba(0, 0, 0, 0.15)',
+        borderRadius: 4,
+        padding: '0 5px',
+        height: 80,
+        width: '100%',
+        padding: '10rpx'
+      }}
       {...componentProps}
     />
   );

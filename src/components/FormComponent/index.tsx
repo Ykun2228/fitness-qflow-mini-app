@@ -16,11 +16,11 @@ import FlowVideoUpload from './FlowVideoUpload';
 import FlowUserSelect from './FlowUserSelect';
 import FlowDeptSelect from './FlowDeptSelect';
 import FlowTel from './FlowTel';
+import FlowComboBox from './FlowComboBox';
 
 const FormItem = ({ label, children, error }) => {
-  console.log(label);
   return (
-    <View>
+    <View style={{ marginBottom: 10 }}>
       <View style={{ fontSize: 14 }}>{label}</View>
       {children}
       {error && <Text style={{ fontSize: 14 }}>{error}</Text>}
@@ -29,7 +29,6 @@ const FormItem = ({ label, children, error }) => {
 };
 
 export default function FormComponent(props) {
-  console.log(props.config);
   const {
     config,
     type,
@@ -52,6 +51,7 @@ export default function FormComponent(props) {
   const itemName = typeof props.preName !== 'undefined' ? [props.preName, fieldId] : fieldId;
   props.config.initData = initData;
   const value = props.value;
+  // console.log(itemName, value);
   const onChange = (value) => {
     props.onChange(value, itemName);
   };
@@ -66,7 +66,7 @@ export default function FormComponent(props) {
     required = true;
     requiredErrTips = validation?.required?.errorTips || '请填写/选择';
   }
-  console.log(type);
+  // console.log(type);
 
   // return (
   //   <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
@@ -81,7 +81,6 @@ export default function FormComponent(props) {
       </FormItem>
     );
   } else if (type === 'textArea') {
-    console.log(22222);
     return (
       <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowTextarea config={props.config} value={value} onChange={onChange} />
@@ -157,7 +156,16 @@ export default function FormComponent(props) {
       });
       return values;
     };
-    return <FormItem label={title}></FormItem>;
+    return (
+      <FlowComboBox
+        title={title}
+        config={props.config}
+        children={children}
+        value={value}
+        onChange={onChange}
+        defaultNewItemValue={newItem()}
+      />
+    );
     return (
       <FormItem label={title}>
         {(fields, { add, remove }) => (

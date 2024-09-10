@@ -1,6 +1,5 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { AtRadio } from 'taro-ui';
 import { Radio, RadioGroup, Label } from '@tarojs/components';
 import Request from '@/utils/request';
 
@@ -74,17 +73,17 @@ export default function FlowRadio(props) {
   };
 
   return (
-    <RadioGroup onChange={onChange}>
+    <RadioGroup className="qf-radio-group-vertical" onChange={onChange}>
       {options.map((item, i) => {
         return (
-          <Label className="radio-list__label" for={i} key={i}>
-            <Radio className="radio-list__radio" value={item.value} checked={item.value === props.value?.option?.value}>
-              {item.label}
-            </Radio>
-          </Label>
+          <Radio
+            value={item.value}
+            color="#2A82E4"
+            checked={item.value === props.value?.option?.value}>
+            {item.label}
+          </Radio>
         );
       })}
     </RadioGroup>
   );
-  // return <AtRadio {...componentProps} />;
 }

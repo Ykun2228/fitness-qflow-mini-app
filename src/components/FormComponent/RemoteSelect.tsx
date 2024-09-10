@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import Taro from '@tarojs/taro';
-import { View, ScrollView, Input, Picker, Checkbox, CheckboxGroup, Text } from '@tarojs/components';
+import { View, ScrollView, Input, Picker, Checkbox, CheckboxGroup, Radio, RadioGroup, Text } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
 import Request from '@/utils/request';
 import { debounce } from 'lodash';
@@ -78,58 +78,68 @@ const RemoteSelect = (props) => {
     }
   };
 
-  const show = () => {
-    console.log(2);
-    Taro.navigateTo({
-      url: '/components/RemoteSelectPage/index'
-    });
-  };
-
   const onSearch = (e) => {
     fetchData(e.target.value);
   };
-  // <Select
-  //           mode={multiple ? 'multiple' : undefined}
-  //           filterOption={false}
-  //           showSearch={true}
-  //           value={
-  //             typeof props.value !== 'undefined' && props.value !== null
-  //               ? multiple
-  //                 ? props.value.map(itemMap)
-  //                 : itemMap(props.value)
-  //               : value
-  //           }
-  //           placeholder={placeholder || '请输入关键字搜索'}
-  //           onSearch={fetchData}
-  //           onChange={onSelectChange}
-  //           options={options}
-  //           onFocus={() => {
-  //             fetchData('');
-  //           }}
-  //           notFoundContent={fetching ? <Spin size="small" /> : null}
-  //         />
-  return (
-    <View>
-      <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
-        <Input onInput={onSearch} />
-        <ScrollView style={{ height: 400 }} scrollY>
-          <CheckboxGroup onChange={onSelectChange}>
-            {options.map((option) => (
-              <View key={option.value}>
-                <Checkbox value={option.value} checked={value && value.includes(option.value)}>
-                  {option.label}
-                </Checkbox>
-              </View>
-            ))}
-          </CheckboxGroup>
-        </ScrollView>
-      </AtFloatLayout>
-      <View onClick={() => setIsOpened(true)}>
-        <Text>已选择: {props.value?.options?.map((option) => option.label).join(', ')}</Text>
+
+  useEffect(() => {
+    fetchData('');
+  }, []);
+
+  if (multiple) {
+    return (
+      <View>
+        <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
+          <Input className="qf-input" onInput={onSearch} />
+          <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
+            <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
+              {options.map((option) => (
+                <View key={option.value}>
+                  <Checkbox color="#2A82E4" value={option.value} checked={value && value.includes(option.value)}>
+                    {option.label}
+                  </Checkbox>
+                </View>
+              ))}
+            </CheckboxGroup>
+          </ScrollView>
+        </AtFloatLayout>
+        <View onClick={() => setIsOpened(true)}>
+          <View className="qf-input">
+            {!props.value?.length && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
+            {props.value?.map((option) => option.label).join(', ')}
+          </View>
+        </View>
       </View>
-    </View>
-  );
-  return <View onClick={show}>aaaa</View>;
+    );
+  } else {
+    return (
+      <View>
+        <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
+          <Input className="qf-input" onInput={onSearch} />
+          <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
+            <RadioGroup className="qf-radio-group-vertical" onChange={onSelectChange}>
+              {options.map((option) => (
+                <View key={option.value}>
+                  <Radio
+                    color="#2A82E4"
+                    value={option.value}
+                    checked={props.value && props.value.value.includes(option.value)}>
+                    {option.label}
+                  </Radio>
+                </View>
+              ))}
+            </RadioGroup>
+          </ScrollView>
+        </AtFloatLayout>
+        <View onClick={() => setIsOpened(true)}>
+          <View className="qf-input">
+            {!props.value && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
+            {props.value?.label}
+          </View>
+        </View>
+      </View>
+    );
+  }
 };
 
 export default memo(RemoteSelect);
