@@ -62,7 +62,6 @@ const TaskDetail = (props) => {
   const { task } = props;
   const [data, setData] = useState({});
   const [operateType, setOperateType] = useState('');
-  const [loading, setLoading] = useState(false);
   const [isSubFlowDrawerOpen, setIsSubFlowDrawerOpen] = useState(false);
   const [subFlowTaskOrderId, setSubFlowTaskOrderId] = useState(null);
   const [subFlowTaskTitle, setSubFlowTaskTitle] = useState('');
@@ -89,12 +88,15 @@ const TaskDetail = (props) => {
     if (!taskRef.current) {
       return;
     }
-    setLoading(true);
     request
-      .get('/qflow/order/query/order_detail', {
-        orderId: taskRef.current.orderId,
-        taskOrderId: taskRef.current.taskOrderId
-      })
+      .get(
+        '/qflow/order/query/order_detail',
+        {
+          orderId: taskRef.current.orderId,
+          taskOrderId: taskRef.current.taskOrderId
+        },
+        { showLoading: true }
+      )
       .then((res) => {
         const d = res.data.data;
         console.log(taskRef.current.orderId === d?.orderBase.orderId, res);
@@ -107,9 +109,6 @@ const TaskDetail = (props) => {
         if (taskDetailRef.current) {
           taskDetailRef.current.scrollTop = 0;
         }
-      })
-      .finally(() => {
-        setLoading(false);
       });
   }, []);
 

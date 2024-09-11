@@ -166,34 +166,6 @@ export default function FormComponent(props) {
         defaultNewItemValue={newItem()}
       />
     );
-    return (
-      <FormItem label={title}>
-        {(fields, { add, remove }) => (
-          <div>
-            {fields.map(({ key, name, fieldKey, ...restField }) => {
-              return (
-                <FormItem key={key}>
-                  <div style={{ position: 'relative', border: '1px solid #eee', padding: 10 }}>
-                    {children &&
-                      children.map((child, index) => <FormComponent key={index} config={child} preName={name} />)}
-                    <div style={{ position: 'absolute', top: 0, right: 0 }}>
-                      <Button type="link" onClick={() => remove(name)}>
-                        删除
-                      </Button>
-                    </div>
-                  </div>
-                </FormItem>
-              );
-            })}
-            <FormItem>
-              <Button type="dashed" onClick={() => add(newItem())} block icon={<PlusOutlined />}>
-                添加
-              </Button>
-            </FormItem>
-          </div>
-        )}
-      </FormItem>
-    );
   } else if (type === 'tipsInput') {
     return null;
   } else if (type === 'staffSelect') {

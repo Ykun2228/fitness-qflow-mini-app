@@ -4,11 +4,8 @@ import FormComponent from './index';
 
 const styles = {
   title: {
-    background: '#F5F5F5',
-    marginLeft: -15,
-    marginRight: -15,
+    borderBottom: '1px solid #E5E5E5',
     marginBottom: 10,
-    textIndent: 15,
     lineHeight: '36px',
     display: 'flex',
     alignItems: 'center',
@@ -63,7 +60,7 @@ export default function FlowComboBox(props) {
       {formList.map((item, index) => (
         <View key={index} className="form-item" style={{}}>
           <View style={styles.title}>
-            <Text>{props.title}</Text>
+            <Text style={{ fontWeight: 'bold' }}>{props.title}</Text>
             <View style={{ color: '#2A82E4', marginRight: 15 }} onClick={() => removeFormItem(index)}>
               删除组
             </View>

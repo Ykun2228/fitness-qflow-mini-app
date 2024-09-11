@@ -8,9 +8,9 @@ import Context from '@/components/FormComponent/Context';
 import './index.scss';
 
 export default function NewTaskPage(props) {
-  console.log(props);
   const formRef = useRef();
   const taskRef = useRef(null);
+  const [parentOrderId, setParentOrderId] = useState(null);
   const [data, setData] = useState({});
   const [components, setComponents] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -25,6 +25,9 @@ export default function NewTaskPage(props) {
       })
       .then((res) => {
         const d = res.data?.data;
+        if (!d) {
+          return;
+        }
         setData(d);
         setComponents(d?.formSchema?.components || []);
         setLoading(false);
@@ -50,6 +53,10 @@ export default function NewTaskPage(props) {
           }
         });
         setValues(values);
+
+        Taro.setNavigationBarTitle({
+          title: d.flowName
+        });
 
         setRemoteOptionContext({
           flowCode: res.data.data.flowCode,
@@ -98,7 +105,7 @@ export default function NewTaskPage(props) {
                     values[fieldId] = value.value;
                   }
                 });
-                console.log(values);
+
                 setValues(values);
               } else if (res.cancel) {
                 request
@@ -116,6 +123,7 @@ export default function NewTaskPage(props) {
 
   Taro.useLoad((options) => {
     loadData(options.flowCode);
+    setParentOrderId(options.parentOrderId || null);
   });
 
   const makeValues = (components, formData) => {
@@ -152,7 +160,6 @@ export default function NewTaskPage(props) {
   };
 
   const onSave = (formData) => {
-    const parentOrderId = searchParams.get('parentOrderId');
     const postData = {
       flowCode: data.flowCode,
       flowVersion: data.flowVersion,
@@ -164,9 +171,20 @@ export default function NewTaskPage(props) {
       postData.parentOrderId = parentOrderId;
     }
 
-    request.post('/qflow/order/apply', postData).then((res) => {
-      console.log(22);
-    });
+    request
+      .post('/qflow/order/apply', postData)
+      .then((res) => {
+        Taro.navigateBack();
+      })
+      .catch((e) => {
+        const message = e.message?.split('\n')[1];
+
+        Taro.showToast({
+          title: message || '提交失败',
+          icon: 'none',
+          duration: 2000
+        });
+      });
   };
 
   const saveDraft = useCallback(
@@ -200,13 +218,12 @@ export default function NewTaskPage(props) {
     });
   };
 
-  const onSubmit = (e, a) => {
-    // e.preventDefault();
-    console.log(222, values);
+  const onSubmit = () => {
+    console.log(values);
+    onSave(values);
   };
 
   const onChange = (value, name) => {
-    console.log(value, name);
     // return;
     setValues((prevValues) => ({
       ...prevValues,

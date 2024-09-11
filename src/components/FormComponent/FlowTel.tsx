@@ -21,20 +21,23 @@ export default function FlowTel(props) {
   } = props.config;
 
   const onChange = (e) => {
-    props.onChange({
-      text: e.target.value
-    });
+    console.log(props.onChange);
+    if (props.onChange) {
+      props.onChange({
+        text: e.target.value
+      });
+    }
   };
 
   const componentProps = {
     value: props.value?.text || null,
-    onChange: onChange,
+    onInput: onChange,
     placeholder: inputConfig?.placeholder,
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
-
+  console.log(props.value?.text);
   return <Input type="number" {...componentProps} />;
 }

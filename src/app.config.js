@@ -3,6 +3,7 @@ export default defineAppConfig({
     'pages/index/index',
     'pages/detail/index',
     'pages/handle/index',
+    'pages/list/index',
     'pages/new/index'
   ],
   window: {

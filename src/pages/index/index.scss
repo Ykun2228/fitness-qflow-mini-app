@@ -96,3 +96,23 @@
   border-left: 3px solid #2a82e4;
   background: #fff;
 }
+
+.qf-float-newtask {
+  position: absolute;
+  right: 50rpx;
+  bottom: 100rpx;
+  background: #2a82e4;
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.qf-float-newtask-icon {
+  width: 40rpx;
+  height: 40rpx;
+  color: #2a82e4;
+  border-radius: 20rpx;
+}

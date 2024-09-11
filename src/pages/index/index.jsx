@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import Taro from '@tarojs/taro';
-import { View, Text, Input, ScrollView, Skeleton } from '@tarojs/components';
+import { View, Text, Input, ScrollView, Skeleton, Image } from '@tarojs/components';
 import request from '../../utils/request';
 import './index.scss';
 
@@ -84,9 +84,11 @@ const TaskCenter = forwardRef((props, ref) => {
   };
 
   const onItemClick = (item, index) => {
-    console.log('Task clicked:', item, index);
     Taro.navigateTo({ url: `/pages/detail/index?orderId=${item.orderId}&taskOrderId=${item.taskOrderId}` });
-    console.log(222);
+  };
+
+  const onNewTaskClick = () => {
+    Taro.navigateTo({ url: `/pages/list/index`, params: { flowCode: '' } });
   };
 
   const renderItems = () => {
@@ -228,6 +230,12 @@ const TaskCenter = forwardRef((props, ref) => {
         ref={listElemRef}>
         {tasks.length ? renderItems() : null}
       </ScrollView>
+      <View className="qf-float-newtask" onClick={onNewTaskClick}>
+        <Image
+          className="qf-float-newtask-icon"
+          src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMzYiIGhlaWdodD0iMzYiIHZpZXdCb3g9IjAgMCAzNiAzNiIgZmlsbD0ibm9uZSI+CjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgID4KPC9yZWN0Pgo8cGF0aCBkPSJNMjAuNyAxNS4yOTk5TDIwLjcgMS43OTk5M0wxNS4zIDEuNzk5OTNMMTUuMyAxNS4yOTk5TDEuNzk5OTkgMTUuMjk5OUwxLjc5OTk5IDIwLjY5OTlMMTUuMyAyMC42OTk5TDE1LjMgMzQuMTk5OUwyMC43IDM0LjE5OTlMMjAuNyAyMC42OTk5TDM0LjIgMjAuNjk5OUwzNC4yIDE1LjI5OTlMMjAuNyAxNS4yOTk5WiIgZmlsbC1ydWxlPSJldmVub2RkIiAgZmlsbD0iI2ZmZmZmZiIgPgo8L3BhdGg+Cjwvc3ZnPg=="
+        />
+      </View>
     </View>
   );
 });

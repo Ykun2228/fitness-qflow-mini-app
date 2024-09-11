@@ -1,3 +1,3 @@
 export default definePageConfig({
-  navigationBarTitleText: '快流科技'
+  navigationBarTitleText: '发起任务'
 })

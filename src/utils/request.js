@@ -1,17 +1,74 @@
 import Taro from '@tarojs/taro';
 
+const HOST = 'http://localhost:3000';
+
 const header = {
   'Content-Type': 'application/json',
-  Cookie:
-    'qtoken=03814c12-8d84-44fd-a63a-0f4b190540e6'
+  Cookie: 'qtoken=a08feb31-2b6a-4a63-a9a4-45b0767eab6f'
+};
+
+const sendRequest = (options) => {
+  if (options?.showLoading) {
+    Taro.showToast({
+      title: '加载中...',
+      icon: 'loading',
+      duration: 1e6
+    });
+  }
+  return Taro.request(options)
+    .then((res) => {
+      if (res?.data?.code === 401) {
+        Taro.showToast({
+          title: '未登陆，请退出重试',
+          icon: 'error',
+          duration: 1e6
+        });
+        return;
+      }
+      if (options?.showLoading) {
+        Taro.hideToast();
+      }
+      if (res?.data?.status !== 0) {
+        throw Error(res?.data?.msg);
+      }
+      return res;
+    })
+    .finally((e) => {
+      if (options?.showLoading) {
+        Taro.hideToast();
+      }
+    });
 };
 
 const request = {
-  get(url, params, options) {
+  getFullUrl(url) {
     if (url.indexOf('/') === 0) {
-      url = 'http://localhost:3000' + url;
+      url = HOST + url;
     }
-    return Taro.request({
+    return url;
+  },
+  getFileUrl(fileKey) {
+    return request.getFullUrl('/qflow/file/download?fileKey=' + fileKey);
+  },
+
+  requestImageWithCookie: async (imageUrl) => {
+    try {
+      const response = await Taro.request({
+        url: imageUrl,
+        method: 'GET',
+        header: header,
+        responseType: 'arraybuffer'
+      });
+
+      const base64 = Taro.arrayBufferToBase64(response.data);
+
+      return `data:image/jpeg;base64,${base64}`;
+    } catch (error) {}
+  },
+
+  get(url, params, options) {
+    url = request.getFullUrl(url);
+    return sendRequest({
       url,
       method: 'GET',
       data: params,
@@ -20,15 +77,41 @@ const request = {
     });
   },
   post(url, data, options) {
-    if (url.indexOf('/') === 0) {
-      url = 'http://localhost:3000' + url;
-    }
-    return Taro.request({
+    url = request.getFullUrl(url);
+    return sendRequest({
       url,
       method: 'POST',
       data: data,
       header: header,
       ...options
+    });
+  },
+  put(url, data, options) {
+    url = request.getFullUrl(url);
+    const newHeader = { ...header, ...options.header };
+    const newOptions = { ...options };
+    delete newOptions.header;
+
+    return sendRequest({
+      url,
+      method: 'PUT',
+      data: data,
+      header: newHeader,
+      ...newOptions
+    });
+  },
+  uploadFile(url, filePath, name, options) {
+    url = request.getFullUrl(url);
+    const newHeader = { ...header, ...options?.header, method: 'PUT' };
+    const newOptions = { ...options };
+    delete newOptions.header;
+
+    return Taro.uploadFile({
+      url,
+      filePath,
+      name,
+      header: newHeader,
+      ...newOptions
     });
   }
 };

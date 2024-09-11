@@ -1,7 +1,8 @@
 'use client';
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Picker } from '@tarojs/components';
-import RemoteSelect from './RemoteSelect';
+import { View, Picker, Radio, RadioGroup } from '@tarojs/components';
+import { AtFloatLayout } from 'taro-ui';
+import RemoteSelect from '@/components/RemoteSelect';
 import Context from './Context';
 
 export default function FlowSelect(props) {
@@ -22,6 +23,7 @@ export default function FlowSelect(props) {
     children
   } = props.config;
   const context = useContext(Context);
+  const [isOpened, setIsOpened] = useState(false);
 
   if (dataSource?.type === 'custom') {
     let options = [];
@@ -33,7 +35,7 @@ export default function FlowSelect(props) {
     });
 
     const onChange = (e) => {
-      const selectedOption = options[e.target.value];
+      const selectedOption = options.find((option) => option.value === e.target.value);
       if (selectedOption) {
         props.onChange({
           option: {
@@ -55,13 +57,34 @@ export default function FlowSelect(props) {
       readOnly: state === 'readonly'
     };
 
+    // return (
+    //   <Picker mode="selector" {...componentProps}>
+    //     <View className="qf-input">
+    //       {!props.value && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
+    //       {props.value?.option?.label || inputConfig?.placeholder}
+    //     </View>
+    //   </Picker>
+    // );
     return (
-      <Picker mode="selector" {...componentProps}>
-        <View className="qf-input">
-          {!props.value && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
-          {props.value?.option?.label || inputConfig?.placeholder}
+      <View>
+        <View onClick={() => setIsOpened(true)}>
+          <View className="qf-input">
+            {!props.value?.option && <View className="qf-placeholder">{inputConfig?.placeholder || '请选择'}</View>}
+            {props.value?.option?.label}
+          </View>
         </View>
-      </Picker>
+        <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
+          <RadioGroup className="qf-radio-group-vertical" onChange={onChange}>
+            {options.map((option) => (
+              <View key={option.value}>
+                <Radio color="#2A82E4" value={option.value} checked={props.value?.option?.value === option.value}>
+                  {option.label}
+                </Radio>
+              </View>
+            ))}
+          </RadioGroup>
+        </AtFloatLayout>
+      </View>
     );
   } else if (dataSource?.type === 'gateWay') {
     const onChange = (value) => {

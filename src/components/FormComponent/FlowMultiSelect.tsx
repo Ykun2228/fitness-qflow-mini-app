@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Picker, Checkbox, CheckboxGroup, Text } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
-import RemoteSelect from './RemoteSelect';
+import RemoteSelect from '@/components/RemoteSelect';
 import Context from './Context';
 
 export default function FlowMultiSelect(props) {
@@ -53,17 +53,8 @@ export default function FlowMultiSelect(props) {
       disabled: state === 'disabled',
       readOnly: state === 'readonly'
     };
-    console.log(
-      options,
-      options.map((a) => a.label)
-    );
-    // return (
-    //   <Picker {...componentProps}>
-    //     <View style={{ border: '1px solid #eee', padding: 5 }}>
-    //       {props.value?.option?.label || inputConfig?.placeholder || '请选择'}
-    //     </View>
-    //   </Picker>
-    // );
+
+    const values = props.value.options?.map((option) => option.value);
     return (
       <View>
         <View onClick={() => setIsOpened(true)}>
@@ -76,7 +67,7 @@ export default function FlowMultiSelect(props) {
           <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onChange}>
             {options.map((option) => (
               <View key={option.value}>
-                <Checkbox color="#2A82E4" value={option.value}>
+                <Checkbox color="#2A82E4" value={option.value} checked={values?.includes(option.value)}>
                   {option.label}
                 </Checkbox>
               </View>
