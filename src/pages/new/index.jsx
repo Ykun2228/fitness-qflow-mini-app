@@ -20,9 +20,15 @@ export default function NewTaskPage(props) {
   const loadData = (flowCode) => {
     setLoading(true);
     request
-      .post('/qflow/order/toApply', {
-        flowCode: flowCode
-      })
+      .post(
+        '/qflow/order/toApply',
+        {
+          flowCode: flowCode
+        },
+        {
+          showLoading: true
+        }
+      )
       .then((res) => {
         const d = res.data?.data;
         if (!d) {
@@ -174,6 +180,11 @@ export default function NewTaskPage(props) {
     request
       .post('/qflow/order/apply', postData)
       .then((res) => {
+        Taro.showToast({
+          title: '提交成功',
+          icon: 'success',
+          duration: 2000
+        });
         Taro.navigateBack();
       })
       .catch((e) => {

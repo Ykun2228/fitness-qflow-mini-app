@@ -4,7 +4,7 @@ const HOST = 'http://localhost:3000';
 
 const header = {
   'Content-Type': 'application/json',
-  Cookie: 'qtoken=a08feb31-2b6a-4a63-a9a4-45b0767eab6f'
+  Cookie: 'qToken=95c1fbf2-f6ef-4c4c-93b3-e2a804c61bbd'
 };
 
 const sendRequest = (options) => {

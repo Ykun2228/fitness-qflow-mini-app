@@ -11,17 +11,23 @@ const FlowList = (props, ref) => {
 
   const loadData = () => {
     request
-      .get('/qflow/order/user/category/get/list', {
-        params: { keyWords: searchTerm }
-      })
+      .get(
+        '/qflow/order/user/category/get/list',
+        {
+          params: { keyWords: searchTerm }
+        },
+        {
+          showLoading: true
+        }
+      )
       .then((res) => {
         setFlowList(res?.data?.data);
       });
   };
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  // useEffect(() => {
+  //   loadData();
+  // }, []);
   useEffect(() => {
     loadData();
   }, [searchTerm]);
@@ -45,7 +51,7 @@ const FlowList = (props, ref) => {
   };
 
   const onClick = (item) => {
-    Taro.navigateTo({ url: `/pages/new/index?flowCode=${item.code}` });
+    Taro.redirectTo({ url: `/pages/new/index?flowCode=${item.code}` });
   };
 
   const handleMenuClick = (key) => {

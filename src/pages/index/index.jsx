@@ -228,7 +228,11 @@ const TaskCenter = forwardRef((props, ref) => {
         lowerThreshold={50}
         onScrollToLower={handleScrollToLower}
         ref={listElemRef}>
-        {tasks.length ? renderItems() : null}
+        {tasks.length ? (
+          renderItems()
+        ) : (
+          <View style={{ textAlign: 'center', fontSize: 14, color: 'gray', margin: 50 }}>暂无任务</View>
+        )}
       </ScrollView>
       <View className="qf-float-newtask" onClick={onNewTaskClick}>
         <Image
