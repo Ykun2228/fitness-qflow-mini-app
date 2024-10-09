@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  font-size: 24rpx;
+  font-size: 28rpx;
 }
 
 .qf-task-main-operations {
@@ -75,7 +75,7 @@
   height: 100vh;
   overflow: auto;
   box-sizing: border-box;
-  padding: 20rpx 20rpx 80rpx 20rpx;
+  padding: 30rpx 30rpx 80rpx 30rpx;
 }
 
 .qf-task-detail-title {
@@ -110,13 +110,13 @@
 }
 
 .qf-task-detail-initiator {
-  font-size: 24rpx;
+  font-size: 28rpx;
   font-weight: bold;
 }
 
 .qf-task-detail-start-time {
   margin-top: 6rpx;
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #666;
 }
 

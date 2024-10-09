@@ -13,9 +13,7 @@ const FlowList = (props, ref) => {
     request
       .get(
         '/qflow/order/user/category/get/list',
-        {
-          params: { keyWords: searchTerm }
-        },
+        { keyWords: searchTerm },
         {
           showLoading: true
         }
@@ -81,7 +79,7 @@ const FlowList = (props, ref) => {
         />
       </View>
       <View className="menu">
-        <View className="title">常用流程</View>
+        {flowList?.commons?.length ? <View className="title">常用流程</View> : null}
         <View className="flow-list">
           {flowList?.commons?.map((item) => (
             <View key={item.code} className="flow-item" onClick={() => onClick(item)}>
@@ -91,7 +89,7 @@ const FlowList = (props, ref) => {
         </View>
       </View>
       <View className="menu">
-        <View className="title">工作流分类</View>
+        {flowList?.all?.length ? <View className="title">工作流分类</View> : null}
         {flowList?.all?.map((item) => renderCategory(item))}
       </View>
     </View>

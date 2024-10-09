@@ -39,5 +39,5 @@ export default function FlowTel(props) {
     readOnly: state === 'readonly'
   };
   console.log(props.value?.text);
-  return <Input type="number" {...componentProps} />;
+  return <Input className="qf-input" type="number" {...componentProps} />;
 }

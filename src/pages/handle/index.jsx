@@ -19,17 +19,23 @@ export default function HandlePage(props) {
   const loadData = () => {
     setLoading(true);
     request
-      .post('/qflow/order/toHandle', {
-        orderId: taskRef.current.orderId,
-        taskOrderId: taskRef.current.taskOrderId,
-        operateType: taskRef.current.operateType
-      })
+      .post(
+        '/qflow/order/toHandle',
+        {
+          orderId: taskRef.current.orderId,
+          taskOrderId: taskRef.current.taskOrderId,
+          operateType: taskRef.current.operateType
+        },
+        {
+          showLoading: true
+        }
+      )
       .then((res) => {
         const d = res.data?.data;
         setData(d);
         setComponents(d?.formSchema?.components || []);
         setLoading(false);
-        console.log(d?.formSchema?.components);
+
         const initData = d?.initData || {};
         if (formRef.current) {
           const values = {};
@@ -237,14 +243,28 @@ export default function HandlePage(props) {
     }));
     onFormChange({ [name]: value }, { ...values, [name]: value });
   };
-
+console.log(components);
   return (
     <Context.Provider value={{ remoteOptionContext }}>
       <Form className="qf-form" ref={formRef} onSubmit={onSubmit}>
-        {components.map((item) => (
-          <FormComponent key={item.fieldId} config={item} value={values?.[item.fieldId]} onChange={onChange} />
-        ))}
-        <Button type="submit">确认</Button>
+        <View style={{ overflow: 'auto', height: '100vh', padding: '15px 15px 100px 15px', boxSizing: 'border-box' }}>
+          {components.map((item) => (
+            <FormComponent key={item.fieldId} config={item} value={values?.[item.fieldId]} onChange={onChange} />
+          ))}
+        </View>
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            padding: '5px 15px',
+            width: '100%',
+            boxSizing: 'border-box'
+          }}>
+          <Button type="primary" onClick={onSubmit}>
+            确认
+          </Button>
+        </View>
       </Form>
     </Context.Provider>
   );

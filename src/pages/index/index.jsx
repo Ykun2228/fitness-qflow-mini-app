@@ -10,6 +10,8 @@ const TaskCenter = forwardRef((props, ref) => {
   const [tab, setTab] = useState('todo');
   const [taskViewType, setTaskViewType] = useState('todo');
   const [pageIndex, setPageIndex] = useState(1);
+  const [searchText, setSearchText] = useState('');
+  const [scrollTop, setScrollTop] = useState(0);
   const listElemRef = useRef(null);
   const count = useRef(0);
   const loadVersion = useRef(0);
@@ -22,7 +24,6 @@ const TaskCenter = forwardRef((props, ref) => {
         key: ''
       })
       .then((res) => {
-        console.log(res);
         const data = res.data?.data;
         const summary = data?.summary || {};
       })
@@ -40,15 +41,20 @@ const TaskCenter = forwardRef((props, ref) => {
     loadIndexStack.current[index] = true;
 
     request
-      .post('/qflow/order/query/' + taskViewType + 'List', {
-        key: '',
-        page: {
-          index: index,
-          size: PAGE_SIZE
+      .post(
+        '/qflow/order/query/' + taskViewType + 'List',
+        {
+          key: searchText,
+          page: {
+            index: index,
+            size: PAGE_SIZE
+          }
+        },
+        {
+          showLoading: index === 1
         }
-      })
+      )
       .then((res) => {
-        console.log(res);
         if (version < loadVersion.current) {
           return;
         }
@@ -158,13 +164,19 @@ const TaskCenter = forwardRef((props, ref) => {
     return items;
   };
 
-  useEffect(() => {
+  const refreshLoad = () => {
+    setScrollTop(Math.random());
+
     setPageIndex(1);
     setTasks([]);
     const newVersion = loadVersion.current + 1;
     loadVersion.current = newVersion;
     loadIndexStack.current = [];
     loadData(newVersion);
+  };
+
+  useEffect(() => {
+    refreshLoad();
   }, [taskViewType]);
 
   const setTabSelected = (tab) => {
@@ -184,6 +196,15 @@ const TaskCenter = forwardRef((props, ref) => {
     } else if (tab === 'overtime') {
       setTaskViewType('todo');
     }
+  };
+
+  const handleSearchChange = (e) => {
+    const searchValue = e.target.value;
+    setSearchText(searchValue);
+  };
+
+  const handleSearchSubmit = () => {
+    refreshLoad();
   };
 
   return (
@@ -219,12 +240,22 @@ const TaskCenter = forwardRef((props, ref) => {
           </View>
         </View>
         <View className="search-bar">
-          <Input type="text" placeholder="搜索任务" className="search-input" />
+          <Input
+            type="text"
+            placeholder="搜索任务"
+            className="search-input"
+            onInput={handleSearchChange}
+            onConfirm={handleSearchSubmit}
+          />
         </View>
       </View>
       <ScrollView
         className="task-list"
         scrollY
+        enableBackToTop={true}
+        refresherEnabled={true}
+        onRefresherRefresh={refreshLoad}
+        scrollTop={scrollTop}
         lowerThreshold={50}
         onScrollToLower={handleScrollToLower}
         ref={listElemRef}>
@@ -233,6 +264,11 @@ const TaskCenter = forwardRef((props, ref) => {
         ) : (
           <View style={{ textAlign: 'center', fontSize: 14, color: 'gray', margin: 50 }}>暂无任务</View>
         )}
+        {tasks.length ? (
+          <View style={{ background: '#fff', fontSize: 12, textAlign: 'center', padding: '20px 0' }}>
+            {pageIndex > 1 && loading ? '加载中' : ''}
+          </View>
+        ) : null}
       </ScrollView>
       <View className="qf-float-newtask" onClick={onNewTaskClick}>
         <Image

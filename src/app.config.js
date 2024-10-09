@@ -4,7 +4,8 @@ export default defineAppConfig({
     'pages/detail/index',
     'pages/handle/index',
     'pages/list/index',
-    'pages/new/index'
+    'pages/new/index',
+    'pages/subflow/index'
   ],
   window: {
     backgroundTextStyle: 'light',

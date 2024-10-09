@@ -62,7 +62,6 @@ const TaskDetail = (props) => {
   const { task } = props;
   const [data, setData] = useState({});
   const [operateType, setOperateType] = useState('');
-  const [isSubFlowDrawerOpen, setIsSubFlowDrawerOpen] = useState(false);
   const [subFlowTaskOrderId, setSubFlowTaskOrderId] = useState(null);
   const [subFlowTaskTitle, setSubFlowTaskTitle] = useState('');
   const taskDetailRef = useRef(null);
@@ -181,7 +180,7 @@ const TaskDetail = (props) => {
           });
       } else if (operateType === 'applySubFlow') {
         Taro.navigateTo({
-          url: `/pages/handle/index?flowCode=${button.subFlowCode}&parentOrderId=${taskRef.current?.orderId}`
+          url: `/pages/new/index?flowCode=${button.subFlowCode}&parentOrderId=${taskRef.current?.orderId}`
         });
       } else {
         setOperateType(operateType);
@@ -307,7 +306,11 @@ const TaskDetail = (props) => {
   const onSubFlowClick = (progress) => {
     setSubFlowTaskTitle(progress.subProcessName);
     setSubFlowTaskOrderId(progress.parentTaskOrderId);
-    setIsSubFlowDrawerOpen(true);
+
+    // 跳转到subflow
+    Taro.navigateTo({
+      url: `/pages/subflow/index?orderId=${data?.orderBase?.orderId}&parentTaskOrderId=${progress.parentTaskOrderId}`
+    });
   };
 
   return (
@@ -405,13 +408,21 @@ const TaskDetail = (props) => {
                   <View style={styles.progressContentItem}>
                     <View style={styles.progressContentLabel}>{progress.nodeName}</View>
                     <View style={styles.progressContentRemark}>
-                      {progress?.operateUser?.map((user, index) => (
+                      {progress?.operateUser?.slice(0, 2).map((user, index) => (
                         <Text key={user.userCode}>
+                          {index > 0 ? '、' : ''}
                           {user.userName}
                           {user.deptName ? ' (' + user.deptName + ')' : ''}
-                          {index < progress?.operateUser?.length - 1 ? '、' : ''}
                         </Text>
                       ))}
+                      {progress?.operateUser?.length > 2 && (
+                        <Text
+                          title={progress?.operateUser
+                            ?.map((user, index) => user.userName + (user.deptName ? ' (' + user.deptName + ')' : ''))
+                            .join('、')}>
+                          等共{progress?.operateUser?.length}位
+                        </Text>
+                      )}
                       {progress.operateType ? (
                         <Text
                           style={{

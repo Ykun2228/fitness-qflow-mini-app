@@ -1,6 +1,7 @@
 import Taro from '@tarojs/taro';
 
-const HOST = 'http://localhost:3000';
+// const HOST = 'http://localhost:3000';
+const HOST = 'https://beta.kuaiflow.com';
 
 const header = {
   'Content-Type': 'application/json',
