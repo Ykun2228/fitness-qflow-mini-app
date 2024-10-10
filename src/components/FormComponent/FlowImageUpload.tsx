@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Taro from '@tarojs/taro';
 import { View, Button, Image } from '@tarojs/components';
 import request from '@/utils/request';
+import AuthImage from '@/components/AuthImage';
 
 export default function FlowImageUpload(props) {
   const {
@@ -69,6 +70,7 @@ export default function FlowImageUpload(props) {
     });
   };
 
+  // <Image style={{ width: 40, height: 40 }} src={request.getFileUrl(url.path)} />
   return (
     <View style={{ display: 'flex', flexWrap: 'wrap' }}>
       {uploadingFiles.map((file, index) => (
@@ -78,7 +80,7 @@ export default function FlowImageUpload(props) {
       ))}
       {props.value?.urls?.map((url, index) => (
         <View key={index} className="uploaded-file">
-          <Image style={{ width: 40, height: 40 }} src={request.getFileUrl(url.path)} />
+          <AuthImage fileKey={url.path} />
         </View>
       ))}
       <View className="qf-upload-button">
