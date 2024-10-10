@@ -78,7 +78,7 @@ export default function FlowImageUpload(props) {
       ))}
       {props.value?.urls?.map((url, index) => (
         <View key={index} className="uploaded-file">
-          <Image style={{ width: 40, height: 40 }} src={request.requestImageWithCookie(request.getFileUrl(url.path))} />
+          <Image style={{ width: 40, height: 40 }} src={request.getFileUrl(url.path)} />
         </View>
       ))}
       <View className="qf-upload-button">

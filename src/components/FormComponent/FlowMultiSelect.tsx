@@ -54,7 +54,7 @@ export default function FlowMultiSelect(props) {
       readOnly: state === 'readonly'
     };
 
-    const values = props.value.options?.map((option) => option.value);
+    const values = props.value?.options?.map((option) => option.value);
     return (
       <View>
         <View onClick={() => setIsOpened(true)}>

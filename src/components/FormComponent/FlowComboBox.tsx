@@ -60,7 +60,7 @@ export default function FlowComboBox(props) {
       {formList.map((item, index) => (
         <View key={index} className="form-item" style={{}}>
           <View style={styles.title}>
-            <Text style={{ fontWeight: 'bold' }}>{props.title}</Text>
+            <Text style={{ fontWeight: 'bold', fontSize: '32rpx' }}>{props.title}</Text>
             <View style={{ color: '#2A82E4', marginRight: 15 }} onClick={() => removeFormItem(index)}>
               删除组
             </View>

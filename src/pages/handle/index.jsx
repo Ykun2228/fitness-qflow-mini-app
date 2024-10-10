@@ -24,10 +24,10 @@ export default function HandlePage(props) {
         {
           orderId: taskRef.current.orderId,
           taskOrderId: taskRef.current.taskOrderId,
-          operateType: taskRef.current.operateType
+          operateType: taskRef.current.operateType,
         },
         {
-          showLoading: true
+          showLoading: true,
         }
       )
       .then((res) => {
@@ -48,17 +48,18 @@ export default function HandlePage(props) {
                 const childrenValues = v.childrenValues[0];
                 Object.keys(childrenValues || {}).forEach((ckey) => {
                   const v = childrenValues[ckey];
-                  values[key][ckey] = v.initValues ? v.initValues : v.defaultValues ? v.defaultValues : null;
+                  values[key][ckey] = v.initValues ?? v.defaultValues ?? null;
                 });
               }
             } else {
-              values[key] = v.initValues ? v.initValues : v.defaultValues ? v.defaultValues : null;
+              values[key] = v.initValues ?? v.defaultValues ?? null;
               if (values[key]?.text === null) {
                 values[key] = null;
               }
             }
           });
           // formRef.current.setFieldsValue(values);
+          console.log(values);
           setValues(values);
         }
 
@@ -69,8 +70,8 @@ export default function HandlePage(props) {
           taskOrderId: d?.taskOrderId,
           operateType: taskRef.current.operateType,
           formData: {
-            values: makeValues(d?.formSchema?.components || [], {})
-          }
+            values: makeValues(d?.formSchema?.components || [], {}),
+          },
         });
 
         // loadDraft();
@@ -86,7 +87,7 @@ export default function HandlePage(props) {
         .post(`/qflow/order/draft/task/query/v1`, {
           orderId: taskRef.current.orderId,
           taskOrderId: taskRef.current.taskOrderId,
-          operateType: taskRef.current.operateType
+          operateType: taskRef.current.operateType,
         })
         .then((res) => {
           const draftData = res.data.data;
@@ -124,12 +125,12 @@ export default function HandlePage(props) {
                   .post(`/qflow/order/draft/task/clear/v1`, {
                     orderId: taskRef.current.orderId,
                     taskOrderId: taskRef.current.taskOrderId,
-                    operateType: taskRef.current.operateType
+                    operateType: taskRef.current.operateType,
                   })
                   .then(() => {
                     // message.success('草稿已删除');
                   });
-              }
+              },
             });
           }
         });
@@ -140,7 +141,7 @@ export default function HandlePage(props) {
     taskRef.current = {
       orderId: parseInt(options.orderId, 10),
       taskOrderId: options.taskOrderId,
-      operateType: options.operateType
+      operateType: options.operateType,
     };
 
     loadData();
@@ -158,7 +159,7 @@ export default function HandlePage(props) {
       if (component.type === 'comboBox') {
         children = formData[component.fieldId]?.map((data) => {
           return {
-            values: makeValues(component.children || [], data || {})
+            values: makeValues(component.children || [], data || {}),
           };
         });
       }
@@ -169,7 +170,7 @@ export default function HandlePage(props) {
         title: component.title,
         state: component.state,
         value: component.type !== 'comboBox' ? formData[component.fieldId] : null,
-        children: children
+        children: children,
       };
     });
   };
@@ -182,14 +183,19 @@ export default function HandlePage(props) {
       taskOrderId: data.taskOrderId,
       operateType: taskRef.current.operateType,
       formData: {
-        values: makeValues(components, formData)
-      }
+        values: makeValues(components, formData),
+      },
     };
 
     request.post('/qflow/order/handle', postData).then((res) => {
-      // message.success(`操作成功`);
-      taskRef.current.onClose();
-      taskRef.current.onDone(taskRef.current.operateType);
+      Taro.showToast({
+        title: '操作成功',
+        icon: 'success',
+        duration: 2000,
+      });
+      Taro.navigateBack();
+      // taskRef.current.onClose();
+      // taskRef.current.onDone(taskRef.current.operateType);
     });
   };
 
@@ -200,8 +206,8 @@ export default function HandlePage(props) {
         taskOrderId: data.taskOrderId,
         operateType: data.operateType,
         formData: {
-          values: makeValues(data.components, data.formData)
-        }
+          values: makeValues(data.components, data.formData),
+        },
       };
       request.post('/qflow/order/draft/task/save/v1', postData).then((res) => {});
     }, 2000),
@@ -214,7 +220,7 @@ export default function HandlePage(props) {
       taskOrderId: taskRef.current.taskOrderId,
       operateType: taskRef.current.operateType,
       formData,
-      components
+      components,
     });
 
     setRemoteOptionContext({
@@ -224,26 +230,25 @@ export default function HandlePage(props) {
       taskOrderId: data.taskOrderId,
       operateType: taskRef.current.operateType,
       formData: {
-        values: makeValues(components, formData)
-      }
+        values: makeValues(components, formData),
+      },
     });
   };
 
   const onSubmit = (e, a) => {
     // e.preventDefault();
     console.log(e, a);
+    onSave(values);
   };
 
   const onChange = (value, name) => {
-    console.log(value, name);
-    return;
     setValues((prevValues) => ({
       ...prevValues,
-      [name]: value
+      [name]: value,
     }));
     onFormChange({ [name]: value }, { ...values, [name]: value });
   };
-console.log(components);
+
   return (
     <Context.Provider value={{ remoteOptionContext }}>
       <Form className="qf-form" ref={formRef} onSubmit={onSubmit}>
@@ -259,7 +264,7 @@ console.log(components);
             left: 0,
             padding: '5px 15px',
             width: '100%',
-            boxSizing: 'border-box'
+            boxSizing: 'border-box',
           }}>
           <Button type="primary" onClick={onSubmit}>
             确认

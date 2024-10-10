@@ -21,9 +21,9 @@ import FlowComboBox from './FlowComboBox';
 const FormItem = ({ label, children, error }) => {
   return (
     <View style={{ marginBottom: 10 }}>
-      <View style={{ fontSize: 14 }}>{label}</View>
+      <View style={{ fontSize: '32rpx' }}>{label}</View>
       {children}
-      {error && <Text style={{ fontSize: 14 }}>{error}</Text>}
+      {error && <Text style={{ fontSize: '32rpx' }}>{error}</Text>}
     </View>
   );
 };
@@ -183,7 +183,7 @@ export default function FormComponent(props) {
   } else if (type === 'group') {
     return (
       <div style={{ position: 'relative', border: '1px solid #eee', padding: 10, margin: '10px 0' }}>
-        <div style={{ fontSize: 14, fontWeight: 'bold' }}>{title}</div>
+        <div style={{ fontSize: '32rpx', fontWeight: 'bold' }}>{title}</div>
         {children && children.map((child, index) => <FormComponent key={index} config={child} preName={itemName} />)}
       </div>
     );

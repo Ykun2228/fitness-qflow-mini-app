@@ -1,5 +1,79 @@
 .qf-upload-button {
   width: 160rpx;
   height: 160rpx;
-  border: 1px solid #eee;
+  /*border: 1px solid #eee;*/
+}
+
+.qf-input {
+  border: 1rpx solid rgba(0, 0, 0, 0.15);
+  padding: 0 10rpx;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  line-height: 56rpx;
+}
+
+.qf-placeholder {
+  color: grey;
+}
+
+.qf-radio-group-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+.qf-radio-group-horizontal {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.qf-checkbox-group-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+.qf-checkbox-group-horizontal {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.input.input-checked {
+  width: 28rpx !important;
+  width: 28rpx !important;
+  border-radius: 8rpx !important;
+}
+
+.taro-checkbox__icon {
+  border-color: #000000;
+}
+
+/* 自定义 Checkbox 选中时的外观 */
+.taro-checkbox__checked {
+  background-color: #000000;
+  border-color: #000000;
+}
+
+.input.input-checked::before {
+  color: 12px;
+}
+
+.custom-checkbox {
+  position: relative;
+
+  .input.input-checked {
+    width: 28rpx !important;
+    width: 28rpx !important;
+    border-radius: 8rpx !important;
+  }
 }

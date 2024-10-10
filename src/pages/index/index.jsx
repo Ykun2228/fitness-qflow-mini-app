@@ -21,7 +21,7 @@ const TaskCenter = forwardRef((props, ref) => {
   const loadSumary = () => {
     request
       .post('/qflow/order/query/summary', {
-        key: ''
+        key: '',
       })
       .then((res) => {
         const data = res.data?.data;
@@ -47,11 +47,11 @@ const TaskCenter = forwardRef((props, ref) => {
           key: searchText,
           page: {
             index: index,
-            size: PAGE_SIZE
-          }
+            size: PAGE_SIZE,
+          },
         },
         {
-          showLoading: index === 1
+          showLoading: index === 1,
         }
       )
       .then((res) => {
@@ -109,7 +109,7 @@ const TaskCenter = forwardRef((props, ref) => {
             onItemClick(item, i);
           }}>
           <View className="qf-task-item-caption">任务类型</View>
-          <View>{item.flowName}</View>
+          <View style={{ fontSize: '32rpx' }}>{item.flowName}</View>
           {item.orderStatus === 'ing' && (taskViewType === 'todo' || taskViewType === 'cc') ? (
             <View className="qf-task-item-caption">
               <Text>当前节点：</Text>

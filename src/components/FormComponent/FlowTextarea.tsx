@@ -48,6 +48,7 @@ export default function FlowTextarea(props) {
         padding: '0 5px',
         height: 80,
         width: '100%',
+        boxSizing: 'border-box',
         padding: '10rpx'
       }}
       {...componentProps}

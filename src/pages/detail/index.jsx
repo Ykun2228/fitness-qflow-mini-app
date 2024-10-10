@@ -8,54 +8,54 @@ import './index.scss';
 const styles = {
   progressContainer: {
     display: 'flex',
-    alignItems: 'stretch'
+    alignItems: 'stretch',
   },
   progressLabel: {
     width: '150px',
     textAlign: 'left',
     fontWeight: 'bold',
-    fontSize: 12
+    fontSize: '28rpx',
   },
   progressIconContainer: {
     width: '14px',
-    margin: '0 15px'
+    margin: '0 15px',
   },
   progressIcon: {
     width: 14,
     height: 14,
     marginTop: 2,
-    borderRadius: 7
+    borderRadius: 7,
   },
   progressLine: {
     height: '100%',
     width: 0,
     marginLeft: 6,
-    borderLeft: '1px solid'
+    borderLeft: '1px solid',
   },
   progressContent: {
     flex: 1,
-    marginBottom: 30
+    marginBottom: 30,
   },
   progressContentItem: {
-    marginBottom: 10
+    marginBottom: 10,
   },
   progressContentLabel: {
     marginBottom: 5,
     fontWeight: 'bold',
-    fontSize: 14
+    fontSize: '28rpx',
   },
   progressContentTime: {
     color: '#aaa',
-    fontSize: 12
+    fontSize: '28rpx',
   },
   progressContentOpinion: {
     color: '#aaa',
-    fontSize: 12
+    fontSize: '28rpx',
   },
   progressContentRemark: {
     fontWeight: 'bold',
-    fontSize: 12
-  }
+    fontSize: '28rpx',
+  },
 };
 
 const TaskDetail = (props) => {
@@ -71,9 +71,11 @@ const TaskDetail = (props) => {
   Taro.useLoad((options) => {
     taskRef.current = {
       orderId: parseInt(options.orderId, 10),
-      taskOrderId: options.taskOrderId
+      taskOrderId: options.taskOrderId,
     };
+  });
 
+  Taro.useDidShow(() => {
     loadData();
   });
 
@@ -92,7 +94,7 @@ const TaskDetail = (props) => {
         '/qflow/order/query/order_detail',
         {
           orderId: taskRef.current.orderId,
-          taskOrderId: taskRef.current.taskOrderId
+          taskOrderId: taskRef.current.taskOrderId,
         },
         { showLoading: true }
       )
@@ -127,7 +129,7 @@ const TaskDetail = (props) => {
     }
     request
       .get('/qflow/order/query/get_order_detail_update', {
-        orderId: taskRef.current?.orderId
+        orderId: taskRef.current?.orderId,
       })
       .then((res) => {
         const shouldUpdate = res.data.data;
@@ -161,7 +163,7 @@ const TaskDetail = (props) => {
           .post('/qflow/order/toHandle', {
             orderId: taskRef.current?.orderId,
             taskOrderId: taskRef.current?.taskOrderId,
-            operateType: operateType
+            operateType: operateType,
           })
           .then((res) => {
             const data = res?.data?.data;
@@ -171,7 +173,7 @@ const TaskDetail = (props) => {
               orderId: data.orderId,
               taskOrderId: data.taskOrderId,
               operateType: operateType,
-              formData: {}
+              formData: {},
             };
             request.post('/qflow/order/handle', postData).then(() => {
               Taro.showToast({ title: '领取成功', icon: 'success' });
@@ -180,12 +182,12 @@ const TaskDetail = (props) => {
           });
       } else if (operateType === 'applySubFlow') {
         Taro.navigateTo({
-          url: `/pages/new/index?flowCode=${button.subFlowCode}&parentOrderId=${taskRef.current?.orderId}`
+          url: `/pages/new/index?flowCode=${button.subFlowCode}&parentOrderId=${taskRef.current?.orderId}`,
         });
       } else {
         setOperateType(operateType);
         Taro.navigateTo({
-          url: `/pages/handle/index?orderId=${taskRef.current?.orderId}&taskOrderId=${taskRef.current?.taskOrderId}&operateType=${operateType}`
+          url: `/pages/handle/index?orderId=${taskRef.current?.orderId}&taskOrderId=${taskRef.current?.taskOrderId}&operateType=${operateType}`,
         });
       }
     },
@@ -198,11 +200,11 @@ const TaskDetail = (props) => {
         <View
           style={{
             padding: 30,
-            fontSize: 14,
+            fontSize: '32rpx',
             height: '100%',
             display: 'flex',
             justifyContent: 'center',
-            alignItems: 'center'
+            alignItems: 'center',
           }}>
           <Text style={{ color: 'grey' }}>请先选择任务</Text>
         </View>
@@ -309,7 +311,7 @@ const TaskDetail = (props) => {
 
     // 跳转到subflow
     Taro.navigateTo({
-      url: `/pages/subflow/index?orderId=${data?.orderBase?.orderId}&parentTaskOrderId=${progress.parentTaskOrderId}`
+      url: `/pages/subflow/index?orderId=${data?.orderBase?.orderId}&parentTaskOrderId=${progress.parentTaskOrderId}`,
     });
   };
 
@@ -391,13 +393,13 @@ const TaskDetail = (props) => {
                   <View
                     style={{
                       ...styles.progressIcon,
-                      background: progress.type === '当前处理人' ? '#2A82E4' : '#A6A6A6'
+                      background: progress.type === '当前处理人' ? '#2A82E4' : '#A6A6A6',
                     }}></View>
                   {i < data.progress.length - 1 ? (
                     <View
                       style={{
                         ...styles.progressLine,
-                        borderLeftColor: progress.type === '当前处理人' ? '#2A82E4' : '#A6A6A6'
+                        borderLeftColor: progress.type === '当前处理人' ? '#2A82E4' : '#A6A6A6',
                       }}></View>
                   ) : null}
                 </View>
@@ -431,7 +433,7 @@ const TaskDetail = (props) => {
                                 ? '#D43030'
                                 : '#2a82e4',
                             marginLeft: progress?.operateUser?.length > 0 ? 5 : 0,
-                            fontSize: 12
+                            fontSize: '28rpx',
                           }}>
                           {progress.operateType}
                         </Text>
