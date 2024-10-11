@@ -136,7 +136,7 @@ const TreeDiagram = ({ data }) => {
 
   const offset = {
     x: 50,
-    y: 30
+    y: 10
   };
 
   function calcNodeXPositions() {
@@ -173,7 +173,7 @@ const TreeDiagram = ({ data }) => {
     levelOrder[i] = level.filter((nodeId) => !nodeMap[nodeId].isPlaceHolder);
   });
 
-  const radius = 20;
+  const radius = 18;
 
   const svgContent = `
   <svg width="${levelOrder.length * 120 + offset.x * 2}" height="${
@@ -212,15 +212,15 @@ const TreeDiagram = ({ data }) => {
           if (node.elementType === 'ParallelGateway' || node.elementType === 'ExclusiveGateway') {
             return `
           <polygon points="${node.x},${node.y - radius} ${node.x + radius},${node.y} ${node.x},${node.y + radius} ${
-              node.x - radius
-            },${node.y}"
+            node.x - radius
+          },${node.y}"
             fill="${fillColor}" stroke="${strokeColor}" stroke-width="2px" />
         `;
           }
 
           return `
         <g class="node">
-          <circle cx="${node.x}" cy="${node.y}" r="${radius}" fill="${fillColor}" stroke="${strokeColor}" />
+          <circle cx="${node.x}" cy="${node.y}" r="${node.elementType === 'StartEvent' || node.elementType === 'EndEvent' ? 10 : radius}" fill="${fillColor}" stroke="${strokeColor}" />
           <text x="${node.x}" y="${
             node.y + 35
           }" style="text-anchor: middle; dominant-baseline: middle; font-size: 12px;">${node.nodeName || ''}</text>

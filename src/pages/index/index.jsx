@@ -80,6 +80,9 @@ const TaskCenter = forwardRef((props, ref) => {
         {
           key: searchText,
           flowCode: flowCode,
+          overdue: status === 1,
+          soonOverdue: status === 2,
+          urge: status === 3,
           page: {
             index: index,
             size: PAGE_SIZE
@@ -213,18 +216,22 @@ const TaskCenter = forwardRef((props, ref) => {
 
   useEffect(() => {
     refreshLoad();
-  }, [taskViewType, flowCode]);
+  }, [taskViewType, flowCode, status]);
 
   const setTabSelected = (tab) => {
     setTab(tab);
     if (tab === 'todo') {
       setTaskViewType('todo');
+      setStatus(-1);
     } else if (tab === 'done') {
       setTaskViewType('done');
+      setStatus(-1);
     } else if (tab === 'apply') {
       setTaskViewType('apply');
+      setStatus(-1);
     } else if (tab === 'cc') {
       setTaskViewType('cc');
+      setStatus(-1);
     } else if (tab === 'reminder') {
       setTaskViewType('todo');
       setStatus(3);
@@ -235,11 +242,13 @@ const TaskCenter = forwardRef((props, ref) => {
       setTaskViewType('todo');
       setStatus(1);
     }
+    setFlowCode('');
   };
 
   const handleSearchChange = (e) => {
     const searchValue = e.target.value;
     setSearchText(searchValue);
+    setFlowCode('');
   };
 
   const handleSearchSubmit = () => {
