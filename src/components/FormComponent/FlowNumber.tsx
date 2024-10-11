@@ -35,5 +35,5 @@ export default function FlowInput(props) {
     readOnly: state === 'readonly'
   };
 
-  return <Input type="number" className="qf-input" {...componentProps} />;
+  return <Input type="digit" className="qf-input" {...componentProps} />;
 }

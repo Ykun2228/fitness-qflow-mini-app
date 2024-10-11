@@ -17,6 +17,7 @@ import FlowUserSelect from './FlowUserSelect';
 import FlowDeptSelect from './FlowDeptSelect';
 import FlowTel from './FlowTel';
 import FlowComboBox from './FlowComboBox';
+import FlowGroup from './FlowGroup';
 
 const FormItem = ({ label, children, error }) => {
   return (
@@ -51,9 +52,9 @@ export default function FormComponent(props) {
   const itemName = typeof props.preName !== 'undefined' ? [props.preName, fieldId] : fieldId;
   props.config.initData = initData;
   const value = props.value;
-  // console.log(itemName, value);
+
   const onChange = (value) => {
-    props.onChange(value, itemName);
+    props.onChange && props.onChange(value, itemName);
   };
 
   if (advanced?.terminals && advanced?.terminals.indexOf('mobile') === -1) {
@@ -66,13 +67,6 @@ export default function FormComponent(props) {
     required = true;
     requiredErrTips = validation?.required?.errorTips || '请填写/选择';
   }
-  // console.log(type);
-
-  // return (
-  //   <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-  //     aaa
-  //   </FormItem>
-  // );
 
   if (type === 'text') {
     return (
@@ -181,12 +175,7 @@ export default function FormComponent(props) {
       </FormItem>
     );
   } else if (type === 'group') {
-    return (
-      <div style={{ position: 'relative', border: '1px solid #eee', padding: 10, margin: '10px 0' }}>
-        <div style={{ fontSize: '32rpx', fontWeight: 'bold' }}>{title}</div>
-        {children && children.map((child, index) => <FormComponent key={index} config={child} preName={itemName} />)}
-      </div>
-    );
+    return <FlowGroup config={props.config} children={children} value={value} onChange={onChange} />;
   } else if (type === 'tel') {
     return (
       <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>

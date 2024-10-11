@@ -73,7 +73,6 @@ const RemoteSelect = (props) => {
       onChange && onChange(selectedItems);
     } else {
       const selectedItem = options.find((item) => item.value === value);
-      console.log(selectedItem?.originItem);
       onChange && onChange(selectedItem?.originItem);
     }
   };

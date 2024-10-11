@@ -3,6 +3,7 @@ import Taro from '@tarojs/taro';
 import { View, Text, Input, ScrollView, Skeleton, Button, Form } from '@tarojs/components';
 import { debounce } from 'lodash';
 import request from '@/utils/request';
+import utils from '@/utils/utils';
 import FormComponent from '@/components/FormComponent';
 import Context from '@/components/FormComponent/Context';
 import './index.scss';
@@ -24,10 +25,10 @@ export default function HandlePage(props) {
         {
           orderId: taskRef.current.orderId,
           taskOrderId: taskRef.current.taskOrderId,
-          operateType: taskRef.current.operateType,
+          operateType: taskRef.current.operateType
         },
         {
-          showLoading: true,
+          showLoading: true
         }
       )
       .then((res) => {
@@ -43,12 +44,21 @@ export default function HandlePage(props) {
             const v = initData[key];
             if (v.childrenValues) {
               const component = components.find((c) => c.fieldId === key);
-              if (component && component.type === 'group') {
+              if (component?.type === 'group') {
                 values[key] = {};
                 const childrenValues = v.childrenValues[0];
                 Object.keys(childrenValues || {}).forEach((ckey) => {
                   const v = childrenValues[ckey];
                   values[key][ckey] = v.initValues ?? v.defaultValues ?? null;
+                });
+              } else if (component?.type === 'comboBox') {
+                values[key] = v.childrenValues?.map((childrenValue) => {
+                  const cValue = {};
+                  Object.keys(childrenValue || {}).forEach((ckey) => {
+                    const cv = childrenValue[ckey];
+                    cValue[ckey] = cv.initValues ?? cv.defaultValues ?? null;
+                  });
+                  return cValue;
                 });
               }
             } else {
@@ -58,8 +68,6 @@ export default function HandlePage(props) {
               }
             }
           });
-          // formRef.current.setFieldsValue(values);
-          console.log(values);
           setValues(values);
         }
 
@@ -70,11 +78,11 @@ export default function HandlePage(props) {
           taskOrderId: d?.taskOrderId,
           operateType: taskRef.current.operateType,
           formData: {
-            values: makeValues(d?.formSchema?.components || [], {}),
-          },
+            values: makeValues(d?.formSchema?.components || [], {})
+          }
         });
 
-        // loadDraft();
+        loadDraft();
       })
       .catch((e) => {
         setLoading(false);
@@ -87,50 +95,59 @@ export default function HandlePage(props) {
         .post(`/qflow/order/draft/task/query/v1`, {
           orderId: taskRef.current.orderId,
           taskOrderId: taskRef.current.taskOrderId,
-          operateType: taskRef.current.operateType,
+          operateType: taskRef.current.operateType
         })
         .then((res) => {
           const draftData = res.data.data;
           if (draftData) {
-            Modal.confirm({
+            Taro.showModal({
               title: '草稿提示',
               content: '检测到有未提交的草稿，是否继续编辑？',
-              okText: '继续编辑',
+              showCancel: true,
               cancelText: '删除草稿',
-              onOk() {
-                const formData = draftData?.formData?.values;
-                const values = {};
-                formData?.forEach((value) => {
-                  const fieldId = value.fieldId;
+              confirmText: '继续编辑',
+              success: function (res) {
+                if (res.confirm) {
+                  const formData = draftData?.formData?.values;
+                  const values = {};
+                  formData?.forEach((value) => {
+                    const fieldId = value.fieldId;
 
-                  if (value.children) {
-                    values[fieldId] = [];
-                    value.children.forEach((subValue, i) => {
-                      values[fieldId][i] = {};
-                      const subValues = subValue.values;
-                      subValues?.forEach((subValue) => {
-                        const subFieldId = subValue.fieldId;
-                        values[fieldId][i][subFieldId] = subValue.value;
-                      });
-                    });
-                  } else {
-                    values[fieldId] = value.value;
-                  }
-                });
-                console.log(values);
-                formRef.current.setFieldsValue(values);
-              },
-              onCancel() {
-                request
-                  .post(`/qflow/order/draft/task/clear/v1`, {
-                    orderId: taskRef.current.orderId,
-                    taskOrderId: taskRef.current.taskOrderId,
-                    operateType: taskRef.current.operateType,
-                  })
-                  .then(() => {
-                    // message.success('草稿已删除');
+                    if (value.children) {
+                      if (value.type === 'group') {
+                        values[fieldId] = {};
+                        value.children?.[0]?.values?.forEach((subValue) => {
+                          const subFieldId = subValue.fieldId;
+                          values[fieldId][subFieldId] = subValue.value;
+                        });
+                      } else if (value.type === 'comboBox') {
+                        values[fieldId] = [];
+                        value.children.forEach((subValue, i) => {
+                          values[fieldId][i] = {};
+                          const subValues = subValue.values;
+                          subValues?.forEach((subValue) => {
+                            const subFieldId = subValue.fieldId;
+                            values[fieldId][i][subFieldId] = subValue.value;
+                          });
+                        });
+                      }
+                    } else {
+                      values[fieldId] = value.value;
+                    }
                   });
-              },
+                  setValues(values);
+                } else {
+                  request
+                    .post(`/qflow/order/draft/task/clear/v1`, {
+                      orderId: taskRef.current.orderId,
+                      taskOrderId: taskRef.current.taskOrderId,
+                      operateType: taskRef.current.operateType
+                    })
+                    .then(() => {
+                      Taro.showToast({ title: '草稿已删除', icon: 'success', duration: 2000 });
+                    });
+                }
+              }
             });
           }
         });
@@ -141,14 +158,13 @@ export default function HandlePage(props) {
     taskRef.current = {
       orderId: parseInt(options.orderId, 10),
       taskOrderId: options.taskOrderId,
-      operateType: options.operateType,
+      operateType: options.operateType
     };
 
     loadData();
   });
 
   const makeValues = (components, formData) => {
-    const values = [];
     return components.map((component) => {
       const cValues = [];
       if (component.fieldId in formData) {
@@ -159,9 +175,15 @@ export default function HandlePage(props) {
       if (component.type === 'comboBox') {
         children = formData[component.fieldId]?.map((data) => {
           return {
-            values: makeValues(component.children || [], data || {}),
+            values: makeValues(component.children || [], data || {})
           };
         });
+      } else if (component.type === 'group') {
+        children = [
+          {
+            values: makeValues(component.children || [], formData[component.fieldId] || {})
+          }
+        ];
       }
 
       return {
@@ -169,8 +191,8 @@ export default function HandlePage(props) {
         type: component.type,
         title: component.title,
         state: component.state,
-        value: component.type !== 'comboBox' ? formData[component.fieldId] : null,
-        children: children,
+        value: component.type !== 'comboBox' && component.type !== 'group' ? formData[component.fieldId] : null,
+        children: children
       };
     });
   };
@@ -183,15 +205,15 @@ export default function HandlePage(props) {
       taskOrderId: data.taskOrderId,
       operateType: taskRef.current.operateType,
       formData: {
-        values: makeValues(components, formData),
-      },
+        values: makeValues(components, formData)
+      }
     };
 
     request.post('/qflow/order/handle', postData).then((res) => {
       Taro.showToast({
         title: '操作成功',
         icon: 'success',
-        duration: 2000,
+        duration: 2000
       });
       Taro.navigateBack();
       // taskRef.current.onClose();
@@ -206,8 +228,8 @@ export default function HandlePage(props) {
         taskOrderId: data.taskOrderId,
         operateType: data.operateType,
         formData: {
-          values: makeValues(data.components, data.formData),
-        },
+          values: makeValues(data.components, data.formData)
+        }
       };
       request.post('/qflow/order/draft/task/save/v1', postData).then((res) => {});
     }, 2000),
@@ -220,7 +242,7 @@ export default function HandlePage(props) {
       taskOrderId: taskRef.current.taskOrderId,
       operateType: taskRef.current.operateType,
       formData,
-      components,
+      components
     });
 
     setRemoteOptionContext({
@@ -230,21 +252,19 @@ export default function HandlePage(props) {
       taskOrderId: data.taskOrderId,
       operateType: taskRef.current.operateType,
       formData: {
-        values: makeValues(components, formData),
-      },
+        values: makeValues(components, formData)
+      }
     });
   };
 
   const onSubmit = (e, a) => {
-    // e.preventDefault();
-    console.log(e, a);
     onSave(values);
   };
 
   const onChange = (value, name) => {
     setValues((prevValues) => ({
       ...prevValues,
-      [name]: value,
+      [name]: value
     }));
     onFormChange({ [name]: value }, { ...values, [name]: value });
   };
@@ -262,9 +282,9 @@ export default function HandlePage(props) {
             position: 'absolute',
             bottom: 0,
             left: 0,
-            padding: '5px 15px',
+            padding: utils.isFullScreen ? '5px 15px 20px 15px' : '5px 15px',
             width: '100%',
-            boxSizing: 'border-box',
+            boxSizing: 'border-box'
           }}>
           <Button type="primary" onClick={onSubmit}>
             确认

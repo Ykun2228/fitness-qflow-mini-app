@@ -3,6 +3,7 @@ import Taro from '@tarojs/taro';
 import { View, Text, Input, ScrollView, Skeleton, Button, Form } from '@tarojs/components';
 import { debounce } from 'lodash';
 import request from '@/utils/request';
+import utils from '@/utils/utils';
 import FormComponent from '@/components/FormComponent';
 import Context from '@/components/FormComponent/Context';
 import './index.scss';
@@ -43,12 +44,21 @@ export default function NewTaskPage(props) {
           const v = initData[key];
           if (v.childrenValues) {
             const component = components.find((c) => c.fieldId === key);
-            if (component && component.type === 'group') {
+            if (component?.type === 'group') {
               values[key] = {};
               const childrenValues = v.childrenValues[0];
               Object.keys(childrenValues || {}).forEach((ckey) => {
                 const v = childrenValues[ckey];
-                values[key][ckey] = v.initValues ? v.initValues : v.defaultValues ? v.defaultValues : null;
+                values[key][ckey] = v.initValues ?? v.defaultValues ?? null;
+              });
+            } else if (component?.type === 'comboBox') {
+              values[key] = v.childrenValues?.map((childrenValue) => {
+                const cValue = {};
+                Object.keys(childrenValue || {}).forEach((ckey) => {
+                  const cv = childrenValue[ckey];
+                  cValue[ckey] = cv.initValues ?? cv.defaultValues ?? null;
+                });
+                return cValue;
               });
             }
           } else {
@@ -98,15 +108,23 @@ export default function NewTaskPage(props) {
                   const fieldId = value.fieldId;
 
                   if (value.children) {
-                    values[fieldId] = [];
-                    value.children.forEach((subValue, i) => {
-                      values[fieldId][i] = {};
-                      const subValues = subValue.values;
-                      subValues?.forEach((subValue) => {
+                    if (value.type === 'group') {
+                      values[fieldId] = {};
+                      value.children?.[0]?.values?.forEach((subValue) => {
                         const subFieldId = subValue.fieldId;
-                        values[fieldId][i][subFieldId] = subValue.value;
+                        values[fieldId][subFieldId] = subValue.value;
                       });
-                    });
+                    } else if (value.type === 'comboBox') {
+                      values[fieldId] = [];
+                      value.children.forEach((subValue, i) => {
+                        values[fieldId][i] = {};
+                        const subValues = subValue.values;
+                        subValues?.forEach((subValue) => {
+                          const subFieldId = subValue.fieldId;
+                          values[fieldId][i][subFieldId] = subValue.value;
+                        });
+                      });
+                    }
                   } else {
                     values[fieldId] = value.value;
                   }
@@ -117,7 +135,7 @@ export default function NewTaskPage(props) {
                 request
                   .post(`/qflow/order/draft/apply/clear/v1?flowCode=${flowCode}`, { flowCode: flowCode })
                   .then(() => {
-                    message.success('草稿已删除');
+                    Taro.showToast({ title: '草稿已删除', icon: 'success', duration: 2000 });
                   });
               }
             }
@@ -230,7 +248,6 @@ export default function NewTaskPage(props) {
   };
 
   const onSubmit = () => {
-    console.log(values);
     onSave(values);
   };
 
@@ -256,7 +273,7 @@ export default function NewTaskPage(props) {
             position: 'absolute',
             bottom: 0,
             left: 0,
-            padding: '5px 15px',
+            padding: utils.isFullScreen ? '5px 15px 20px 15px' : '5px 15px',
             width: '100%',
             boxSizing: 'border-box'
           }}>

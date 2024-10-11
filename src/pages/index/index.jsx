@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import Taro from '@tarojs/taro';
-import { View, Text, Input, ScrollView, Skeleton, Image } from '@tarojs/components';
+import { View, Text, Input, Select, ScrollView, Skeleton, Image, RadioGroup, Radio } from '@tarojs/components';
+import { AtButton, AtFloatLayout } from 'taro-ui';
 import request from '../../utils/request';
 import './index.scss';
 
@@ -12,16 +13,49 @@ const TaskCenter = forwardRef((props, ref) => {
   const [pageIndex, setPageIndex] = useState(1);
   const [searchText, setSearchText] = useState('');
   const [scrollTop, setScrollTop] = useState(0);
+  const [status, setStatus] = useState(-1);
+  const [flowCode, setFlowCode] = useState('');
+  const [flowName, setFlowName] = useState('');
+  const [flowCodeList, setFlowCodeList] = useState([]);
+  const [categoryVisible, setCategoryVisible] = useState(false);
   const listElemRef = useRef(null);
   const count = useRef(0);
   const loadVersion = useRef(0);
   const loadIndexStack = useRef([]);
   const PAGE_SIZE = 10;
 
+  const loadCategory = () => {
+    console.log(2);
+    request
+      .get('/qflow/order/query/flow_suggest', {
+        key: searchText,
+        taskViewType: taskViewType,
+        overdue: status === 1,
+        soonOverdue: status === 2,
+        urge: status === 3
+      })
+      .then((res) => {
+        console.log(res);
+        setFlowCodeList(
+          res.data.data.map((item) => {
+            return {
+              label: item.flowName,
+              value: item.flowCode
+            };
+          })
+        );
+      })
+      .catch((e) => {});
+  };
+
+  useEffect(() => {
+    loadCategory();
+  }, [status, tab, searchText]);
+
   const loadSumary = () => {
     request
       .post('/qflow/order/query/summary', {
-        key: '',
+        key: ''
       })
       .then((res) => {
         const data = res.data?.data;
@@ -45,13 +79,14 @@ const TaskCenter = forwardRef((props, ref) => {
         '/qflow/order/query/' + taskViewType + 'List',
         {
           key: searchText,
+          flowCode: flowCode,
           page: {
             index: index,
-            size: PAGE_SIZE,
-          },
+            size: PAGE_SIZE
+          }
         },
         {
-          showLoading: index === 1,
+          showLoading: index === 1
         }
       )
       .then((res) => {
@@ -77,6 +112,7 @@ const TaskCenter = forwardRef((props, ref) => {
     loadVersion.current = newVersion;
     loadIndexStack.current = [];
     loadData(newVersion);
+    loadCategory();
   }, []);
 
   const handleScrollToLower = () => {
@@ -177,7 +213,7 @@ const TaskCenter = forwardRef((props, ref) => {
 
   useEffect(() => {
     refreshLoad();
-  }, [taskViewType]);
+  }, [taskViewType, flowCode]);
 
   const setTabSelected = (tab) => {
     setTab(tab);
@@ -191,10 +227,13 @@ const TaskCenter = forwardRef((props, ref) => {
       setTaskViewType('cc');
     } else if (tab === 'reminder') {
       setTaskViewType('todo');
+      setStatus(3);
     } else if (tab === 'upcoming') {
       setTaskViewType('todo');
+      setStatus(2);
     } else if (tab === 'overtime') {
       setTaskViewType('todo');
+      setStatus(1);
     }
   };
 
@@ -205,6 +244,12 @@ const TaskCenter = forwardRef((props, ref) => {
 
   const handleSearchSubmit = () => {
     refreshLoad();
+  };
+
+  const onSelectChange = (e) => {
+    const selectedValue = e.detail.value;
+    setFlowCode(selectedValue);
+    setCategoryVisible(false);
   };
 
   return (
@@ -247,7 +292,32 @@ const TaskCenter = forwardRef((props, ref) => {
             onInput={handleSearchChange}
             onConfirm={handleSearchSubmit}
           />
+          <View className="filter-button" onClick={() => setCategoryVisible(true)}>
+            {flowCodeList.find((option) => option.value === flowCode)?.label || '筛选任务类型'}{' '}
+          </View>
         </View>
+        <AtFloatLayout isOpened={categoryVisible} title="请选择" onClose={() => setCategoryVisible(false)}>
+          <ScrollView style={{ height: 300 }} scrollY>
+            <RadioGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
+              {flowCodeList?.map((option) => (
+                <View key={option.value} style={{ margin: '5px 0' }}>
+                  <Radio
+                    color="#2A82E4"
+                    value={option.value}
+                    checked={option.value === flowCode}
+                    onClick={() => {
+                      if (flowCode && option.value === flowCode) {
+                        setFlowCode('');
+                        setCategoryVisible(false);
+                      }
+                    }}>
+                    {option.label}
+                  </Radio>
+                </View>
+              ))}
+            </RadioGroup>
+          </ScrollView>
+        </AtFloatLayout>
       </View>
       <ScrollView
         className="task-list"

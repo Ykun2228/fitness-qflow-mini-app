@@ -1,0 +1,40 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, Input, Button } from '@tarojs/components';
+import FormComponent from './index';
+
+const styles = {
+  title: {
+    borderBottom: '1px solid #E5E5E5',
+    marginBottom: 10,
+    lineHeight: '36px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  }
+};
+
+export default function FlowGroup(props) {
+  const handleInputChange = (name, value) => {
+    const newValue = { ...(props.value ?? {}) };
+    newValue[name] = value;
+    props.onChange && props.onChange(newValue);
+  };
+  return (
+    <View style={{ marginBottom: 15 }}>
+      <View style={styles.title}>
+        <Text style={{ fontSize: '32rpx' }}>{props.config?.title}</Text>
+      </View>
+      {props.children &&
+        props.children.map((child, childIndex) => (
+          <FormComponent
+            key={childIndex}
+            config={child}
+            value={props.value?.[child.fieldId]}
+            onChange={(v) => {
+              handleInputChange(child.fieldId, v);
+            }}
+          />
+        ))}
+    </View>
+  );
+}

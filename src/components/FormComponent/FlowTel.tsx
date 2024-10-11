@@ -21,7 +21,6 @@ export default function FlowTel(props) {
   } = props.config;
 
   const onChange = (e) => {
-    console.log(props.onChange);
     if (props.onChange) {
       props.onChange({
         text: e.target.value
@@ -38,6 +37,6 @@ export default function FlowTel(props) {
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
-  console.log(props.value?.text);
+
   return <Input className="qf-input" type="number" {...componentProps} />;
 }

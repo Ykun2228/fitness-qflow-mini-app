@@ -45,7 +45,6 @@ export default function FlowTextarea(props) {
       style={{
         border: '1rpx solid rgba(0, 0, 0, 0.15)',
         borderRadius: 4,
-        padding: '0 5px',
         height: 80,
         width: '100%',
         boxSizing: 'border-box',
