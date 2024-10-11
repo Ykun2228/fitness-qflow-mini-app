@@ -474,7 +474,7 @@ const TaskDetail = (props) => {
       </ScrollView>
       <ScrollView
         className="qf-task-main-operations"
-        style={{ height: utils.isFullScreen ? '60px' : '48px' }}
+        style={{ height: utils.isFullScreen ? '140rpx' : '120rpx' }}
         scrollX
         scrollY>
         {data?.operateButtons?.map((button, index) => (
