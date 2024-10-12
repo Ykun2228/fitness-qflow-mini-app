@@ -4,6 +4,8 @@ import Taro from '@tarojs/taro';
 import request from '@/utils/request';
 import utils from '@/utils/utils';
 import Chart from './Chart';
+import AuthImage from '@/components/AuthImage';
+import AuthVideo from '@/components/AuthVideo';
 import './index.scss';
 
 const styles = {
@@ -238,7 +240,7 @@ const TaskDetail = (props) => {
           {value?.urls?.map((url, i) => {
             return (
               <View key={i} style={{ marginBottom: 10 }}>
-                <Video src={'/qflow/file/download?fileKey=' + url.path} controls />
+                <AuthVideo fileKey={url.path} controls />
               </View>
             );
           }) || '-'}
@@ -250,7 +252,7 @@ const TaskDetail = (props) => {
           {value?.urls?.map((url, i) => {
             return (
               <View key={i} style={{ marginBottom: 10 }}>
-                <Image style={{ width: 100 }} src={'/qflow/file/download?fileKey=' + url.path} />
+                <AuthImage style={{ width: 100, height: 100 }} mode="aspectFit" fileKey={url.path} />
               </View>
             );
           })}
@@ -307,7 +309,7 @@ const TaskDetail = (props) => {
       url: `/pages/subflow/index?orderId=${data?.orderBase?.orderId}&parentTaskOrderId=${progress.parentTaskOrderId}`
     });
   };
-  console.log(utils);
+
   return (
     <View className="qf-task-main">
       <ScrollView className="qf-task-detail" ref={taskDetailRef} scrollY>

@@ -8,7 +8,7 @@ export default function AuthImage(props) {
 
   useEffect(() => {
     if (props.fileKey) {
-      request.get('/qflow/order/file/temp/auth/key', { fileKey: props.fileKey, orderId: '123' }).then((res) => {
+      request.get('/qflow/order/file/temp/auth/key', { fileKey: props.fileKey }).then((res) => {
         setTempKey(res.data.data);
       });
     } else {
@@ -16,7 +16,16 @@ export default function AuthImage(props) {
     }
   }, [props.fileKey]);
 
-  return tempKey ? (
-    <Image style={{ width: 40, height: 40 }} src={'/qflow/file/temp/auth/download?fileKey=' + tempKey} />
-  ) : null;
+  const imageUrl = tempKey ? request.getFullUrl('/qflow/file/temp/auth/download?fileKey=' + tempKey) : '';
+
+  const handleImageClick = () => {
+    if (imageUrl) {
+      Taro.previewImage({
+        current: imageUrl,
+        urls: [imageUrl]
+      });
+    }
+  };
+
+  return imageUrl ? <Image onClick={handleImageClick} {...props} src={imageUrl} /> : null;
 }

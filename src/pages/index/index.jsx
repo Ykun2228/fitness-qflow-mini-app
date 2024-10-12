@@ -25,7 +25,6 @@ const TaskCenter = forwardRef((props, ref) => {
   const PAGE_SIZE = 10;
 
   const loadCategory = () => {
-    console.log(2);
     request
       .get('/qflow/order/query/flow_suggest', {
         key: searchText,
@@ -35,7 +34,6 @@ const TaskCenter = forwardRef((props, ref) => {
         urge: status === 3
       })
       .then((res) => {
-        console.log(res);
         setFlowCodeList(
           res.data.data.map((item) => {
             return {
@@ -47,6 +45,11 @@ const TaskCenter = forwardRef((props, ref) => {
       })
       .catch((e) => {});
   };
+  
+  
+  Taro.useDidShow(() => {
+    // refreshLoad();
+  });
 
   useEffect(() => {
     loadCategory();
