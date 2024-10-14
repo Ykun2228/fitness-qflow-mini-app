@@ -181,12 +181,16 @@ const TaskDetail = (props) => {
           });
       } else if (operateType === 'applySubFlow') {
         Taro.navigateTo({
-          url: `/pages/new/index?flowCode=${button.subFlowCode}&parentOrderId=${taskRef.current?.orderId}`
+          url: utils.wrapPath(
+            `/pages/new/index?flowCode=${button.subFlowCode}&parentOrderId=${taskRef.current?.orderId}`
+          )
         });
       } else {
         setOperateType(operateType);
         Taro.navigateTo({
-          url: `/pages/handle/index?orderId=${taskRef.current?.orderId}&taskOrderId=${taskRef.current?.taskOrderId}&operateType=${operateType}`
+          url: utils.wrapPath(
+            `/pages/handle/index?orderId=${taskRef.current?.orderId}&taskOrderId=${taskRef.current?.taskOrderId}&operateType=${operateType}`
+          )
         });
       }
     },
@@ -306,7 +310,9 @@ const TaskDetail = (props) => {
 
   const onSubFlowClick = (progress) => {
     Taro.navigateTo({
-      url: `/pages/subflow/index?orderId=${data?.orderBase?.orderId}&parentTaskOrderId=${progress.parentTaskOrderId}`
+      url: utils.wrapPath(
+        `/pages/subflow/index?orderId=${data?.orderBase?.orderId}&parentTaskOrderId=${progress.parentTaskOrderId}`
+      )
     });
   };
 

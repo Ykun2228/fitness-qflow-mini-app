@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 're
 import Taro from '@tarojs/taro';
 import { View, Text, Input, Select, ScrollView, Skeleton, Image, RadioGroup, Radio } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
-import request from '../../utils/request';
+import request from '@/utils/request';
+import utils from '@/utils/utils';
 import './index.scss';
 
 const TaskCenter = forwardRef((props, ref) => {
@@ -45,8 +46,7 @@ const TaskCenter = forwardRef((props, ref) => {
       })
       .catch((e) => {});
   };
-  
-  
+
   Taro.useDidShow(() => {
     // refreshLoad();
   });
@@ -132,11 +132,13 @@ const TaskCenter = forwardRef((props, ref) => {
   };
 
   const onItemClick = (item, index) => {
-    Taro.navigateTo({ url: `/pages/detail/index?orderId=${item.orderId}&taskOrderId=${item.taskOrderId}` });
+    Taro.navigateTo({
+      url: utils.wrapPath(`/pages/detail/index?orderId=${item.orderId}&taskOrderId=${item.taskOrderId}`)
+    });
   };
 
   const onNewTaskClick = () => {
-    Taro.navigateTo({ url: `/pages/list/index`, params: { flowCode: '' } });
+    Taro.navigateTo({ url: utils.wrapPath(`/pages/list/index`), params: { flowCode: '' } });
   };
 
   const renderItems = () => {

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Input, ScrollView } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import request from '@/utils/request';
+import utils from '@/utils/utils';
 import './index.scss';
 
 const FlowList = (props, ref) => {
@@ -49,7 +50,7 @@ const FlowList = (props, ref) => {
   };
 
   const onClick = (item) => {
-    Taro.redirectTo({ url: `/pages/new/index?flowCode=${item.code}` });
+    Taro.redirectTo({ url: utils.wrapPath(`/pages/new/index?flowCode=${item.code}`) });
   };
 
   const handleMenuClick = (key) => {

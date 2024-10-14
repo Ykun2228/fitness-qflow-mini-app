@@ -1,4 +1,6 @@
 import Taro, { useLaunch } from '@tarojs/taro';
+import request from './utils/request';
+import utils from './utils/utils';
 import './app.scss';
 
 function App({ children }) {
@@ -6,7 +8,12 @@ function App({ children }) {
     console.log('App launched.');
   });
 
-  // children 是将要会渲染的页面
+  Taro.useDidShow((config) => {
+    console.log('App is shown.', a);
+    request.setToken(config.token);
+    utils.setPathPrefix(config, pathPrefix);
+  });
+
   return children;
 }
 

@@ -4,6 +4,7 @@ import { View, Text, Tags } from '@tarojs/components';
 import { AtTabs, AtTabsPane } from 'taro-ui';
 import 'taro-ui/dist/style/components/tab-bar.scss';
 import request from '@/utils/request';
+import utils from '@/utils/utils';
 import './index.scss';
 
 export default function SubFlowPage(props) {
@@ -13,7 +14,7 @@ export default function SubFlowPage(props) {
 
   const handleSubItemClick = (orderId) => {
     Taro.navigateTo({
-      url: `/pages/detail/index?orderId=${orderId}`
+      url: utils.wrapPath(`/pages/detail/index?orderId=${orderId}`)
     });
   };
 

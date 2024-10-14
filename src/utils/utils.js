@@ -1,5 +1,15 @@
 import Taro from '@tarojs/taro';
 
+let pathPrefix = '';
+
+function setPathPrefix(prefix) {
+  pathPrefix = prefix;
+}
+
+function wrapPath(path) {
+  return `${pathPrefix}${path}`;
+}
+
 function isFullScreenFn() {
   const systemInfo = Taro.getSystemInfoSync();
   const { screenHeight, screenWidth, model } = systemInfo;
@@ -11,5 +21,7 @@ function isFullScreenFn() {
 const isFullScreen = isFullScreenFn();
 
 export default {
-  isFullScreen
+  isFullScreen,
+  setPathPrefix,
+  wrapPath
 };

@@ -42,6 +42,10 @@ const sendRequest = (options) => {
 };
 
 const request = {
+  setToken(token) {
+    header.Cookie = 'qToken=' + token;
+  },
+
   getFullUrl(url) {
     if (url.indexOf('/') === 0) {
       url = HOST + url;
