@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Picker, Radio, RadioGroup } from '@tarojs/components';
 import { AtFloatLayout } from 'taro-ui';
+import 'taro-ui/dist/style/index.scss';
 import RemoteSelect from '@/components/RemoteSelect';
 import Context from './Context';
 

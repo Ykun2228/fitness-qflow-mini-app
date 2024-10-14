@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Checkbox, CheckboxGroup, Label } from '@tarojs/components';
 import { AtCheckbox } from 'taro-ui';
 import request from '@/utils/request';
+import 'taro-ui/dist/style/index.scss';
 
 export default function FlowCheckbox(props) {
   const {

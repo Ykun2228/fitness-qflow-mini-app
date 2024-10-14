@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import Taro from '@tarojs/taro';
 import { View, Text, Tags } from '@tarojs/components';
 import { AtTabs, AtTabsPane } from 'taro-ui';
-import 'taro-ui/dist/style/components/tab-bar.scss';
 import request from '@/utils/request';
 import utils from '@/utils/utils';
 import './index.scss';

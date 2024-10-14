@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import Taro from '@tarojs/taro';
 import { View, ScrollView, Input, Picker, Checkbox, CheckboxGroup, Radio, RadioGroup, Text } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
+import 'taro-ui/dist/style/index.scss';
 import Request from '@/utils/request';
 import { debounce } from 'lodash';
 

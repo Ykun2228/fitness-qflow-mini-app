@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Picker, Checkbox, CheckboxGroup, Text } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
+import 'taro-ui/dist/style/index.scss';
 import RemoteSelect from '@/components/RemoteSelect';
 import Context from './Context';
 

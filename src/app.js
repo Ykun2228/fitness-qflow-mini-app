@@ -5,13 +5,16 @@ import './app.scss';
 
 function App({ children }) {
   useLaunch(() => {
-    console.log('App launched.');
+    console.log('QFlow launched.');
   });
 
   Taro.useDidShow((config) => {
-    console.log('App is shown.', a);
-    request.setToken(config.token);
-    utils.setPathPrefix(config, pathPrefix);
+    if (config.token) {
+      request.setToken(config.token);
+    }
+    if (config.pathPrefix) {
+      utils.setPathPrefix(config.pathPrefix);
+    }
   });
 
   return children;

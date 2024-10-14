@@ -4,6 +4,7 @@ import { View, ScrollView, Input, Picker, Checkbox, CheckboxGroup, Radio, RadioG
 import { AtButton, AtFloatLayout } from 'taro-ui';
 import Request from '@/utils/request';
 import { debounce } from 'lodash';
+import 'taro-ui/dist/style/index.scss';
 
 const RemoteSelect = (props) => {
   const { style, config, onChange, placeholder, multiple, onValueChangeCallback } = props;
