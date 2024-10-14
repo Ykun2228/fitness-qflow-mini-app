@@ -1,11 +1,15 @@
 import Taro from '@tarojs/taro';
 
-// const HOST = 'http://localhost:3000';
-const HOST = 'https://beta.kuaiflow.com';
+const PROD_HOST = 'https://www.kuaiflow.com';
+const BETA_HOST = 'http://beta.kuaiflow.com';
+const DEV_HOST = 'http://localhost:3000';
+
+let env = 'prod';
+let host = PROD_HOST;
 
 const header = {
   'Content-Type': 'application/json',
-  Cookie: 'qToken=95c1fbf2-f6ef-4c4c-93b3-e2a804c61bbd'
+  Cookie: 'qToken='
 };
 
 const sendRequest = (options) => {
@@ -42,6 +46,11 @@ const sendRequest = (options) => {
 };
 
 const request = {
+  setEnv(e) {
+    env = e;
+    host = env === 'prod' ? PROD_HOST : env === 'beta' ? BETA_HOST : PROD_HOST;
+  },
+
   setToken(token) {
     header.Cookie = 'qToken=' + token;
   },

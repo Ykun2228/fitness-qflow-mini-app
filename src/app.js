@@ -9,6 +9,9 @@ function App({ children }) {
   });
 
   Taro.useDidShow((config) => {
+    if (config.env) {
+      request.setEnv(config.env);
+    }
     if (config.token) {
       request.setToken(config.token);
     }

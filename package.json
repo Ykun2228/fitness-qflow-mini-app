@@ -30,6 +30,7 @@
     "dev:jd": "npm run build:jd -- --watch",
     "dev:quickapp": "npm run build:quickapp -- --watch",
     "dev:harmony-hybrid": "npm run build:harmony-hybrid -- --watch",
+    "build:lark-embed": "taro build --type lark --blended",
     "build:lark": "taro build --type lark",
     "dev:lark": "npm run build:lark -- --watch",
     "test": "jest"
