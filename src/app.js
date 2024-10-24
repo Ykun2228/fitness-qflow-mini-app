@@ -9,6 +9,10 @@ function App({ children }) {
   });
 
   Taro.useDidShow((config) => {
+    // config = {
+    //   token: '0b6fff38-2d8a-4a17-a3d8-b5903c1c1c97',
+    //   env: 'beta'
+    // }
     if (config.env) {
       request.setEnv(config.env);
     }

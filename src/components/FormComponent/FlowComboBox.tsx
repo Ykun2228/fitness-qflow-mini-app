@@ -50,8 +50,9 @@ export default function FlowComboBox(props) {
                 key={childIndex}
                 config={child}
                 value={item[child.fieldId]}
-                onChange={(v) => {
-                  handleInputChange(index, child.fieldId, v);
+                components={props.children}
+                onChange={(v, name) => {
+                  handleInputChange(index, name, v);
                 }}
               />
             ))}

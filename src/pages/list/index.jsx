@@ -24,9 +24,6 @@ const FlowList = (props, ref) => {
       });
   };
 
-  // useEffect(() => {
-  //   loadData();
-  // }, []);
   useEffect(() => {
     loadData();
   }, [searchTerm]);
@@ -45,6 +42,10 @@ const FlowList = (props, ref) => {
             </View>
           ))}
         </View>
+        
+        {categoryList.length > 0
+          ? categoryList.map((category) => renderCategory(category, [...parentName, item.name]))
+          : null}
       </View>
     );
   };

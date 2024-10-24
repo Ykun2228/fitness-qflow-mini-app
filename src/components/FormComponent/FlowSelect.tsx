@@ -87,15 +87,18 @@ export default function FlowSelect(props) {
         </AtFloatLayout>
       </View>
     );
-  } else if (dataSource?.type === 'gateWay') {
+  } else if (dataSource?.type === 'dictData' || dataSource?.type === 'gateWay') {
     const onChange = (value) => {
       if (value) {
-        props.onChange({
-          option: {
-            value: value.value,
-            label: value.label
-          }
-        });
+        props.onChange(
+          {
+            option: {
+              value: value.value,
+              label: value.label
+            }
+          },
+          value.data
+        );
       } else {
         props.onChange(null);
       }

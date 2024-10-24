@@ -259,7 +259,7 @@ const TaskDetail = (props) => {
                 <AuthImage style={{ width: 100, height: 100 }} mode="aspectFit" fileKey={url.path} />
               </View>
             );
-          })}
+          }) || '-'}
         </View>
       );
     } else if (type === 'file') {
@@ -273,7 +273,7 @@ const TaskDetail = (props) => {
                 </a>
               </View>
             );
-          })}
+          }) || '-'}
         </View>
       );
     } else if (type === 'group') {

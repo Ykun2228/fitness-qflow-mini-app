@@ -252,7 +252,6 @@ export default function NewTaskPage(props) {
   };
 
   const onChange = (value, name) => {
-    // return;
     setValues((prevValues) => ({
       ...prevValues,
       [name]: value
@@ -265,7 +264,7 @@ export default function NewTaskPage(props) {
       <Form className="qf-form" ref={formRef} onSubmit={onSubmit}>
         <View style={{ overflow: 'auto', height: '100vh', padding: '15px 15px 100px 15px', boxSizing: 'border-box' }}>
           {components.map((item) => (
-            <FormComponent key={item.fieldId} config={item} value={values?.[item.fieldId]} onChange={onChange} />
+            <FormComponent key={item.fieldId} config={item} value={values?.[item.fieldId]} components={components} onChange={onChange} />
           ))}
         </View>
         <View

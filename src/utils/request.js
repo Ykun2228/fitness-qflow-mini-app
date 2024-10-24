@@ -56,7 +56,7 @@ const request = {
   },
 
   getFullUrl(url) {
-    if (url.indexOf('/') === 0) {
+    if (url && url.indexOf('/') === 0) {
       url = host + url;
     }
     return url;

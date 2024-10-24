@@ -19,7 +19,7 @@ export default function AuthVideo(props) {
   const videoUrl = tempKey ? request.getFullUrl('/qflow/file/temp/auth/download?fileKey=' + tempKey) : '';
 
   const handleImageClick = () => {
-    if (videoUrl) {
+    if (videoUrl && Taro.previewMedia) {
       Taro.previewMedia({
         current: videoUrl,
         urls: [videoUrl]

@@ -30,8 +30,9 @@ export default function FlowGroup(props) {
             key={childIndex}
             config={child}
             value={props.value?.[child.fieldId]}
-            onChange={(v) => {
-              handleInputChange(child.fieldId, v);
+            components={props.children}
+            onChange={(v, name) => {
+              handleInputChange(name, v);
             }}
           />
         ))}

@@ -18,6 +18,7 @@ import FlowDeptSelect from './FlowDeptSelect';
 import FlowTel from './FlowTel';
 import FlowComboBox from './FlowComboBox';
 import FlowGroup from './FlowGroup';
+import request from '@/utils/request';
 
 const FormItem = ({ label, children, error }) => {
   return (
@@ -87,6 +88,40 @@ export default function FormComponent(props) {
       </FormItem>
     );
   } else if (type === 'select') {
+    if (dataSource?.writeBack?.length > 0) {
+      return (
+        <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+          <FlowSelect
+            value={value}
+            config={props.config}
+            onChange={(v, data) => {
+              onChange(v);
+              const fieldData = dataSource?.writeBack
+                .map((writeBackItem) => {
+                  const fieldValue = data[writeBackItem.dictField.fieldCode];
+                  const component = props.components?.find((c) => c.fieldId === writeBackItem.formFieldId);
+                  if (fieldValue ?? component) {
+                    return {
+                      fieldId: writeBackItem.formFieldId,
+                      component: component,
+                      value: fieldValue
+                    };
+                  }
+                  return null;
+                })
+                .filter((f) => !!f);
+              request.post('/qflow/baseinfo/flow/form/render_component_data', { fieldData }).then((res) => {
+                res.data?.data?.fieldData?.forEach(({ fieldId, value }) => {
+                  if (fieldId && value !== undefined) {
+                    props.onChange && props.onChange(value, fieldId);
+                  }
+                });
+              });
+            }}
+          />
+        </FormItem>
+      );
+    }
     return (
       <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowSelect config={props.config} value={value} onChange={onChange} />
