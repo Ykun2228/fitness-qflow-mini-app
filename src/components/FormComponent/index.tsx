@@ -18,12 +18,21 @@ import FlowDeptSelect from './FlowDeptSelect';
 import FlowTel from './FlowTel';
 import FlowComboBox from './FlowComboBox';
 import FlowGroup from './FlowGroup';
+import FlowRichText from './FlowRichText';
 import request from '@/utils/request';
 
-const FormItem = ({ label, children, error }) => {
+const FormItem = ({ label, children, error, rules }) => {
+  let required = false;
+  rules?.forEach?.((rule) => {
+    if (rule.required) {
+      required = true;
+    }
+  });
   return (
     <View style={{ marginBottom: 10 }}>
-      <View style={{ fontSize: '32rpx' }}>{label}</View>
+      <View style={{ fontSize: '32rpx' }}>
+        {required ? <Text style={{ color: 'red' }}>*</Text> : null} {label}
+      </View>
       {children}
       {error && <Text style={{ fontSize: '32rpx' }}>{error}</Text>}
     </View>
@@ -49,10 +58,15 @@ export default function FormComponent(props) {
     children
   } = props.config;
   const initData = props.initData;
+  const visible = props.visible;
   const preName = props.preName;
   const itemName = typeof props.preName !== 'undefined' ? [props.preName, fieldId] : fieldId;
   props.config.initData = initData;
   const value = props.value;
+
+  if (visible === false) {
+    return null;
+  }
 
   const onChange = (value) => {
     props.onChange && props.onChange(value, itemName);
@@ -219,6 +233,12 @@ export default function FormComponent(props) {
     );
   } else if (type === 'option') {
     return null;
+  } else if (type === 'richText') {
+    return (
+      <FormItem label={title}>
+        <FlowRichText config={props.config} />
+      </FormItem>
+    );
   }
 
   return null;

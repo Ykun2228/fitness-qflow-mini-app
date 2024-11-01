@@ -1,9 +1,10 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Checkbox, CheckboxGroup, Label } from '@tarojs/components';
 import { AtCheckbox } from 'taro-ui';
 import request from '@/utils/request';
 import 'taro-ui/dist/style/index.scss';
+import Context from './Context';
 
 export default function FlowCheckbox(props) {
   const {
@@ -22,6 +23,7 @@ export default function FlowCheckbox(props) {
     scan,
     children
   } = props.config;
+  const context = useContext(Context);
 
   const [options, setOptions] = useState([]);
   const [defaultValue, setDefaultValue] = useState(null);
@@ -42,6 +44,18 @@ export default function FlowCheckbox(props) {
         const data = res.data?.data;
         setOptions(data || []);
       });
+    } else if (dataSource?.type === 'dictData') {
+      request.post(
+        '/qflow/order/get_option_datas',
+        context?.remoteOptionContext ? { ...context?.remoteOptionContext, fieldId } : {}
+      )
+        .then((res) => {
+          const data = res.data?.data || [];
+          setOptions(data);
+        })
+        .catch(() => {
+          setOptions([]);
+        });
     }
   }, [dataSource]);
 

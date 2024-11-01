@@ -6,16 +6,17 @@ import request from '@/utils/request';
 import utils from '@/utils/utils';
 import FormComponent from '@/components/FormComponent';
 import Context from '@/components/FormComponent/Context';
+import FlowForm from '@/components/FormComponent/FlowForm';
 import './index.scss';
 
 export default function NewTaskPage(props) {
   const formRef = useRef();
-  const taskRef = useRef(null);
   const [parentOrderId, setParentOrderId] = useState(null);
   const [data, setData] = useState({});
+  const [initData, setInitData] = useState({});
+  const [formDataValues, setFormDataValues] = useState([]);
   const [components, setComponents] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [remoteOptionContext, setRemoteOptionContext] = useState({});
   const [values, setValues] = useState({});
 
   const loadData = (flowCode) => {
@@ -35,51 +36,16 @@ export default function NewTaskPage(props) {
         if (!d) {
           return;
         }
-        setData(d);
-        setComponents(d?.formSchema?.components || []);
-        setLoading(false);
-        const initData = d?.initData || {};
-        const values = {};
-        Object.keys(initData).forEach((key) => {
-          const v = initData[key];
-          if (v.childrenValues) {
-            const component = components.find((c) => c.fieldId === key);
-            if (component?.type === 'group') {
-              values[key] = {};
-              const childrenValues = v.childrenValues[0];
-              Object.keys(childrenValues || {}).forEach((ckey) => {
-                const v = childrenValues[ckey];
-                values[key][ckey] = v.initValues ?? v.defaultValues ?? null;
-              });
-            } else if (component?.type === 'comboBox') {
-              values[key] = v.childrenValues?.map((childrenValue) => {
-                const cValue = {};
-                Object.keys(childrenValue || {}).forEach((ckey) => {
-                  const cv = childrenValue[ckey];
-                  cValue[ckey] = cv.initValues ?? cv.defaultValues ?? null;
-                });
-                return cValue;
-              });
-            }
-          } else {
-            values[key] = v.initValues ? v.initValues : v.defaultValues ? v.defaultValues : null;
-            if (values[key]?.text === null) {
-              values[key] = null;
-            }
-          }
-        });
-        setValues(values);
+        setData(res.data.data);
+
+        const components = res.data.data?.formSchema?.components || [];
+        setComponents(components);
+
+        const initData = res.data.data?.initData || {};
+        setInitData(initData);
 
         Taro.setNavigationBarTitle({
           title: d.flowName
-        });
-
-        setRemoteOptionContext({
-          flowCode: res.data.data.flowCode,
-          flowVersion: res.data.data.flowVersion,
-          formData: {
-            values: makeValues(components, {})
-          }
         });
 
         loadDraft(flowCode);
@@ -102,35 +68,7 @@ export default function NewTaskPage(props) {
             confirmText: '继续编辑',
             success: function (res) {
               if (res.confirm) {
-                const formData = draftData?.formData?.values;
-                const values = {};
-                formData?.forEach((value) => {
-                  const fieldId = value.fieldId;
-
-                  if (value.children) {
-                    if (value.type === 'group') {
-                      values[fieldId] = {};
-                      value.children?.[0]?.values?.forEach((subValue) => {
-                        const subFieldId = subValue.fieldId;
-                        values[fieldId][subFieldId] = subValue.value;
-                      });
-                    } else if (value.type === 'comboBox') {
-                      values[fieldId] = [];
-                      value.children.forEach((subValue, i) => {
-                        values[fieldId][i] = {};
-                        const subValues = subValue.values;
-                        subValues?.forEach((subValue) => {
-                          const subFieldId = subValue.fieldId;
-                          values[fieldId][i][subFieldId] = subValue.value;
-                        });
-                      });
-                    }
-                  } else {
-                    values[fieldId] = value.value;
-                  }
-                });
-
-                setValues(values);
+                setFormDataValues(draftData?.formData?.values || []);
               } else if (res.cancel) {
                 request
                   .post(`/qflow/order/draft/apply/clear/v1?flowCode=${flowCode}`, { flowCode: flowCode })
@@ -150,45 +88,12 @@ export default function NewTaskPage(props) {
     setParentOrderId(options.parentOrderId || null);
   });
 
-  const makeValues = (components, formData) => {
-    return components.map((component) => {
-      const cValues = [];
-      if (component.fieldId in formData) {
-        cValues.push(formData[component.fieldId]);
-      }
-
-      let children;
-      if (component.type === 'comboBox') {
-        children = formData[component.fieldId]?.map((data) => {
-          return {
-            values: makeValues(component.children || [], data || {})
-          };
-        });
-      } else if (component.type === 'group') {
-        children = [
-          {
-            values: makeValues(component.children || [], formData[component.fieldId] || {})
-          }
-        ];
-      }
-
-      return {
-        fieldId: component.fieldId,
-        type: component.type,
-        title: component.title,
-        state: component.state,
-        value: component.type !== 'comboBox' && component.type !== 'group' ? formData[component.fieldId] : null,
-        children: children
-      };
-    });
-  };
-
   const onSave = (formData) => {
     const postData = {
       flowCode: data.flowCode,
       flowVersion: data.flowVersion,
       formData: {
-        values: makeValues(components, formData)
+        values: formData
       }
     };
     if (parentOrderId) {
@@ -220,9 +125,9 @@ export default function NewTaskPage(props) {
     debounce((data) => {
       const postData = {
         flowCode: data.flowCode,
-        flowVersion: data.flowVersion,
+        // flowVersion: data.flowVersion,
         formData: {
-          values: makeValues(data.components, data.formData)
+          values: data.formData
         }
       };
       request.post('/qflow/order/draft/apply/save/v1', postData).then((res) => {});
@@ -237,50 +142,50 @@ export default function NewTaskPage(props) {
       formData,
       components
     });
-
-    setRemoteOptionContext({
-      flowCode: data.flowCode,
-      flowVersion: data.flowVersion,
-      formData: {
-        values: makeValues(components, formData)
-      }
-    });
-  };
-
-  const onSubmit = () => {
-    onSave(values);
-  };
-
-  const onChange = (value, name) => {
-    setValues((prevValues) => ({
-      ...prevValues,
-      [name]: value
-    }));
-    onFormChange({ [name]: value }, { ...values, [name]: value });
   };
 
   return (
-    <Context.Provider value={{ remoteOptionContext }}>
-      <Form className="qf-form" ref={formRef} onSubmit={onSubmit}>
-        <View style={{ overflow: 'auto', height: '100vh', padding: '15px 15px 100px 15px', boxSizing: 'border-box' }}>
-          {components.map((item) => (
-            <FormComponent key={item.fieldId} config={item} value={values?.[item.fieldId]} components={components} onChange={onChange} />
-          ))}
-        </View>
-        <View
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            padding: utils.isFullScreen ? '5px 15px 20px 15px' : '5px 15px',
-            width: '100%',
-            boxSizing: 'border-box'
+    <View>
+      <View
+        style={{
+          background: '#fff',
+          overflow: 'auto',
+          height: '100vh',
+          padding: '15px 15px 100px 15px',
+          boxSizing: 'border-box'
+        }}>
+        {data.flowCode && (
+          <FlowForm
+            ref={formRef}
+            flowParams={{
+              flowCode: data.flowCode,
+              flowVersion: data.flowVersion
+            }}
+            components={components}
+            initData={initData}
+            initFormDataValues={formDataValues}
+            onSubmit={onSave}
+            onChange={onFormChange}
+          />
+        )}
+      </View>
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          padding: utils.isFullScreen ? '5px 15px 20px 15px' : '5px 15px',
+          width: '100%',
+          boxSizing: 'border-box'
+        }}>
+        <Button
+          type="primary"
+          onClick={() => {
+            formRef?.current?.submit();
           }}>
-          <Button type="primary" onClick={onSubmit}>
-            确认
-          </Button>
-        </View>
-      </Form>
-    </Context.Provider>
+          确认
+        </Button>
+      </View>
+    </View>
   );
 }

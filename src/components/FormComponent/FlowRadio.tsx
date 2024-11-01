@@ -1,7 +1,8 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Radio, RadioGroup, Label } from '@tarojs/components';
 import Request from '@/utils/request';
+import Context from './Context';
 
 export default function FlowRadio(props) {
   const {
@@ -43,6 +44,18 @@ export default function FlowRadio(props) {
         })
         .catch(() => {
           setOptions([]); // 设置默认值以防请求失败
+        });
+    } else if (dataSource?.type === 'dictData') {
+      Request.post(
+        '/qflow/order/get_option_datas',
+        context?.remoteOptionContext ? { ...context?.remoteOptionContext, fieldId } : {}
+      )
+        .then((res) => {
+          const data = res.data?.data || [];
+          setOptions(data);
+        })
+        .catch(() => {
+          setOptions([]);
         });
     }
   }, [dataSource]);

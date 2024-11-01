@@ -77,7 +77,7 @@ export default function FlowMultiSelect(props) {
         </AtFloatLayout>
       </View>
     );
-  } else if (dataSource?.type === 'gateWay') {
+  } else if (dataSource?.type === 'dictData' || dataSource?.type === 'gateWay') {
     const onChange = (value) => {
       if (value && value.length > 0) {
         props.onChange({

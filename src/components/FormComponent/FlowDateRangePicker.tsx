@@ -42,7 +42,8 @@ export default function FlowDateRangePicker(props) {
     <View style={{ display: 'flex', flexDirection: 'row' }}>
       <Picker
         value={props.value?.range?.from}
-        onChange={(v) => {
+        onChange={(e) => {
+          const v = e.target.value;
           onChange({
             from: v,
             to: props.value?.range?.to
@@ -51,10 +52,11 @@ export default function FlowDateRangePicker(props) {
         {...componentProps}>
         <View className="qf-input">{props.value?.range?.from || '请选择'}</View>
       </Picker>
-      <View style={{ lineHeight: '32px', padding: '0 5px' }}>-</View>
+      <View style={{ lineHeight: '32px', padding: '0 5px' }}> ~ </View>
       <Picker
         value={props.value?.range?.to}
-        onChange={(v) => {
+        onChange={(e) => {
+          const v = e.target.value;
           onChange({
             from: props.value?.range?.from,
             to: v
