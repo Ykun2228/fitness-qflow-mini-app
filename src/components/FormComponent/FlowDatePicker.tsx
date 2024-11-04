@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Picker } from '@tarojs/components';
+import { View, Picker, PickerViewColumn, PickerView } from '@tarojs/components';
+import DateTimePicker from './DateTimePicker';
 
 export default function FlowDatePicker(props) {
   const {
@@ -18,11 +19,11 @@ export default function FlowDatePicker(props) {
     scan,
     children
   } = props.config;
-
+  console.log(props);
   const formatPattern = 'YYYY-MM-DD';
 
-  const onChange = (e) => {
-    const value = e.target.value;
+  const onChange = (value) => {
+    // const value = e.target.value;
     if (value) {
       props.onChange({
         text: value
@@ -35,13 +36,15 @@ export default function FlowDatePicker(props) {
   const componentProps = {
     value: props.value?.text ? props.value?.text : null,
     onChange: onChange,
+    format: inputConfig.format,
     placeholder: inputConfig?.placeholder,
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
 
+  return <DateTimePicker {...componentProps} />;
   return (
-    <Picker mode="date" {...componentProps}>
+    <Picker mode="time" {...componentProps}>
       <View className="qf-input">{props.value?.text || '请选择'}</View>
     </Picker>
   );

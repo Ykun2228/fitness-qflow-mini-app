@@ -290,7 +290,7 @@ const TaskDetail = (props) => {
         </View>
       );
     } else if (type === 'richText') {
-      // <View dangerouslySetInnerHTML={{ __html: content }}></View>;
+      // return <View dangerouslySetInnerHTML={{ __html: content }}></View>;
     }
 
     if (!value) {

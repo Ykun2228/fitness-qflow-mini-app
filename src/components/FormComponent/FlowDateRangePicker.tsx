@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { View, Picker } from '@tarojs/components';
+import DateTimePicker from './DateTimePicker';
 
 export default function FlowDateRangePicker(props) {
   const {
@@ -37,13 +38,13 @@ export default function FlowDateRangePicker(props) {
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
-
+console.log(props.value?.range);
   return (
     <View style={{ display: 'flex', flexDirection: 'row' }}>
-      <Picker
+      <DateTimePicker
+        format={inputConfig.format}
         value={props.value?.range?.from}
-        onChange={(e) => {
-          const v = e.target.value;
+        onChange={(v) => {
           onChange({
             from: v,
             to: props.value?.range?.to
@@ -51,12 +52,12 @@ export default function FlowDateRangePicker(props) {
         }}
         {...componentProps}>
         <View className="qf-input">{props.value?.range?.from || '请选择'}</View>
-      </Picker>
+      </DateTimePicker>
       <View style={{ lineHeight: '32px', padding: '0 5px' }}> ~ </View>
-      <Picker
+      <DateTimePicker
+        format={inputConfig.format}
         value={props.value?.range?.to}
-        onChange={(e) => {
-          const v = e.target.value;
+        onChange={(v) => {
           onChange({
             from: props.value?.range?.from,
             to: v
@@ -64,7 +65,7 @@ export default function FlowDateRangePicker(props) {
         }}
         {...componentProps}>
         <View className="qf-input">{props.value?.range?.to || '请选择'}</View>
-      </Picker>
+      </DateTimePicker>
     </View>
   );
 }
