@@ -20,7 +20,7 @@ export default function FlowGroup(props) {
     props.onChange && props.onChange(newValue);
   };
   return (
-    <View style={{ marginBottom: 15 }}>
+    <View style={{ marginBottom: 10 }}>
       <View style={styles.title}>
         <Text style={{ fontSize: '32rpx' }}>{props.config?.title}</Text>
       </View>

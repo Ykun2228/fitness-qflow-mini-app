@@ -30,7 +30,7 @@ const FormItem = ({ label, children, error, rules }) => {
   });
   return (
     <View style={{ marginBottom: 10 }}>
-      <View style={{ fontSize: '32rpx' }}>
+      <View style={{ fontSize: '32rpx', marginBottom: 3 }}>
         {required ? <Text style={{ color: 'red' }}>*</Text> : null} {label}
       </View>
       {children}

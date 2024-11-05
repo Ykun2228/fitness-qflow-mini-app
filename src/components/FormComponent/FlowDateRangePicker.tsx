@@ -53,7 +53,7 @@ console.log(props.value?.range);
         {...componentProps}>
         <View className="qf-input">{props.value?.range?.from || '请选择'}</View>
       </DateTimePicker>
-      <View style={{ lineHeight: '32px', padding: '0 5px' }}> ~ </View>
+      <View style={{ padding: '0 5px' }}> ~ </View>
       <DateTimePicker
         format={inputConfig.format}
         value={props.value?.range?.to}
