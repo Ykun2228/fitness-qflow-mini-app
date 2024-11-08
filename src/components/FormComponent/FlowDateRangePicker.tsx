@@ -38,9 +38,9 @@ export default function FlowDateRangePicker(props) {
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
-console.log(props.value?.range);
+
   return (
-    <View style={{ display: 'flex', flexDirection: 'row' }}>
+    <View style={{ display: 'flex', flexDirection: 'row', width: '100%',  }}>
       <DateTimePicker
         format={inputConfig.format}
         value={props.value?.range?.from}
@@ -50,10 +50,9 @@ console.log(props.value?.range);
             to: props.value?.range?.to
           });
         }}
-        {...componentProps}>
-        <View className="qf-input">{props.value?.range?.from || '请选择'}</View>
-      </DateTimePicker>
-      <View style={{ padding: '0 5px' }}> ~ </View>
+        {...componentProps}
+      />
+      <View style={{ padding: '0 5px', flexShrink: 0 }}> ~ </View>
       <DateTimePicker
         format={inputConfig.format}
         value={props.value?.range?.to}
@@ -63,9 +62,8 @@ console.log(props.value?.range);
             to: v
           });
         }}
-        {...componentProps}>
-        <View className="qf-input">{props.value?.range?.to || '请选择'}</View>
-      </DateTimePicker>
+        {...componentProps}
+      />
     </View>
   );
 }

@@ -266,6 +266,12 @@ const TaskCenter = forwardRef((props, ref) => {
     setCategoryVisible(false);
   };
 
+  const gotoSubOverdue = () => {
+    Taro.navigateTo({
+      url: utils.wrapPath(`/pages/subOverdue/index`)
+    });
+  };
+
   return (
     <View className="task-center">
       <View className="header">
@@ -296,6 +302,9 @@ const TaskCenter = forwardRef((props, ref) => {
             className={`tab ${tab === 'overtime' ? 'tab-selected' : ''}`}
             onClick={() => setTabSelected('overtime')}>
             已超时 <Text className="tab-count"></Text>
+          </View>
+          <View className={`tab ${tab === 'overtime' ? 'tab-selected' : ''}`} onClick={gotoSubOverdue}>
+            下属超时 <Text className="tab-count"></Text>
           </View>
         </View>
         <View className="search-bar">

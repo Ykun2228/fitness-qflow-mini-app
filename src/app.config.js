@@ -5,7 +5,8 @@ export default defineAppConfig({
     'pages/handle/index',
     'pages/list/index',
     'pages/new/index',
-    'pages/subflow/index'
+    'pages/subflow/index',
+    'pages/subOverdue/index'
   ],
   window: {
     backgroundTextStyle: 'light',
@@ -13,4 +14,4 @@ export default defineAppConfig({
     navigationBarTitleText: 'Lark',
     navigationBarTextStyle: 'black'
   }
-})
+});

@@ -1,0 +1,39 @@
+#app {
+  background-color: #ffffff;
+}
+
+.thead,
+.tbody {
+  display: block;
+}
+
+.tr {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.th,
+.td {
+  padding: 20rpx 10rpx;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+  box-sizing: border-box;
+}
+
+.th {
+  background-color: #f4f4f4;
+  font-weight: bold;
+}
+
+.tbody .tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.tbody .tr:hover {
+  background-color: #f1f1f1;
+}
+
+.link {
+  color: #2a82e4;
+}

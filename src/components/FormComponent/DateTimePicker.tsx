@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, PickerViewColumn, PickerView } from '@tarojs/components';
+import { View, Button, Input, PickerViewColumn, PickerView } from '@tarojs/components';
 import { AtFloatLayout } from 'taro-ui';
 import dayjs from 'dayjs';
 
@@ -14,16 +14,12 @@ const formatMap = {
 
 const DateTimePicker = (props) => {
   const { value, onChange, format } = props;
-
   const [isOpened, setOpened] = useState(false);
-
+  const [timeStamp, setTimeStamp] = useState(value ? dayjs(value) : dayjs().hour(0).minute(0).second(0).millisecond(0));
   const hasHour = format.includes('HH');
   const hasMinute = format.includes('mm');
   const hasSecond = format.includes('ss');
   const newFormat = formatMap[format] || defaultFormat;
-  const timeStamp = dayjs(value);
-  const timeFormat = timeStamp.format(newFormat);
-  console.log(timeStamp.format(newFormat));
 
   const date = new Date();
   const years = [];
@@ -82,16 +78,29 @@ const DateTimePicker = (props) => {
       .hour(hasHour ? hours[val[3]] : 0)
       .minute(hasMinute ? minutes[val[4]] : 0)
       .second(hasSecond ? seconds[val[5]] : 0);
-    console.log(newDate.format(newFormat));
-    onChange(newDate.format(newFormat));
+
+    setTimeStamp(newDate);
+  };
+
+  const handleConfirm = () => {
+    onChange(timeStamp.format(newFormat));
+    setOpened(false);
   };
 
   return (
-    <View>
-      <View style={{ fontSize: 16 }} onClick={() => setOpened(true)}>
-        {timeFormat}
+    <View style={{ flex: 1 }}>
+      <View className="qf-input" style={{ lineHeight: '26px', fontSize: '28rpx' }} onClick={() => setOpened(true)}>
+        {value ? value : <View className="qf-placeholder">请选择</View>}
       </View>
       <AtFloatLayout isOpened={isOpened} onClose={() => setOpened(false)}>
+        <View style={{ padding: '0 10px', display: 'flex', justifyContent: 'space-between', lineHeight: '26px' }}>
+          <View style={{}} onClick={() => setOpened(false)}>
+            取消
+          </View>
+          <View style={{ color: 'rgb(42, 130, 228)' }} onClick={handleConfirm}>
+            确定
+          </View>
+        </View>
         <PickerView
           indicatorStyle="height: 50px;"
           style="width: 100%; height: 300px;"

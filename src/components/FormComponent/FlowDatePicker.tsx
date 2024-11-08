@@ -19,7 +19,6 @@ export default function FlowDatePicker(props) {
     scan,
     children
   } = props.config;
-  console.log(props);
   const formatPattern = 'YYYY-MM-DD';
 
   const onChange = (value) => {
