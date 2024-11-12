@@ -109,6 +109,10 @@ const TaskDetail = (props) => {
         if (taskDetailRef.current) {
           taskDetailRef.current.scrollTop = 0;
         }
+      })
+      .catch((error) => {
+        console.error('Error loading data:', error.toString());
+        Taro.showToast({ title: error.toString() || '加载数据失败', icon: 'none' });
       });
   }, []);
 

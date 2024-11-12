@@ -8,6 +8,31 @@ import './index.scss';
 import Chart from './Chart';
 
 function Table(props) {
+  const renderRows = (items, offset = 0) =>
+    items.map((data) => (
+      <>
+        <View className="tr" key={data[props.rowKey]}>
+          {props.columns.map((column, index) => {
+            const style = {};
+            if (column.width) {
+              style.width = column.width;
+            } else {
+              style.flex = 1;
+            }
+            if (index === 0) {
+              style.paddingLeft = `${offset * 10 + 5}px`;
+            }
+            return (
+              <View className="td" key={column.key} style={style}>
+                {column.render ? column.render(null, data) : data[column.dataIndex]}
+              </View>
+            );
+          })}
+        </View>
+        {data.children && data.children.length > 0 ? renderRows(data.children, offset + 1) : null}
+      </>
+    ));
+
   return (
     <View className={props.className}>
       <View className="thead">
@@ -19,40 +44,29 @@ function Table(props) {
           ))}
         </View>
       </View>
-      <View className="tbody">
-        {props.dataSource.map((data) => (
-          <View className="tr" key={data[props.rowKey]}>
-            {props.columns.map((column) => (
-              <View className="td" key={column.key} style={column.width ? { width: column.width } : { flex: 1 }}>
-                {column.render ? column.render(null, data) : data[column.dataIndex]}
-              </View>
-            ))}
-          </View>
-        ))}
-      </View>
+      <View className="tbody">{renderRows(props.dataSource)}</View>
     </View>
   );
 }
 
 export default function SubOverdueDrawer(props) {
-  const { flowCode, userCodePath, subTitle = '' } = props;
   const [data, setData] = useState({});
-  const [curSubTitle, setCurSubTitle] = useState('');
-  const [curFlowCode, setCurFlowCode] = useState(null);
-  const [curUserCodePath, setCurUserCodePath] = useState(null);
+  const [flowCode, setFlowCode] = useState('');
+  const [userCode, setUserCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [searchType, setSearchType] = useState('');
-  const [orderId, setOrderId] = useState(null);
+
+  Taro.useLoad((options) => {
+    setFlowCode(options.flowCode);
+    setUserCode(options.userCode);
+    setSearchType(options.flowCode || options.userCode ? 'flowList' : 'flowType');
+  });
 
   useEffect(() => {
     if (searchType) {
       loadData();
     }
   }, [searchType]);
-
-  useEffect(() => {
-    setSearchType(!flowCode ? 'flowType' : !userCodePath ? 'organization' : 'flowList');
-  }, [flowCode, userCodePath]);
 
   const handleSelectChange = (e) => {
     setData({});
@@ -67,7 +81,7 @@ export default function SubOverdueDrawer(props) {
     switch (searchType) {
       case 'flowType':
         url = '/qflow/order/query/team/flow/overtime';
-        postData.userCodePath = userCodePath;
+        postData.userCode = userCode;
         break;
       case 'organization':
         url = '/qflow/order/query/team/overtime';
@@ -76,7 +90,7 @@ export default function SubOverdueDrawer(props) {
       case 'flowList':
         url = '/qflow/order/query/team/todoList';
         postData.flowCode = flowCode;
-        postData.userCodePath = userCodePath;
+        postData.userCode = userCode || null;
         break;
       default:
         setLoading(false);
@@ -112,16 +126,16 @@ export default function SubOverdueDrawer(props) {
         });
       });
   };
-  
+
   const gotoDetail = (orderId) => {
     Taro.navigateTo({
       url: utils.wrapPath(`/pages/detail/index?orderId=${orderId}`)
     });
   };
-  
-  const gotoSubOverdueList = (params) => {
+
+  const gotoSubOverdueList = (userCode, flowCode) => {
     Taro.navigateTo({
-      url: utils.wrapPath(`/pages/subOverdue/index?`)
+      url: utils.wrapPath(`/pages/subOverdue/index?userCode=${userCode}&flowCode=${flowCode}`)
     });
   };
 
@@ -167,10 +181,7 @@ export default function SubOverdueDrawer(props) {
               <Text
                 className="link"
                 onClick={() => {
-                  setCurSubTitle(subTitle + ' - ' + record.itemName);
-                  setCurUserCodePath(record.itemCode);
-                  setCurFlowCode('');
-                  gotoSubOverdueList();
+                  gotoSubOverdueList(record.itemCode, '');
                 }}>
                 查看
               </Text>
@@ -194,10 +205,7 @@ export default function SubOverdueDrawer(props) {
               <Text
                 className="link"
                 onClick={() => {
-                  setCurSubTitle(subTitle + ' - ' + record.flowName);
-                  setCurUserCodePath('');
-                  setCurFlowCode(record.flowCode);
-                  gotoSubOverdueList();
+                  gotoSubOverdueList('', record.flowCode);
                 }}>
                 查看
               </Text>
@@ -210,37 +218,61 @@ export default function SubOverdueDrawer(props) {
     }
 
     if (data.data && searchType === 'flowList') {
-      const columns = [
-        { title: '任务类型', dataIndex: 'flowName', key: 'flowName' },
-        { title: '当前节点', dataIndex: 'currentNodeName', key: 'currentNodeName' },
-        { title: '申请时间', dataIndex: 'applyTime', key: 'applyTime' },
-        { title: '超时时间', dataIndex: 'overTime', key: 'overTime' },
-        {
-          title: '操作',
-          key: 'action',
-          render: (_, record) => (
-            <Text
-              className="link"
-              onClick={() => {
-                setOrderId(record.orderId);
-                gotoDetail(record.orderId);
-              }}>
-              查看详情
-            </Text>
-          )
-        }
-      ];
+      // const columns = [
+      //   { title: '任务类型', dataIndex: 'flowName', key: 'flowName' },
+      //   { title: '当前节点', dataIndex: 'currentNodeName', key: 'currentNodeName' },
+      //   { title: '申请时间', dataIndex: 'applyTime', key: 'applyTime' },
+      //   { title: '超时时间', dataIndex: 'overTime', key: 'overTime' },
+      //   {
+      //     title: '操作',
+      //     key: 'action',
+      //     render: (_, record) => (
+      //       <Text
+      //         className="link"
+      //         onClick={() => {
+      //           gotoDetail(record.orderId);
+      //         }}>
+      //         查看详情
+      //       </Text>
+      //     )
+      //   }
+      // ];
+      // return <Table className="suboverdue-table" columns={columns} dataSource={data.data} rowKey="orderId" />;
 
-      return <Table className="suboverdue-table" columns={columns} dataSource={data.data} rowKey="orderId" />;
+      return data.data.map((item) => {
+        return (
+          <View
+            key={item.orderId}
+            className="qf-task-item"
+            onClick={() => {
+              gotoDetail(item.orderId);
+            }}>
+            <View className="qf-task-item-caption">任务类型</View>
+            <View style={{ fontSize: '32rpx' }}>{item.flowName}</View>
+            <View className="qf-task-item-caption">
+              <Text>当前节点：</Text>
+              {item.currentNodeName}
+            </View>
+            <View className="qf-task-item-caption">
+              <Text>申请时间：</Text>
+              {item.applyTime}
+            </View>
+            <View className="qf-task-item-caption">
+              <Text>超时时间：</Text>
+              {item.overTime}
+            </View>
+          </View>
+        );
+      });
     }
 
     return <View style={{ color: 'gray', padding: 10 }}>暂无数据</View>;
   };
 
   return (
-    <View title={'下属超时' + subTitle} onClose={props.onClose} width={600} style={{ padding: '10px' }}>
-      {!(flowCode && userCodePath) && (
-        <View style={{ marginBottom: 10 }}>
+    <View>
+      {!(flowCode || userCode) && (
+        <View style={{ padding: 10 }}>
           <RadioGroup onChange={handleSelectChange}>
             <Radio color="#2A82E4" value="flowType" checked={searchType === 'flowType'}>
               按任务类型检索

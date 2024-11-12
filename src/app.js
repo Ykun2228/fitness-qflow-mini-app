@@ -10,7 +10,7 @@ function App({ children }) {
 
   Taro.useDidShow((config) => {
     config = {
-      token: '590493d9-c658-4c5c-9066-53d18c4188b2',
+      token: '3bfd245c-2fe7-4b5e-a635-0bde495a9213',
       env: 'beta'
     }
     if (config.env) {

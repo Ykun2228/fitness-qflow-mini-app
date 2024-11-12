@@ -2,6 +2,10 @@
   background-color: #ffffff;
 }
 
+.suboverdue-table {
+  padding: 20rpx;
+}
+
 .thead,
 .tbody {
   display: block;
@@ -36,4 +40,27 @@
 
 .link {
   color: #2a82e4;
+}
+
+.qf-task-item {
+  font-size: 28rpx;
+  padding: 20rpx 30rpx;
+  overflow: hidden;
+  border-top: 1px solid #e5e5e5;
+  border-left: 3px solid transparent;
+  cursor: default;
+  background: #fff;
+}
+
+.qf-task-item-caption {
+  color: #999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 24rpx;
+  line-height: 38rpx;
+}
+
+.qf-task-item-selected {
+  border-left: 3px solid #2a82e4;
+  background: #fff;
 }
