@@ -13,7 +13,7 @@ const formatMap = {
 };
 
 const DateTimePicker = (props) => {
-  const { value, onChange, format } = props;
+  const { value, onChange, format = defaultFormat } = props;
   const [isOpened, setOpened] = useState(false);
   const [timeStamp, setTimeStamp] = useState(value ? dayjs(value) : dayjs().hour(0).minute(0).second(0).millisecond(0));
   const hasHour = format.includes('HH');
