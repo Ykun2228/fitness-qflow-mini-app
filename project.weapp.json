@@ -1,0 +1,9 @@
+{
+  "miniprogramRoot": "./",
+  "projectname": "qflow",
+  "appid": "wx0e604c93a4b58f22",
+  "setting": {
+    "es6": false,
+    "minified": false
+  }
+}

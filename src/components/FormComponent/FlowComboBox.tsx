@@ -4,9 +4,7 @@ import FormComponent from './index';
 
 const styles = {
   title: {
-    borderBottom: '1px solid #E5E5E5',
-    marginBottom: 5,
-    paddingBottom: 3,
+    padding: '0 30rpx',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between'
@@ -35,37 +33,49 @@ export default function FlowComboBox(props) {
   };
 
   return (
-    <View style={{ marginBottom: 15 }}>
+    <View>
       {list.map((item, index) => (
         <View key={index} className="form-item" style={{}}>
           <View style={styles.title}>
-            <Text style={{ fontSize: '32rpx' }}>{props.title}</Text>
-            <View style={{ color: '#2A82E4', marginRight: 15, fontSize: 16 }} onClick={() => removeFormItem(index)}>
-              删除组
+            <Text style={{ fontSize: '24rpx' }}>
+              {props.title}({index + 1})
+            </Text>
+            <View style={{ fontSize: '32rpx' }} onClick={() => removeFormItem(index)}>
+              &times;
             </View>
           </View>
-          {props.children &&
-            props.children.map((child, childIndex) => (
-              <FormComponent
-                key={childIndex}
-                config={child}
-                value={item[child.fieldId]}
-                components={props.children}
-                onChange={(v, name) => {
-                  handleInputChange(index, name, v);
-                }}
-              />
-            ))}
+          <View style={{ marginBottom: 10, background: 'white', padding: '2rpx 30rpx' }}>
+            {props.children &&
+              props.children.map((child, childIndex) => (
+                <FormComponent
+                  itemStyle={{ padding: 0 }}
+                  key={childIndex}
+                  config={child}
+                  value={item[child.fieldId]}
+                  components={props.children}
+                  onChange={(v, name) => {
+                    handleInputChange(index, name, v);
+                  }}
+                />
+              ))}
+          </View>
         </View>
       ))}
       {list.length === 0 && (
-        <View style={styles.title}>
-          <Text style={{ fontSize: '32rpx' }}>{props.title}</Text>
+        <View style={{ marginBottom: '20rpx', background: 'white', padding: '26rpx 0 0' }}>
+          <View style={styles.title}>
+            <Text style={{ fontSize: '32rpx' }}>{props.title}</Text>
+          </View>
         </View>
       )}
-      <Button style={{ border: '1px solid #eee', height: 38, lineHeight: '36px', fontSize: 16 }} onClick={addFormItem}>
-        添加组
-      </Button>
+      <View style={{ background: '#fff', marginTop: '-20rpx', padding: '20rpx 32rpx' }}>
+        <Button
+          style={{ border: '1px solid #eee', height: 38, lineHeight: '36px', fontSize: 16 }}
+          onClick={addFormItem}
+        >
+          添加{props.title}
+        </Button>
+      </View>
     </View>
   );
 }

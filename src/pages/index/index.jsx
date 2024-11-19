@@ -5,6 +5,7 @@ import { AtButton, AtFloatLayout } from 'taro-ui';
 import request from '@/utils/request';
 import utils from '@/utils/utils';
 import './index.scss';
+import Summary from './Summary';
 
 const TaskCenter = forwardRef((props, ref) => {
   const [tasks, setTasks] = useState([]);
@@ -18,6 +19,7 @@ const TaskCenter = forwardRef((props, ref) => {
   const [flowCode, setFlowCode] = useState('');
   const [flowName, setFlowName] = useState('');
   const [flowCodeList, setFlowCodeList] = useState([]);
+  const [dataVersion, setDataVersion] = useState(0);
   const [categoryVisible, setCategoryVisible] = useState(false);
   const listElemRef = useRef(null);
   const count = useRef(0);
@@ -55,17 +57,28 @@ const TaskCenter = forwardRef((props, ref) => {
     loadCategory();
   }, [status, tab, searchText]);
 
-  const loadSumary = () => {
+  const queryNewStart = () => {
+    setTimeout(() => {
+      queryNew();
+    }, 10000);
+  };
+
+  useEffect(() => {
+    queryNewStart();
+  }, []);
+
+  const queryNew = () => {
     request
-      .post('/qflow/order/query/summary', {
-        key: ''
-      })
+      .get('/qflow/order/query/get_todo_update')
       .then((res) => {
-        const data = res.data?.data;
-        const summary = data?.summary || {};
+        const shouldRefresh = res.data?.data;
+        if (shouldRefresh) {
+          refreshLoad();
+          setDataVersion(Date.now());
+        }
       })
-      .catch((err) => {
-        console.error(err);
+      .finally((e) => {
+        queryNewStart();
       });
   };
 
@@ -151,7 +164,8 @@ const TaskCenter = forwardRef((props, ref) => {
           className="qf-task-item"
           onClick={() => {
             onItemClick(item, i);
-          }}>
+          }}
+        >
           <View className="qf-task-item-caption">任务类型</View>
           <View style={{ fontSize: '32rpx' }}>{item.flowName}</View>
           {item.orderStatus === 'ing' && (taskViewType === 'todo' || taskViewType === 'cc') ? (
@@ -272,9 +286,17 @@ const TaskCenter = forwardRef((props, ref) => {
     });
   };
 
+  const onStatusChange = (value) => {
+    setStatus(value);
+
+    setTab('todo');
+    setTaskViewType('todo');
+  };
+
   return (
     <View className="task-center">
       <View className="header">
+        <Summary dataVersion={dataVersion} status={status} type="todo" onSelect={onStatusChange} />
         <View className="tabs">
           <View className={`tab ${tab === 'todo' ? 'tab-selected' : ''}`} onClick={() => setTabSelected('todo')}>
             待处理 <Text className="tab-count"></Text>
@@ -287,24 +309,6 @@ const TaskCenter = forwardRef((props, ref) => {
           </View>
           <View className={`tab ${tab === 'cc' ? 'tab-selected' : ''}`} onClick={() => setTabSelected('cc')}>
             抄送我的 <Text className="tab-count"></Text>
-          </View>
-          <View
-            className={`tab ${tab === 'reminder' ? 'tab-selected' : ''}`}
-            onClick={() => setTabSelected('reminder')}>
-            催办 <Text className="tab-count"></Text>
-          </View>
-          <View
-            className={`tab ${tab === 'upcoming' ? 'tab-selected' : ''}`}
-            onClick={() => setTabSelected('upcoming')}>
-            即将超时 <Text className="tab-count"></Text>
-          </View>
-          <View
-            className={`tab ${tab === 'overtime' ? 'tab-selected' : ''}`}
-            onClick={() => setTabSelected('overtime')}>
-            已超时 <Text className="tab-count"></Text>
-          </View>
-          <View className={`tab ${tab === 'overtime' ? 'tab-selected' : ''}`} onClick={gotoSubOverdue}>
-            下属超时 <Text className="tab-count"></Text>
           </View>
         </View>
         <View className="search-bar">
@@ -333,7 +337,8 @@ const TaskCenter = forwardRef((props, ref) => {
                         setFlowCode('');
                         setCategoryVisible(false);
                       }
-                    }}>
+                    }}
+                  >
                     {option.label}
                   </Radio>
                 </View>
@@ -351,7 +356,8 @@ const TaskCenter = forwardRef((props, ref) => {
         scrollTop={scrollTop}
         lowerThreshold={50}
         onScrollToLower={handleScrollToLower}
-        ref={listElemRef}>
+        ref={listElemRef}
+      >
         {tasks.length ? (
           renderItems()
         ) : (

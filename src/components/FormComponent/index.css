@@ -102,10 +102,10 @@
 
 .custom-checkbox {
   position: relative;
+}
 
-  .input.input-checked {
-    width: 28rpx !important;
-    width: 28rpx !important;
-    border-radius: 8rpx !important;
-  }
+.custom-checkbox .input.input-checked {
+  width: 28rpx !important;
+  width: 28rpx !important;
+  border-radius: 8rpx !important;
 }

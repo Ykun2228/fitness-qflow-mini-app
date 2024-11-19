@@ -153,12 +153,12 @@ export default function HandlePage(props) {
     <View>
       <View
         style={{
-          background: '#fff',
+          background: '#f8f8f8',
           overflow: 'auto',
           height: '100vh',
-          padding: '15px 15px 100px 15px',
           boxSizing: 'border-box'
-        }}>
+        }}
+      >
         {data.flowCode && (
           <FlowForm
             ref={formRef}
@@ -185,46 +185,18 @@ export default function HandlePage(props) {
           padding: utils.isFullScreen ? '5px 15px 20px 15px' : '5px 15px',
           width: '100%',
           boxSizing: 'border-box'
-        }}>
+        }}
+      >
         <Button
           type="primary"
+          style={{ background: '#2A82E4' }}
           onClick={() => {
             formRef?.current?.submit();
-          }}>
+          }}
+        >
           确认
         </Button>
       </View>
     </View>
-  );
-
-  return (
-    <Context.Provider value={{ remoteOptionContext }}>
-      <Form className="qf-form" ref={formRef} onSubmit={onSubmit}>
-        <View style={{ overflow: 'auto', height: '100vh', padding: '15px 15px 100px 15px', boxSizing: 'border-box' }}>
-          {components.map((item) => (
-            <FormComponent
-              key={item.fieldId}
-              config={item}
-              value={values?.[item.fieldId]}
-              components={components}
-              onChange={onChange}
-            />
-          ))}
-        </View>
-        <View
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            padding: utils.isFullScreen ? '5px 15px 20px 15px' : '5px 15px',
-            width: '100%',
-            boxSizing: 'border-box'
-          }}>
-          <Button type="primary" onClick={onSubmit}>
-            确认
-          </Button>
-        </View>
-      </Form>
-    </Context.Provider>
   );
 }

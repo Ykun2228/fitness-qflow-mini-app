@@ -212,7 +212,8 @@ const TaskDetail = (props) => {
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center'
-          }}>
+          }}
+        >
           <Text style={{ color: 'grey' }}>请先选择任务</Text>
         </View>
       </View>
@@ -229,7 +230,8 @@ const TaskDetail = (props) => {
             <View
               key={key}
               className="qf-task-detail-rows"
-              style={{ border: '1px solid #eee', padding: 10, margin: '5px 0 10px 0' }}>
+              style={{ background: '#EEF0F4', borderRadius: '16rpx', padding: 10, margin: '5px 0 10px 0' }}
+            >
               {child?.values?.map((field, i) => {
                 return (
                   <View className="qf-task-detail-subrow" key={i}>
@@ -282,12 +284,12 @@ const TaskDetail = (props) => {
       );
     } else if (type === 'group') {
       return (
-        <View>
+        <View style={{ background: '#EEF0F4', borderRadius: '16rpx', padding: 10, margin: '5px 0 10px 0' }}>
           {field?.children?.[0]?.values?.map((field, i) => {
             return (
-              <View key={i}>
-                <View>{field.title}</View>
-                <View>{renderFieldValue(field)}</View>
+              <View className="qf-task-detail-subrow" key={i}>
+                <View className="qf-task-detail-label">{field.title}</View>
+                <View className="qf-task-detail-value">{renderFieldValue(field)}</View>
               </View>
             );
           })}
@@ -297,8 +299,8 @@ const TaskDetail = (props) => {
       // return <View dangerouslySetInnerHTML={{ __html: content }}></View>;
     }
 
-    if (!value) {
-      return null;
+    if (value === null || value === undefined) {
+      return '-';
     }
 
     if (value.text) {
@@ -325,7 +327,7 @@ const TaskDetail = (props) => {
   return (
     <View className="qf-task-main">
       <ScrollView className="qf-task-detail" ref={taskDetailRef} scrollY>
-        <View className="qf-task-detail-container">
+        <View className="qf-task-detail-container qf-task-section">
           <View className="qf-task-detail-header">
             <View className="qf-task-detail-avatar" />
             <View>
@@ -353,7 +355,8 @@ const TaskDetail = (props) => {
               <View className="qf-task-detail-label">任务状态</View>
               <View
                 className="qf-task-detail-value"
-                style={{ color: ['已撤销', '已拒绝'].includes(data?.orderBase?.orderStatus) ? '#D43030' : 'inherit' }}>
+                style={{ color: ['已撤销', '已拒绝'].includes(data?.orderBase?.orderStatus) ? '#D43030' : 'inherit' }}
+              >
                 {data?.orderBase?.orderStatus}
               </View>
             </View>
@@ -373,124 +376,136 @@ const TaskDetail = (props) => {
             )}
           </View>
         </View>
-        <View className="qf-task-detail-subtitle">任务详情</View>
-        <View style={{ minHeight: 100, marginTop: 10 }}>
-          {data?.formData?.values?.map((field, index) => (
-            <View className="qf-task-detail-row" key={index}>
-              <View className="qf-task-detail-label">{field.title}</View>
-              <View className="qf-task-detail-value">{renderFieldValue(field)}</View>
-            </View>
-          ))}
+        <View className="qf-task-section">
+          <View className="qf-task-detail-subtitle">任务详情</View>
+          <View style={{ minHeight: 100, marginTop: 10 }}>
+            {data?.formData?.values?.map((field, index) => (
+              <View className="qf-task-detail-row" key={index}>
+                <View className="qf-task-detail-label">{field.title}</View>
+                <View className="qf-task-detail-value">{renderFieldValue(field)}</View>
+              </View>
+            ))}
+          </View>
         </View>
+
         {data?.chart ? (
-          <View>
+          <View className="qf-task-section">
             <View className="qf-task-detail-subtitle">流程图</View>
             <View style={{ height: 'auto', width: '100%', overflow: 'auto' }}>
               <Chart data={data?.chart} />
             </View>
           </View>
         ) : null}
-        <View className="qf-task-detail-subtitle" style={{ marginBottom: 30 }}>
-          处理进度
-        </View>
-        {data?.progress
-          ? data.progress.map((progress, i) => (
-              <View style={styles.progressContainer} key={i}>
-                <View style={styles.progressIconContainer}>
-                  <View
-                    style={{
-                      ...styles.progressIcon,
-                      background: progress.type === '当前处理人' ? '#2A82E4' : '#A6A6A6'
-                    }}></View>
-                  {i < data.progress.length - 1 ? (
+
+        <View className="qf-task-section">
+          <View className="qf-task-detail-subtitle" style={{ marginBottom: 30 }}>
+            处理进度
+          </View>
+          {data?.progress
+            ? data.progress.map((progress, i) => (
+                <View style={styles.progressContainer} key={i}>
+                  <View style={styles.progressIconContainer}>
                     <View
                       style={{
-                        ...styles.progressLine,
-                        borderLeftColor: progress.type === '当前处理人' ? '#2A82E4' : '#A6A6A6'
-                      }}></View>
-                  ) : null}
-                </View>
-                <View style={{ ...styles.progressLabel, display: 'none' }}>
-                  <View>{progress.nodeName}</View>
-                </View>
-                <View style={styles.progressContent}>
-                  <View style={styles.progressContentItem}>
-                    <View style={styles.progressContentLabel}>{progress.nodeName}</View>
-                    <View style={styles.progressContentRemark}>
-                      {progress?.operateUser?.slice(0, 2).map((user, index) => (
-                        <Text key={user.userCode}>
-                          {index > 0 ? '、' : ''}
-                          {user.userName}
-                          {user.deptName ? ' (' + user.deptName + ')' : ''}
-                        </Text>
-                      ))}
-                      {progress?.operateUser?.length > 2 && (
-                        <Text
-                          title={progress?.operateUser
-                            ?.map((user, index) => user.userName + (user.deptName ? ' (' + user.deptName + ')' : ''))
-                            .join('、')}>
-                          等共{progress?.operateUser?.length}位
-                        </Text>
-                      )}
-                      {progress.operateType ? (
-                        <Text
-                          style={{
-                            color:
-                              progress.operateType === '驳回' || progress.operateType === '拒绝'
-                                ? '#D43030'
-                                : '#2a82e4',
-                            marginLeft: progress?.operateUser?.length > 0 ? 5 : 0,
-                            fontSize: '28rpx'
-                          }}>
-                          {progress.operateType}
-                        </Text>
-                      ) : null}
-                    </View>
-                    <View style={styles.progressContentTime}>{progress.operateDate}</View>
-                  </View>
-                  {progress?.subProcessName && (
-                    <View style={styles.progressContentItem}>
-                      <View style={styles.progressContentOpinion}>子流程</View>
+                        ...styles.progressIcon,
+                        background: progress.type === '当前处理人' ? '#2A82E4' : '#A6A6A6'
+                      }}
+                    ></View>
+                    {i < data.progress.length - 1 ? (
                       <View
-                        style={{ border: '1px solid #e5e5e5', padding: 10 }}
-                        onClick={onSubFlowClick.bind(this, progress)}>
-                        <View style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <View style={styles.progressContentRemark}>{progress.subProcessName}</View>
-                          <View style={styles.progressContentRemark}>
-                            处理中 {progress.doingCount}/{progress.totalCount}
-                          </View>
-                        </View>
-                        {progress.subProcessTime && (
-                          <View style={styles.progressContentOpinion}>起始/截止时间 {progress.subProcessTime}</View>
-                        )}
-                        {progress.subProcessWaitTime && (
-                          <View style={styles.progressContentOpinion}>等待时长 {progress.subProcessWaitTime}</View>
-                        )}
-                      </View>
-                    </View>
-                  )}
-                  {progress?.operateData?.values?.map((field) => (
-                    <View key={field.fieldId} style={styles.progressContentItem}>
-                      <View style={styles.progressContentOpinion}>{field.title}</View>
-                      <View style={styles.progressContentRemark}>{renderFieldValue(field)}</View>
-                    </View>
-                  ))}
-                  {progress?.remark && (
+                        style={{
+                          ...styles.progressLine,
+                          borderLeftColor: progress.type === '当前处理人' ? '#2A82E4' : '#A6A6A6'
+                        }}
+                      ></View>
+                    ) : null}
+                  </View>
+                  <View style={{ ...styles.progressLabel, display: 'none' }}>
+                    <View>{progress.nodeName}</View>
+                  </View>
+                  <View style={styles.progressContent}>
                     <View style={styles.progressContentItem}>
-                      <View style={styles.progressContentOpinion}>备注</View>
-                      <View style={styles.progressContentRemark}>{progress?.remark}</View>
+                      <View style={styles.progressContentLabel}>{progress.nodeName}</View>
+                      <View style={styles.progressContentRemark}>
+                        {progress?.operateUser?.slice(0, 2).map((user, index) => (
+                          <Text key={user.userCode}>
+                            {index > 0 ? '、' : ''}
+                            {user.userName}
+                            {user.deptName ? ' (' + user.deptName + ')' : ''}
+                          </Text>
+                        ))}
+                        {progress?.operateUser?.length > 2 && (
+                          <Text
+                            title={progress?.operateUser
+                              ?.map((user, index) => user.userName + (user.deptName ? ' (' + user.deptName + ')' : ''))
+                              .join('、')}
+                          >
+                            等共{progress?.operateUser?.length}位
+                          </Text>
+                        )}
+                        {progress.operateType ? (
+                          <Text
+                            style={{
+                              color:
+                                progress.operateType === '驳回' || progress.operateType === '拒绝'
+                                  ? '#D43030'
+                                  : '#2a82e4',
+                              marginLeft: progress?.operateUser?.length > 0 ? 5 : 0,
+                              fontSize: '28rpx'
+                            }}
+                          >
+                            {progress.operateType}
+                          </Text>
+                        ) : null}
+                      </View>
+                      <View style={styles.progressContentTime}>{progress.operateDate}</View>
                     </View>
-                  )}
+                    {progress?.subProcessName && (
+                      <View style={styles.progressContentItem}>
+                        <View style={styles.progressContentOpinion}>子流程</View>
+                        <View
+                          style={{ border: '1px solid #e5e5e5', padding: 10 }}
+                          onClick={onSubFlowClick.bind(this, progress)}
+                        >
+                          <View style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <View style={styles.progressContentRemark}>{progress.subProcessName}</View>
+                            <View style={styles.progressContentRemark}>
+                              处理中 {progress.doingCount}/{progress.totalCount}
+                            </View>
+                          </View>
+                          {progress.subProcessTime && (
+                            <View style={styles.progressContentOpinion}>起始/截止时间 {progress.subProcessTime}</View>
+                          )}
+                          {progress.subProcessWaitTime && (
+                            <View style={styles.progressContentOpinion}>等待时长 {progress.subProcessWaitTime}</View>
+                          )}
+                        </View>
+                      </View>
+                    )}
+                    {progress?.operateData?.values?.map((field) => (
+                      <View key={field.fieldId} style={styles.progressContentItem}>
+                        <View style={styles.progressContentOpinion}>{field.title}</View>
+                        <View style={styles.progressContentRemark}>{renderFieldValue(field)}</View>
+                      </View>
+                    ))}
+                    {progress?.remark && (
+                      <View style={styles.progressContentItem}>
+                        <View style={styles.progressContentOpinion}>备注</View>
+                        <View style={styles.progressContentRemark}>{progress?.remark}</View>
+                      </View>
+                    )}
+                  </View>
                 </View>
-              </View>
-            ))
-          : null}
+              ))
+            : null}
+        </View>
       </ScrollView>
       <ScrollView
         className="qf-task-main-operations"
         style={{ height: utils.isFullScreen ? '140rpx' : '120rpx' }}
         scrollX
-        scrollY>
+        scrollY
+      >
         {data?.operateButtons?.map((button, index) => (
           <Button
             key={index}
@@ -498,7 +513,8 @@ const TaskDetail = (props) => {
               'qf-task-main-operatebutton' +
               (button.operateType === 'pass' ? ' qf-task-main-operatebutton-primary' : '')
             }
-            onClick={onOperateButtonClick.bind(button, button)}>
+            onClick={onOperateButtonClick.bind(button, button)}
+          >
             {button.alias}
           </Button>
         ))}

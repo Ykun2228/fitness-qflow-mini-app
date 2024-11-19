@@ -5,11 +5,17 @@
 .qf-task-main {
   padding: 0;
   margin: 0;
-  background: #fff;
+  background: #f8f8f8;
   display: flex;
   flex-direction: column;
   position: relative;
   font-size: 28rpx;
+}
+
+.qf-task-section {
+  background: #fff;
+  padding: 30rpx 30rpx 10rpx 30rpx;
+  margin-bottom: 20rpx;
 }
 
 .qf-task-main-operations {
@@ -17,8 +23,8 @@
   bottom: 0;
   width: 100%;
   height: 120rpx;
-  border-top: 2rpx solid #e5e5e5;
-  padding: 30rpx 34rpx;
+  border-top: 2rpx solid #eef0f4;
+  padding: 28rpx 34rpx;
   display: flex;
   flex-direction: row;
   background: #fff;
@@ -35,7 +41,7 @@
   margin-right: 20rpx;
   padding: 0 40rpx;
   border-radius: 8rpx;
-  border: 1px solid #e5e5e5;
+  border: 1px solid #C1C1C1;
 }
 
 .qf-task-main-operatebutton-primary {
@@ -76,7 +82,7 @@
   height: 100vh;
   overflow: auto;
   box-sizing: border-box;
-  padding: 30rpx 30rpx 80rpx 30rpx;
+  padding-bottom: 80rpx;
 }
 
 .qf-task-detail-title {
@@ -86,13 +92,11 @@
 }
 
 .qf-task-detail-subtitle {
-  padding: 20rpx 0 20rpx;
   font-size: 32rpx;
-  border-bottom: 2rpx solid #e5e5e5;
+  font-weight: bold;
 }
 
 .qf-task-detail-container {
-  padding: 0rpx 0 20rpx 0;
   font-family: 'Arial', sans-serif;
 }
 
@@ -122,8 +126,7 @@
 }
 
 .qf-task-detail-content {
-  border-top: 2rpx solid #e0e0e0;
-  padding-top: 20rpx;
+  padding-top: 10rpx;
 }
 
 .qf-task-detail-item {
@@ -152,14 +155,15 @@
 }
 
 .qf-task-detail-label {
-  font-weight: bold;
-  color: #333;
+  font-size: 26rpx;
+  color: #666666;
   line-height: 42rpx;
 }
 
 .qf-task-detail-value {
+  font-size: 32rpx;
   flex: 1;
-  color: #333;
+  color: #000;
   line-height: 42rpx;
   width: 100%;
   overflow: hidden;

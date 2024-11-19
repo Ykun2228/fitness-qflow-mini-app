@@ -4,8 +4,6 @@ import FormComponent from './index';
 
 const styles = {
   title: {
-    borderBottom: '1px solid #E5E5E5',
-    marginBottom: 10,
     lineHeight: '36px',
     display: 'flex',
     alignItems: 'center',
@@ -20,22 +18,25 @@ export default function FlowGroup(props) {
     props.onChange && props.onChange(newValue);
   };
   return (
-    <View style={{ marginBottom: 10 }}>
+    <View style={{ marginBottom: 10, background: 'white', padding: '2rpx 30rpx' }}>
       <View style={styles.title}>
         <Text style={{ fontSize: '32rpx' }}>{props.config?.title}</Text>
       </View>
-      {props.children &&
-        props.children.map((child, childIndex) => (
-          <FormComponent
-            key={childIndex}
-            config={child}
-            value={props.value?.[child.fieldId]}
-            components={props.children}
-            onChange={(v, name) => {
-              handleInputChange(name, v);
-            }}
-          />
-        ))}
+      <View style={{ background: 'white', padding: '2rpx 30rpx' }}>
+        {props.children &&
+          props.children.map((child, childIndex) => (
+            <FormComponent
+              itemStyle={{ padding: 0 }}
+              key={childIndex}
+              config={child}
+              value={props.value?.[child.fieldId]}
+              components={props.children}
+              onChange={(v, name) => {
+                handleInputChange(name, v);
+              }}
+            />
+          ))}
+      </View>
     </View>
   );
 }

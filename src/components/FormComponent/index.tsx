@@ -21,15 +21,20 @@ import FlowGroup from './FlowGroup';
 import FlowRichText from './FlowRichText';
 import request from '@/utils/request';
 
-const FormItem = ({ label, children, error, rules }) => {
+const FormItem = ({ style, label, children, error, rules }) => {
   let required = false;
   rules?.forEach?.((rule) => {
     if (rule.required) {
       required = true;
     }
   });
+
+  const itemStyle = Object.assign(
+    { marginTop: 10, marginBottom: 10, background: 'white', padding: '26rpx 30rpx' },
+    style
+  );
   return (
-    <View style={{ marginBottom: 10 }}>
+    <View style={itemStyle}>
       <View style={{ fontSize: '32rpx', marginBottom: 3 }}>
         {required ? <Text style={{ color: 'red' }}>*</Text> : null} {label}
       </View>
@@ -85,26 +90,31 @@ export default function FormComponent(props) {
 
   if (type === 'text') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowInput config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'textArea') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowTextarea config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'textNumber') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowNumber config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'select') {
     if (dataSource?.writeBack?.length > 0) {
       return (
-        <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+        <FormItem
+          style={props.itemStyle}
+          name={itemName}
+          label={title}
+          rules={[{ required, message: requiredErrTips }]}
+        >
           <FlowSelect
             value={value}
             config={props.config}
@@ -137,55 +147,55 @@ export default function FormComponent(props) {
       );
     }
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowSelect config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'selectMultiple') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowMultiSelect config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'radio') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowRadio config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'checkBox') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowCheckbox config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'dateSelect') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowDatePicker config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'dateRangeSelect') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowDateRangePicker config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'file') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowFileUpload config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'img') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowImageUpload config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'video') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowVideoUpload config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
@@ -213,13 +223,13 @@ export default function FormComponent(props) {
     return null;
   } else if (type === 'staffSelect') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowUserSelect config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'deptSelect') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowDeptSelect config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
@@ -227,7 +237,7 @@ export default function FormComponent(props) {
     return <FlowGroup config={props.config} children={children} value={value} onChange={onChange} />;
   } else if (type === 'tel') {
     return (
-      <FormItem name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowTel config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
@@ -235,7 +245,7 @@ export default function FormComponent(props) {
     return null;
   } else if (type === 'richText') {
     return (
-      <FormItem label={title}>
+      <FormItem style={props.itemStyle} label={title}>
         <FlowRichText config={props.config} />
       </FormItem>
     );

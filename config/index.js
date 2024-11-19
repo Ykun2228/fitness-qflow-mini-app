@@ -4,6 +4,8 @@ import path from 'path';
 import devConfig from './dev';
 import prodConfig from './prod';
 
+const taroEnv = process.env.TARO_ENV;
+
 // https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
 export default defineConfig(async (merge, { command, mode }) => {
   const baseConfig = {
@@ -17,7 +19,7 @@ export default defineConfig(async (merge, { command, mode }) => {
       828: 1.81 / 2
     },
     sourceRoot: 'src',
-    outputRoot: 'dist',
+    outputRoot: 'dist/' + taroEnv,
     plugins: [
       [
         '@tarojs/plugin-platform-lark',
@@ -40,6 +42,10 @@ export default defineConfig(async (merge, { command, mode }) => {
       enable: false // Webpack 持久化缓存配置，建议开启。默认配置请参考：https://docs.taro.zone/docs/config-detail#cache
     },
     mini: {
+      lessLoaderOption: {
+        strictMath: true,
+        noIeCompat: true
+      },
       postcss: {
         pxtransform: {
           enable: true,

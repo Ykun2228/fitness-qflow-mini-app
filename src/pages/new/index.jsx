@@ -148,12 +148,13 @@ export default function NewTaskPage(props) {
     <View>
       <View
         style={{
-          background: '#fff',
+          background: '#f8f8f8',
           overflow: 'auto',
           height: '100vh',
-          padding: '15px 15px 100px 15px',
+          padding: '0 0 100px 0',
           boxSizing: 'border-box'
-        }}>
+        }}
+      >
         {data.flowCode && (
           <FlowForm
             ref={formRef}
@@ -177,12 +178,15 @@ export default function NewTaskPage(props) {
           padding: utils.isFullScreen ? '5px 15px 20px 15px' : '5px 15px',
           width: '100%',
           boxSizing: 'border-box'
-        }}>
+        }}
+      >
         <Button
           type="primary"
+          style={{ background: '#2A82E4' }}
           onClick={() => {
             formRef?.current?.submit();
-          }}>
+          }}
+        >
           确认
         </Button>
       </View>

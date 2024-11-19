@@ -170,20 +170,29 @@ export default function SubOverdueDrawer(props) {
     if (data.items) {
       if (searchType === 'organization') {
         const columns = [
-          { title: '名称', dataIndex: 'itemName', key: 'itemName' },
-          { title: '待办数量', dataIndex: 'totalCount', key: 'totalCount', width: 70 },
-          { title: '超时数量', dataIndex: 'overtimeCount', key: 'overtimeCount', width: 70 },
           {
-            title: '操作',
-            width: 50,
-            key: 'action',
+            title: '名称',
+            dataIndex: 'itemName',
+            key: 'itemName',
             render: (_, record) => (
               <Text
                 className="link"
                 onClick={() => {
-                  gotoSubOverdueList(record.itemCode, '');
-                }}>
-                查看
+                  gotoSubOverdueList('', record.flowCode);
+                }}
+              >
+                {record.itemName}
+              </Text>
+            )
+          },
+          {
+            title: '超时/待办数量',
+            dataIndex: 'totalCount',
+            key: 'totalCount',
+            width: 120,
+            render: (_, record) => (
+              <Text>
+                {record.overtimeCount}/{record.totalCount}
               </Text>
             )
           }
@@ -194,20 +203,29 @@ export default function SubOverdueDrawer(props) {
 
       if (searchType === 'flowType') {
         const columns = [
-          { title: '任务类型', dataIndex: 'flowName', key: 'flowName' },
-          { title: '待办数量', dataIndex: 'totalCount', key: 'totalCount', width: 70 },
-          { title: '超时数量', dataIndex: 'overtimeCount', key: 'overtimeCount', width: 70 },
           {
-            title: '操作',
-            width: 50,
-            key: 'action',
+            title: '任务类型',
+            dataIndex: 'flowName',
+            key: 'flowName',
             render: (_, record) => (
               <Text
                 className="link"
                 onClick={() => {
                   gotoSubOverdueList('', record.flowCode);
-                }}>
-                查看
+                }}
+              >
+                {record.flowName}
+              </Text>
+            )
+          },
+          {
+            title: '超时/待办数量',
+            dataIndex: 'totalCount',
+            key: 'totalCount',
+            width: 120,
+            render: (_, record) => (
+              <Text>
+                {record.overtimeCount}/{record.totalCount}
               </Text>
             )
           }
@@ -246,7 +264,8 @@ export default function SubOverdueDrawer(props) {
             className="qf-task-item"
             onClick={() => {
               gotoDetail(item.orderId);
-            }}>
+            }}
+          >
             <View className="qf-task-item-caption">任务类型</View>
             <View style={{ fontSize: '32rpx' }}>{item.flowName}</View>
             <View className="qf-task-item-caption">
@@ -281,7 +300,8 @@ export default function SubOverdueDrawer(props) {
               style={{ marginLeft: 10 }}
               color="#2A82E4"
               value="organization"
-              checked={searchType === 'organization'}>
+              checked={searchType === 'organization'}
+            >
               按组织架构检索
             </Radio>
           </RadioGroup>

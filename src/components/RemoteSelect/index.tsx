@@ -28,7 +28,7 @@ const RemoteSelect = (props) => {
     setFetching(true);
     const { requestUrl, itemMap, postData } = config;
     if (postData) {
-      Request.post(requestUrl, { ...postData, suggestKey: value })
+      Request.post(requestUrl, { ...postData, key: value })
         .then((res) => {
           const data = res.data?.data;
           const options = data?.map((item) => {

@@ -6,7 +6,7 @@ import Request from '@/utils/request';
 import Context from './Context';
 import FormComponent from './index';
 
-const FlowForm = React.forwardRef((props, ref) => { 
+const FlowForm = React.forwardRef((props, ref) => {
   const { components, initData, initFormDataValues, flowParams, onChange, onSubmit } = props;
   const [data, setData] = useState({});
   const [remoteOptionContext, setRemoteOptionContext] = useState({ ...flowParams });
@@ -164,7 +164,7 @@ const FlowForm = React.forwardRef((props, ref) => {
   return (
     <Context.Provider value={{ remoteOptionContext }}>
       <Form ref={formRef}>
-        <View>
+        <View style={{ background: '#F8F8F8' }}>
           {components.map((item) => (
             <FormComponent
               key={item.fieldId}
