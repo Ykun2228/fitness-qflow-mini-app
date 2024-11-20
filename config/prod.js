@@ -1,4 +1,7 @@
+const taroEnv = process.env.TARO_ENV;
+
 export default {
+  outputRoot: 'dist/prod/' + taroEnv,
   mini: {},
   h5: {
     /**
@@ -28,4 +31,4 @@ export default {
     //     }))
     // }
   }
-}
+};

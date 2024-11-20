@@ -10,8 +10,8 @@
     "framework": "React"
   },
   "scripts": {
-    "build:weapp": "taro build --type weapp --blended",
-    "build:weapp-embed": "taro build --type weapp",
+    "build:weapp-embed": "taro build --type weapp --blended",
+    "build:weapp": "taro build --type weapp",
     "build:swan": "taro build --type swan",
     "build:alipay": "taro build --type alipay",
     "build:tt": "taro build --type tt",

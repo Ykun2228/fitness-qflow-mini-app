@@ -178,7 +178,7 @@ export default function SubOverdueDrawer(props) {
               <Text
                 className="link"
                 onClick={() => {
-                  gotoSubOverdueList('', record.flowCode);
+                  gotoSubOverdueList(record.itemCode, '');
                 }}
               >
                 {record.itemName}
@@ -186,7 +186,7 @@ export default function SubOverdueDrawer(props) {
             )
           },
           {
-            title: '超时/待办数量',
+            title: '超时/待办数',
             dataIndex: 'totalCount',
             key: 'totalCount',
             width: 120,
@@ -219,7 +219,7 @@ export default function SubOverdueDrawer(props) {
             )
           },
           {
-            title: '超时/待办数量',
+            title: '超时/待办数',
             dataIndex: 'totalCount',
             key: 'totalCount',
             width: 120,

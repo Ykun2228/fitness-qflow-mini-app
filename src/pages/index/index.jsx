@@ -15,6 +15,7 @@ const TaskCenter = forwardRef((props, ref) => {
   const [pageIndex, setPageIndex] = useState(1);
   const [searchText, setSearchText] = useState('');
   const [scrollTop, setScrollTop] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const [status, setStatus] = useState(-1);
   const [flowCode, setFlowCode] = useState('');
   const [flowName, setFlowName] = useState('');
@@ -24,6 +25,7 @@ const TaskCenter = forwardRef((props, ref) => {
   const listElemRef = useRef(null);
   const count = useRef(0);
   const loadVersion = useRef(0);
+  const pullHoldTime = useRef(0);
   const loadIndexStack = useRef([]);
   const PAGE_SIZE = 10;
 
@@ -123,6 +125,7 @@ const TaskCenter = forwardRef((props, ref) => {
       })
       .finally(() => {
         setLoading(false);
+        setRefreshing(false);
       });
   };
 
@@ -325,7 +328,7 @@ const TaskCenter = forwardRef((props, ref) => {
         </View>
         <AtFloatLayout isOpened={categoryVisible} title="请选择" onClose={() => setCategoryVisible(false)}>
           <ScrollView style={{ height: 300 }} scrollY>
-            <RadioGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
+            <RadioGroup className="qf-checkbox-group-vertical">
               {flowCodeList?.map((option) => (
                 <View key={option.value} style={{ margin: '5px 0' }}>
                   <Radio
@@ -335,8 +338,10 @@ const TaskCenter = forwardRef((props, ref) => {
                     onClick={() => {
                       if (flowCode && option.value === flowCode) {
                         setFlowCode('');
-                        setCategoryVisible(false);
+                      } else {
+                        setFlowCode(option.value);
                       }
+                      setCategoryVisible(false);
                     }}
                   >
                     {option.label}
@@ -352,9 +357,29 @@ const TaskCenter = forwardRef((props, ref) => {
         scrollY
         enableBackToTop={true}
         refresherEnabled={true}
-        onRefresherRefresh={refreshLoad}
+        refresherTriggered={refreshing}
+        onRefresherRefresh={() => {
+          setRefreshing(true);
+          refreshLoad();
+        }}
         scrollTop={scrollTop}
         lowerThreshold={50}
+        onTouchEnd={(e) => {
+          if (Taro.getEnv()?.toLowerCase() === 'lark') {
+            if (e?.touches?.length === 0 && pullHoldTime?.current) {
+              refreshLoad();
+            }
+          }
+        }}
+        onScroll={(e) => {
+          if (Taro.getEnv()?.toLowerCase() === 'lark') {
+            if (e.detail.scrollTop < -50) {
+              pullHoldTime.current = Date.now();
+            } else {
+              pullHoldTime.current = 0;
+            }
+          }
+        }}
         onScrollToLower={handleScrollToLower}
         ref={listElemRef}
       >
