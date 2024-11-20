@@ -108,15 +108,22 @@ const FlowForm = React.forwardRef((props, ref) => {
       const fieldId = value.fieldId;
 
       if (value.children) {
-        d[fieldId] = [];
-        value.children.forEach((subValue, i) => {
-          d[fieldId][i] = {};
-          const subValues = subValue.d;
-          subValues?.forEach((subValue) => {
-            const subFieldId = subValue.fieldId;
-            d[fieldId][i][subFieldId] = subValue.value;
+        if (value.type === 'comboBox') {
+          d[fieldId] = [];
+          value.children.forEach((subValue, i) => {
+            d[fieldId][i] = {};
+            const subValues = subValue.values;
+            subValues?.forEach((subValue) => {
+              const subFieldId = subValue.fieldId;
+              d[fieldId][i][subFieldId] = subValue.value;
+            });
           });
-        });
+        } else if (value.type === 'group') {
+          d[fieldId] = {};
+          value?.children?.[0]?.values.forEach((subValue, i) => {
+            d[fieldId][subValue.fieldId] = subValue.value;
+          });
+        }
       } else {
         d[fieldId] = value.value;
       }

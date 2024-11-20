@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Picker, Checkbox, CheckboxGroup, Text } from '@tarojs/components';
+import { View, Picker, Checkbox, CheckboxGroup, Text, Image } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
 import 'taro-ui/dist/style/index.scss';
 import RemoteSelect from '@/components/RemoteSelect';
@@ -57,12 +57,32 @@ export default function FlowMultiSelect(props) {
 
     const values = props.value?.options?.map((option) => option.value);
     return (
-      <View>
-        <View onClick={() => setIsOpened(true)}>
-          <View className="qf-input">
-            {!props.value?.options?.length && <View className="qf-placeholder">请选择</View>}
-            {props.value?.options?.map((option) => option.label).join(', ')}
-          </View>
+      <View style={props.inline ? { flex: 1 } : null}>
+        <View
+          style={
+            props.inline
+              ? {
+                  border: 'none',
+                  textAlign: 'right',
+                  flex: 1,
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  alignItems: 'center'
+                }
+              : null
+          }
+          className="qf-input"
+          onClick={() => setIsOpened(true)}
+        >
+          {!props.value?.options?.length && <View className="qf-placeholder">请选择</View>}
+          {props.value?.options?.map((option) => option.label).join(', ')}
+
+          {props.inline && (
+            <Image
+              style={{ height: 20, width: 20, flexShrink: 0 }}
+              src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciICBmaWxsPSIjOTc5Nzk3IiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiPjxwYXRoIGQ9Ik03LjI5MyA0LjcwNyAxNC41ODYgMTJsLTcuMjkzIDcuMjkzIDEuNDE0IDEuNDE0TDE3LjQxNCAxMiA4LjcwNyAzLjI5MyA3LjI5MyA0LjcwN3oiLz48L3N2Zz4="
+            />
+          )}
         </View>
         <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
           <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onChange}>
@@ -116,7 +136,7 @@ export default function FlowMultiSelect(props) {
       }
     };
 
-    return <RemoteSelect config={sconfig} {...componentProps} />;
+    return <RemoteSelect inline={props.inline} config={sconfig} {...componentProps} />;
   }
 
   return null;

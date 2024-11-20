@@ -1,6 +1,17 @@
 import { memo, useEffect, useState } from 'react';
 import Taro from '@tarojs/taro';
-import { View, ScrollView, Input, Picker, Checkbox, CheckboxGroup, Radio, RadioGroup, Text } from '@tarojs/components';
+import {
+  View,
+  ScrollView,
+  Input,
+  Picker,
+  Checkbox,
+  CheckboxGroup,
+  Radio,
+  RadioGroup,
+  Text,
+  Image
+} from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
 import Request from '@/utils/request';
 import { debounce } from 'lodash';
@@ -92,7 +103,7 @@ const RemoteSelect = (props) => {
   if (multiple) {
     const values = props.value?.map((option) => option.value);
     return (
-      <View>
+      <View style={props.inline ? { flex: 1 } : null}>
         <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
           <Input className="qf-input" onInput={onSearch} />
           <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
@@ -107,17 +118,36 @@ const RemoteSelect = (props) => {
             </CheckboxGroup>
           </ScrollView>
         </AtFloatLayout>
-        <View onClick={() => setIsOpened(true)}>
-          <View className="qf-input">
-            {!props.value?.length && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
-            {props.value?.map((option) => itemMap(option)?.label).join(', ')}
-          </View>
+        <View
+          style={
+            props.inline
+              ? {
+                  border: 'none',
+                  textAlign: 'right',
+                  flex: 1,
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  alignItems: 'center'
+                }
+              : null
+          }
+          className="qf-input"
+          onClick={() => setIsOpened(true)}
+        >
+          {!props.value?.length && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
+          {props.value?.map((option) => itemMap(option)?.label).join(', ')}
+          {props.inline && (
+            <Image
+              style={{ height: 20, width: 20, flexShrink: 0 }}
+              src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciICBmaWxsPSIjOTc5Nzk3IiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiPjxwYXRoIGQ9Ik03LjI5MyA0LjcwNyAxNC41ODYgMTJsLTcuMjkzIDcuMjkzIDEuNDE0IDEuNDE0TDE3LjQxNCAxMiA4LjcwNyAzLjI5MyA3LjI5MyA0LjcwN3oiLz48L3N2Zz4="
+            />
+          )}
         </View>
       </View>
     );
   } else {
     return (
-      <View>
+      <View style={props.inline ? { flex: 1 } : null}>
         <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
           <Input className="qf-input" onInput={onSearch} />
           <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
@@ -132,11 +162,30 @@ const RemoteSelect = (props) => {
             </RadioGroup>
           </ScrollView>
         </AtFloatLayout>
-        <View onClick={() => setIsOpened(true)}>
-          <View className="qf-input">
-            {!props.value && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
-            {itemMap(props.value)?.label}
-          </View>
+        <View
+          style={
+            props.inline
+              ? {
+                  border: 'none',
+                  textAlign: 'right',
+                  flex: 1,
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  alignItems: 'center'
+                }
+              : null
+          }
+          className="qf-input"
+          onClick={() => setIsOpened(true)}
+        >
+          {!props.value && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
+          {itemMap(props.value)?.label}
+          {props.inline && (
+            <Image
+              style={{ height: 20, width: 20, flexShrink: 0 }}
+              src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciICBmaWxsPSIjOTc5Nzk3IiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiPjxwYXRoIGQ9Ik03LjI5MyA0LjcwNyAxNC41ODYgMTJsLTcuMjkzIDcuMjkzIDEuNDE0IDEuNDE0TDE3LjQxNCAxMiA4LjcwNyAzLjI5MyA3LjI5MyA0LjcwN3oiLz48L3N2Zz4="
+            />
+          )}
         </View>
       </View>
     );

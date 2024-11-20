@@ -28,7 +28,7 @@ export default function FlowTextarea(props) {
   const componentProps = {
     value: props.value?.text || null,
     onInput: onChange,
-    placeholder: inputConfig?.placeholder,
+    placeholder: inputConfig?.placeholder || '请填写',
     rows: 4,
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
@@ -40,17 +40,15 @@ export default function FlowTextarea(props) {
     componentProps.maxLength = validation?.maxlength?.value;
   }
 
-  return (
-    <Textarea
-      style={{
-        border: '2rpx solid rgba(0, 0, 0, 0.15)',
-        borderRadius: 4,
-        height: 80,
-        width: '100%',
-        boxSizing: 'border-box',
-        padding: '10rpx'
-      }}
-      {...componentProps}
-    />
-  );
+  const style = {
+    border: '2rpx solid rgba(0, 0, 0, 0.15)',
+    borderRadius: '4rpx',
+    height: '80rpx',
+    width: '100%',
+    boxSizing: 'border-box',
+    padding: '10rpx',
+    ...(props.style || {})
+  };
+
+  return <Textarea style={style} {...componentProps} />;
 }

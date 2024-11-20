@@ -30,7 +30,7 @@ export default function FlowInput(props) {
   const componentProps = {
     value: props.value?.text || '',
     onInput: onChange,
-    placeholder: inputConfig?.placeholder,
+    placeholder: inputConfig?.placeholder || '请填写',
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
     disabled: state === 'disabled',
@@ -41,5 +41,5 @@ export default function FlowInput(props) {
     componentProps.maxLength = validation?.maxlength?.value;
   }
 
-  return <Input className="qf-input" {...componentProps} />;
+  return <Input style={props.style} className="qf-input" {...componentProps} />;
 }

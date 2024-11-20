@@ -36,7 +36,40 @@ const FormItem = ({ style, label, children, error, rules }) => {
   return (
     <View style={itemStyle}>
       <View style={{ fontSize: '32rpx', marginBottom: 3 }}>
-        {required ? <Text style={{ color: 'red' }}>*</Text> : null} {label}
+        {label}
+        {required ? <Text style={{ color: 'red' }}>*</Text> : null}
+      </View>
+      {children}
+      {error && <Text style={{ fontSize: '32rpx' }}>{error}</Text>}
+    </View>
+  );
+};
+
+const HorizonFormItem = ({ style, label, children, error, rules }) => {
+  let required = false;
+  rules?.forEach?.((rule) => {
+    if (rule.required) {
+      required = true;
+    }
+  });
+
+  const itemStyle = Object.assign(
+    {
+      marginTop: 10,
+      marginBottom: 10,
+      background: 'white',
+      padding: '26rpx 30rpx',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between'
+    },
+    style
+  );
+  return (
+    <View style={itemStyle}>
+      <View style={{ fontSize: '32rpx', marginBottom: 3, maxWidth: '50%' }}>
+        {label}
+        {required ? <Text style={{ color: 'red' }}>*</Text> : null}
       </View>
       {children}
       {error && <Text style={{ fontSize: '32rpx' }}>{error}</Text>}
@@ -90,72 +123,99 @@ export default function FormComponent(props) {
 
   if (type === 'text') {
     return (
-      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-        <FlowInput config={props.config} value={value} onChange={onChange} />
-      </FormItem>
+      <HorizonFormItem
+        style={props.itemStyle}
+        name={itemName}
+        label={title}
+        rules={[{ required, message: requiredErrTips }]}
+      >
+        <FlowInput
+          style={{ border: 'none', textAlign: 'right', flex: 1 }}
+          config={props.config}
+          value={value}
+          onChange={onChange}
+        />
+      </HorizonFormItem>
     );
   } else if (type === 'textArea') {
     return (
       <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-        <FlowTextarea config={props.config} value={value} onChange={onChange} />
+        <FlowTextarea style={{ border: 'none', padding: 0 }} config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'textNumber') {
     return (
-      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-        <FlowNumber config={props.config} value={value} onChange={onChange} />
-      </FormItem>
+      <HorizonFormItem
+        style={props.itemStyle}
+        name={itemName}
+        label={title}
+        rules={[{ required, message: requiredErrTips }]}
+      >
+        <FlowNumber
+          style={{ border: 'none', textAlign: 'right', flex: 1 }}
+          config={props.config}
+          value={value}
+          onChange={onChange}
+        />
+      </HorizonFormItem>
     );
   } else if (type === 'select') {
     if (dataSource?.writeBack?.length > 0) {
+      const onSelectChange = (v, data) => {
+        onChange(v);
+        const fieldData = dataSource?.writeBack
+          .map((writeBackItem) => {
+            const fieldValue = data[writeBackItem.dictField.fieldCode];
+            const component = props.components?.find((c) => c.fieldId === writeBackItem.formFieldId);
+            if (fieldValue ?? component) {
+              return {
+                fieldId: writeBackItem.formFieldId,
+                component: component,
+                value: fieldValue
+              };
+            }
+            return null;
+          })
+          .filter((f) => !!f);
+        request.post('/qflow/baseinfo/flow/form/render_component_data', { fieldData }).then((res) => {
+          res.data?.data?.fieldData?.forEach(({ fieldId, value }) => {
+            if (fieldId && value !== undefined) {
+              props.onChange && props.onChange(value, fieldId);
+            }
+          });
+        });
+      };
       return (
-        <FormItem
+        <HorizonFormItem
           style={props.itemStyle}
           name={itemName}
           label={title}
           rules={[{ required, message: requiredErrTips }]}
         >
           <FlowSelect
+            style={{ border: 'none', textAlign: 'right', flex: 1 }}
             value={value}
             config={props.config}
-            onChange={(v, data) => {
-              onChange(v);
-              const fieldData = dataSource?.writeBack
-                .map((writeBackItem) => {
-                  const fieldValue = data[writeBackItem.dictField.fieldCode];
-                  const component = props.components?.find((c) => c.fieldId === writeBackItem.formFieldId);
-                  if (fieldValue ?? component) {
-                    return {
-                      fieldId: writeBackItem.formFieldId,
-                      component: component,
-                      value: fieldValue
-                    };
-                  }
-                  return null;
-                })
-                .filter((f) => !!f);
-              request.post('/qflow/baseinfo/flow/form/render_component_data', { fieldData }).then((res) => {
-                res.data?.data?.fieldData?.forEach(({ fieldId, value }) => {
-                  if (fieldId && value !== undefined) {
-                    props.onChange && props.onChange(value, fieldId);
-                  }
-                });
-              });
-            }}
+            onChange={onSelectChange}
           />
-        </FormItem>
+        </HorizonFormItem>
       );
     }
     return (
-      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-        <FlowSelect config={props.config} value={value} onChange={onChange} />
-      </FormItem>
+      <HorizonFormItem
+        style={props.itemStyle}
+        name={itemName}
+        label={title}
+        rules={[{ required, message: requiredErrTips }]}
+      >
+        <FlowSelect inline config={props.config} value={value} onChange={onChange} />
+      </HorizonFormItem>
     );
   } else if (type === 'selectMultiple') {
     return (
-      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-        <FlowMultiSelect config={props.config} value={value} onChange={onChange} />
-      </FormItem>
+      <HorizonFormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+        <FlowMultiSelect inline config={props.config} value={value} onChange={onChange} />
+      </HorizonFormItem>
     );
   } else if (type === 'radio') {
     return (
