@@ -171,7 +171,7 @@ const FlowForm = React.forwardRef((props, ref) => {
   return (
     <Context.Provider value={{ remoteOptionContext }}>
       <Form ref={formRef}>
-        <View style={{ background: '#F8F8F8' }}>
+        <View style={{ background: '#F8F8F8', fontSize: '32rpx' }}>
           {components.map((item) => (
             <FormComponent
               key={item.fieldId}
