@@ -70,12 +70,12 @@ export default function FlowComboBox(props) {
         </View>
       )}
       <View style={{ background: '#fff', marginTop: '-40rpx', padding: '20rpx 32rpx' }}>
-        <Button
-          style={{ border: '1px solid #eee', height: 38, lineHeight: '36px', fontSize: 16 }}
+        <View
+          style={{ color: '#2A82E4', textAlign: 'center', height: 38, lineHeight: '36px', fontSize: '32rpx' }}
           onClick={addFormItem}
         >
-          添加{props.title}
-        </Button>
+          + 添加{props.title}
+        </View>
       </View>
     </View>
   );

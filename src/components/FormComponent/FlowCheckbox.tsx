@@ -45,10 +45,11 @@ export default function FlowCheckbox(props) {
         setOptions(data || []);
       });
     } else if (dataSource?.type === 'dictData') {
-      request.post(
-        '/qflow/order/get_option_datas',
-        context?.remoteOptionContext ? { ...context?.remoteOptionContext, fieldId } : {}
-      )
+      request
+        .post(
+          '/qflow/order/get_option_datas',
+          context?.remoteOptionContext ? { ...context?.remoteOptionContext, fieldId } : {}
+        )
         .then((res) => {
           const data = res.data?.data || [];
           setOptions(data);
@@ -67,26 +68,26 @@ export default function FlowCheckbox(props) {
         options: selectedOptions
       });
     } else {
-      props.onChange(null);
+      props.onChange({ options: [] });
     }
   };
 
   const componentProps = {
-    value: (props.value?.options ? props.value?.options?.map((option) => option.value) : defaultValue) || null,
     onChange: onChange,
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
 
+  const values = props.value === undefined ? defaultValue : props.value?.options?.map((option) => option.value) || [];
+
   return (
-    <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onChange}>
+    <CheckboxGroup
+      className={inputConfig?.renderDirection === 'row' ? 'qf-checkbox-group-horizontal' : 'qf-checkbox-group-vertical'}
+      {...componentProps}
+    >
       {options.map((item, i) => {
         return (
-          <Checkbox
-            color="#2A82E4"
-            key={i}
-            value={item.value}
-            checked={props.value?.options?.find((option) => option.value === item.value)}>
+          <Checkbox color="#2A82E4" key={i} value={item.value} checked={values.find((v) => v === item.value)}>
             {item.label}
           </Checkbox>
         );

@@ -29,7 +29,7 @@ const DrawerInput = (props) => {
     : null;
   return (
     <View style={{ flex: 1 }}>
-      <AtFloatLayout isOpened={open ?? innerOpen} title={title ?? '请选择1'} onClose={() => setOpen(false)}>
+      <AtFloatLayout isOpened={open ?? innerOpen} title={title ?? '请选择'} onClose={() => setOpen(false)}>
         {children}
       </AtFloatLayout>
       <View style={inputStyle} className="qf-input" onClick={() => setOpen(true)}>

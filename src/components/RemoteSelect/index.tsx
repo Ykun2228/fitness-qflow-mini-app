@@ -23,7 +23,7 @@ const RemoteSelect = (props) => {
   const { itemMap } = config;
   const [fetching, setFetching] = useState(false);
   const [options, setOptions] = useState([]);
-  const [isOpened, setIsOpened] = useState(false);
+  const [isOpened, setOpened] = useState(false);
 
   // 处理单选/多选的value
   let initValue = undefined;
@@ -90,6 +90,7 @@ const RemoteSelect = (props) => {
       const selectedItem = options.find((item) => item.value === value);
 
       onChange && onChange(selectedItem?.originItem);
+      setOpened(false);
     }
   };
 
@@ -122,7 +123,13 @@ const RemoteSelect = (props) => {
     );
   } else {
     return (
-      <DrawerInput inline={props.inline} inputContent={itemMap(props.value)?.label}>
+      <DrawerInput
+        inline={props.inline}
+        inputContent={itemMap(props.value)?.label}
+        open={isOpened}
+        onOpen={() => setOpened(true)}
+        onClose={() => setOpened(false)}
+      >
         <Input className="qf-input" onInput={onSearch} />
         <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
           <RadioGroup className="qf-radio-group-vertical" onChange={onSelectChange}>

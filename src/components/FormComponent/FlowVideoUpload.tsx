@@ -120,8 +120,8 @@ export default function FlowVideoUpload(props) {
 
   return (
     <View>
-      <View style={{ marginTop: '-46rpx', float: 'right' }}>
-        <Image className="qf-upload-button" src={uploadIcon} onClick={chooseVideo} />
+      <View style={{ marginTop: '-66rpx', float: 'right', padding: '20rpx' }} onClick={chooseVideo}>
+        <Image className="qf-upload-button" src={uploadIcon} />
       </View>
       <View style={{ display: 'flex', flexWrap: 'wrap' }}>
         {uploadingFiles.map((file, index) => (

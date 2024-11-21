@@ -33,7 +33,7 @@ export default function FlowRadio(props) {
           value: option.value
         })) || [];
 
-      const selectedOption = dataSource?.options?.find((option) => option.selected)?.value || null;
+      const selectedOption = dataSource?.options?.find((option) => option.selected).value || null;
       setOptions(customOptions);
       setDefaultValue(selectedOption);
     } else if (dataSource?.type === 'gateWay') {
@@ -43,7 +43,7 @@ export default function FlowRadio(props) {
           setOptions(data);
         })
         .catch(() => {
-          setOptions([]); // 设置默认值以防请求失败
+          setOptions([]);
         });
     } else if (dataSource?.type === 'dictData') {
       Request.post(
@@ -77,7 +77,7 @@ export default function FlowRadio(props) {
   };
 
   const componentProps = {
-    value: props.value?.option?.value ? defaultValue : null,
+    value: props.value?.option?.value ?? defaultValue,
     onChange: onChange,
     placeholder: inputConfig?.placeholder,
     options: options,
@@ -85,14 +85,17 @@ export default function FlowRadio(props) {
     readOnly: state === 'readonly'
   };
 
+  const value = props.value === undefined ? defaultValue : props.value?.option?.value;
+
   return (
-    <RadioGroup className="qf-radio-group-vertical" onChange={onChange}>
+    <RadioGroup
+      value={props.value?.option?.value ? defaultValue : null}
+      className={inputConfig?.renderDirection === 'row' ? 'qf-radio-group-horizontal' : 'qf-radio-group-vertical'}
+      onChange={onChange}
+    >
       {options.map((item, i) => {
         return (
-          <Radio
-            value={item.value}
-            color="#2A82E4"
-            checked={item.value === props.value?.option?.value}>
+          <Radio value={item.value} color="#2A82E4" checked={item.value === value}>
             {item.label}
           </Radio>
         );

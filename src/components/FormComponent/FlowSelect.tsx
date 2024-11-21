@@ -25,7 +25,7 @@ export default function FlowSelect(props) {
     children
   } = props.config;
   const context = useContext(Context);
-  const [isOpened, setIsOpened] = useState(false);
+  const [isOpened, setOpened] = useState(false);
 
   if (dataSource?.type === 'custom') {
     let options = [];
@@ -48,6 +48,7 @@ export default function FlowSelect(props) {
       } else {
         props.onChange(null);
       }
+      setOpened(false);
     };
 
     const componentProps = {
@@ -60,7 +61,13 @@ export default function FlowSelect(props) {
     };
 
     return (
-      <DrawerInput inline={props.inline} inputContent={props.value?.option?.label}>
+      <DrawerInput
+        inline={props.inline}
+        inputContent={props.value?.option?.label}
+        open={isOpened}
+        onOpen={() => setOpened(true)}
+        onClose={() => setOpened(false)}
+      >
         <RadioGroup className="qf-radio-group-vertical" onChange={onChange}>
           {options.map((option) => (
             <View key={option.value}>
