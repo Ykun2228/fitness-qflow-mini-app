@@ -9,8 +9,8 @@
   justify-content: center;
 }
 .qf-upload-button {
-  width: 80rpx;
-  height: 80rpx;
+  width: 40rpx;
+  height: 40rpx;
   opacity: 0.5;
   /*border: 1px solid #eee;*/
 }
@@ -42,6 +42,12 @@
   border-radius: 8rpx;
   font-size: 32rpx;
   line-height: 56rpx;
+}
+
+input::placeholder,
+textarea::placeholder {
+  font-size: 32rpx;
+  color: gray;
 }
 
 .qf-placeholder {

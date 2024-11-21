@@ -1,4 +1,3 @@
-'use client';
 import React, { useState, useEffect } from 'react';
 import { View, Text, Input, ScrollView, Skeleton, Button, Form } from '@tarojs/components';
 import FlowInput from './FlowInput';
@@ -19,63 +18,9 @@ import FlowTel from './FlowTel';
 import FlowComboBox from './FlowComboBox';
 import FlowGroup from './FlowGroup';
 import FlowRichText from './FlowRichText';
+import FormItem from './FormItem';
+import HorizonFormItem from './HorizonFormItem';
 import request from '@/utils/request';
-
-const FormItem = ({ style, label, children, error, rules }) => {
-  let required = false;
-  rules?.forEach?.((rule) => {
-    if (rule.required) {
-      required = true;
-    }
-  });
-
-  const itemStyle = Object.assign(
-    { marginTop: 10, marginBottom: 10, background: 'white', padding: '26rpx 30rpx' },
-    style
-  );
-  return (
-    <View style={itemStyle}>
-      <View style={{ fontSize: '32rpx', marginBottom: 3 }}>
-        {label}
-        {required ? <Text style={{ color: 'red' }}>*</Text> : null}
-      </View>
-      {children}
-      {error && <Text style={{ fontSize: '32rpx' }}>{error}</Text>}
-    </View>
-  );
-};
-
-const HorizonFormItem = ({ style, label, children, error, rules }) => {
-  let required = false;
-  rules?.forEach?.((rule) => {
-    if (rule.required) {
-      required = true;
-    }
-  });
-
-  const itemStyle = Object.assign(
-    {
-      marginTop: 10,
-      marginBottom: 10,
-      background: 'white',
-      padding: '26rpx 30rpx',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between'
-    },
-    style
-  );
-  return (
-    <View style={itemStyle}>
-      <View style={{ fontSize: '32rpx', marginBottom: 3, maxWidth: '50%' }}>
-        {label}
-        {required ? <Text style={{ color: 'red' }}>*</Text> : null}
-      </View>
-      {children}
-      {error && <Text style={{ fontSize: '32rpx' }}>{error}</Text>}
-    </View>
-  );
-};
 
 export default function FormComponent(props) {
   const {
@@ -213,7 +158,12 @@ export default function FormComponent(props) {
     );
   } else if (type === 'selectMultiple') {
     return (
-      <HorizonFormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <HorizonFormItem
+        style={props.itemStyle}
+        name={itemName}
+        label={title}
+        rules={[{ required, message: requiredErrTips }]}
+      >
         <FlowMultiSelect inline config={props.config} value={value} onChange={onChange} />
       </HorizonFormItem>
     );
@@ -231,14 +181,19 @@ export default function FormComponent(props) {
     );
   } else if (type === 'dateSelect') {
     return (
-      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-        <FlowDatePicker config={props.config} value={value} onChange={onChange} />
-      </FormItem>
+      <HorizonFormItem
+        style={props.itemStyle}
+        name={itemName}
+        label={title}
+        rules={[{ required, message: requiredErrTips }]}
+      >
+        <FlowDatePicker inline config={props.config} value={value} onChange={onChange} />
+      </HorizonFormItem>
     );
   } else if (type === 'dateRangeSelect') {
     return (
       <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-        <FlowDateRangePicker config={props.config} value={value} onChange={onChange} />
+        <FlowDateRangePicker inline config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'file') {
@@ -283,23 +238,38 @@ export default function FormComponent(props) {
     return null;
   } else if (type === 'staffSelect') {
     return (
-      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-        <FlowUserSelect config={props.config} value={value} onChange={onChange} />
-      </FormItem>
+      <HorizonFormItem
+        style={props.itemStyle}
+        name={itemName}
+        label={title}
+        rules={[{ required, message: requiredErrTips }]}
+      >
+        <FlowUserSelect inline config={props.config} value={value} onChange={onChange} />
+      </HorizonFormItem>
     );
   } else if (type === 'deptSelect') {
     return (
-      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
-        <FlowDeptSelect config={props.config} value={value} onChange={onChange} />
-      </FormItem>
+      <HorizonFormItem
+        style={props.itemStyle}
+        name={itemName}
+        label={title}
+        rules={[{ required, message: requiredErrTips }]}
+      >
+        <FlowDeptSelect inline config={props.config} value={value} onChange={onChange} />
+      </HorizonFormItem>
     );
   } else if (type === 'group') {
     return <FlowGroup config={props.config} children={children} value={value} onChange={onChange} />;
   } else if (type === 'tel') {
     return (
-      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+      <HorizonFormItem
+        style={props.itemStyle}
+        name={itemName}
+        label={title}
+        rules={[{ required, message: requiredErrTips }]}
+      >
         <FlowTel config={props.config} value={value} onChange={onChange} />
-      </FormItem>
+      </HorizonFormItem>
     );
   } else if (type === 'option') {
     return null;

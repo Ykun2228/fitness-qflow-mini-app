@@ -19,10 +19,11 @@ const config = {
 };
 
 const UserSelect = (props) => {
-  const { multiple, value, onChange, userCode, supervisorType } = props || {};
+  const { multiple, inline, value, onChange, userCode, supervisorType } = props || {};
 
   return (
     <RemoteSelect
+      inline={inline}
       config={{
         ...config,
         requestUrl:

@@ -5,6 +5,7 @@ import FormComponent from './index';
 const styles = {
   title: {
     padding: '0 30rpx',
+    marginBottom: '10rpx',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between'
@@ -44,11 +45,11 @@ export default function FlowComboBox(props) {
               &times;
             </View>
           </View>
-          <View style={{ marginBottom: 10, background: 'white', padding: '2rpx 30rpx' }}>
+          <View style={{ marginBottom: '20rpx', background: 'white', padding: '2rpx 30rpx' }}>
             {props.children &&
               props.children.map((child, childIndex) => (
                 <FormComponent
-                  itemStyle={{ padding: 0 }}
+                  itemStyle={{ margin: '30rpx 0', padding: 0 }}
                   key={childIndex}
                   config={child}
                   value={item[child.fieldId]}
@@ -62,13 +63,13 @@ export default function FlowComboBox(props) {
         </View>
       ))}
       {list.length === 0 && (
-        <View style={{ marginBottom: '20rpx', background: 'white', padding: '26rpx 0 0' }}>
+        <View style={{ marginBottom: '40rpx', background: 'white', padding: '26rpx 0 0' }}>
           <View style={styles.title}>
             <Text style={{ fontSize: '32rpx' }}>{props.title}</Text>
           </View>
         </View>
       )}
-      <View style={{ background: '#fff', marginTop: '-20rpx', padding: '20rpx 32rpx' }}>
+      <View style={{ background: '#fff', marginTop: '-40rpx', padding: '20rpx 32rpx' }}>
         <Button
           style={{ border: '1px solid #eee', height: 38, lineHeight: '36px', fontSize: 16 }}
           onClick={addFormItem}

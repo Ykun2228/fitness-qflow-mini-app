@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Button, Input, PickerViewColumn, PickerView } from '@tarojs/components';
 import { AtFloatLayout } from 'taro-ui';
 import dayjs from 'dayjs';
+import DrawerInput from '@/components/DrawerInput';
 
 const defaultFormat = 'YYYY-MM-DD';
 const formatMap = {
@@ -88,63 +89,66 @@ const DateTimePicker = (props) => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <View className="qf-input" style={{ lineHeight: '26px', fontSize: '28rpx' }} onClick={() => setOpened(true)}>
-        {value ? value : <View className="qf-placeholder">请选择</View>}
-      </View>
-      <AtFloatLayout isOpened={isOpened} onClose={() => setOpened(false)}>
-        <View style={{ padding: '0 10px', display: 'flex', justifyContent: 'space-between', lineHeight: '26px' }}>
-          <View style={{}} onClick={() => setOpened(false)}>
-            取消
-          </View>
-          <View style={{ color: 'rgb(42, 130, 228)' }} onClick={handleConfirm}>
-            确定
-          </View>
+    <DrawerInput
+      title={''}
+      inline={props.inline}
+      inputContent={value}
+      open={isOpened}
+      onOpen={() => setOpened(true)}
+      onClose={() => setOpened(false)}
+    >
+      <View style={{ padding: '0 10px', display: 'flex', justifyContent: 'space-between', lineHeight: '26px' }}>
+        <View style={{}} onClick={() => setOpened(false)}>
+          取消
         </View>
-        <PickerView
-          indicatorStyle="height: 50px;"
-          style="width: 100%; height: 300px;"
-          value={values}
-          onChange={onPickerChange}>
+        <View style={{ color: 'rgb(42, 130, 228)' }} onClick={handleConfirm}>
+          确定
+        </View>
+      </View>
+      <PickerView
+        indicatorStyle="height: 50px;"
+        style="width: 100%; height: 300px;"
+        value={values}
+        onChange={onPickerChange}
+      >
+        <PickerViewColumn>
+          {years.map((item) => {
+            return <View key={item}>{item}年</View>;
+          })}
+        </PickerViewColumn>
+        <PickerViewColumn>
+          {months.map((item) => {
+            return <View key={item}>{item}月</View>;
+          })}
+        </PickerViewColumn>
+        <PickerViewColumn>
+          {days.map((item) => {
+            return <View key={item}>{item}日</View>;
+          })}
+        </PickerViewColumn>
+        {hasHour && (
           <PickerViewColumn>
-            {years.map((item) => {
-              return <View key={item}>{item}年</View>;
+            {hours.map((item) => {
+              return <View key={item}>{item}时</View>;
             })}
           </PickerViewColumn>
+        )}
+        {hasMinute && (
           <PickerViewColumn>
-            {months.map((item) => {
-              return <View key={item}>{item}月</View>;
+            {minutes.map((item) => {
+              return <View key={item}>{item}分</View>;
             })}
           </PickerViewColumn>
+        )}
+        {hasSecond && (
           <PickerViewColumn>
-            {days.map((item) => {
-              return <View key={item}>{item}日</View>;
+            {seconds.map((item) => {
+              return <View key={item}>{item}秒</View>;
             })}
           </PickerViewColumn>
-          {hasHour && (
-            <PickerViewColumn>
-              {hours.map((item) => {
-                return <View key={item}>{item}时</View>;
-              })}
-            </PickerViewColumn>
-          )}
-          {hasMinute && (
-            <PickerViewColumn>
-              {minutes.map((item) => {
-                return <View key={item}>{item}分</View>;
-              })}
-            </PickerViewColumn>
-          )}
-          {hasSecond && (
-            <PickerViewColumn>
-              {seconds.map((item) => {
-                return <View key={item}>{item}秒</View>;
-              })}
-            </PickerViewColumn>
-          )}
-        </PickerView>
-      </AtFloatLayout>
-    </View>
+        )}
+      </PickerView>
+    </DrawerInput>
   );
 };
 

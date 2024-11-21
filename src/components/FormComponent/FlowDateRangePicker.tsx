@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Picker } from '@tarojs/components';
 import DateTimePicker from './DateTimePicker';
+import HorizonFormItem from './HorizonFormItem';
 
 export default function FlowDateRangePicker(props) {
   const {
@@ -34,36 +35,41 @@ export default function FlowDateRangePicker(props) {
   };
 
   const componentProps = {
+    inline: props.inline,
     mode: 'date',
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
 
+  const itemStyle = { margin: 0, padding: '20rpx 0 0 0' };
   return (
-    <View style={{ display: 'flex', flexDirection: 'row', width: '100%',  }}>
-      <DateTimePicker
-        format={inputConfig.format}
-        value={props.value?.range?.from}
-        onChange={(v) => {
-          onChange({
-            from: v,
-            to: props.value?.range?.to
-          });
-        }}
-        {...componentProps}
-      />
-      <View style={{ padding: '0 5px', flexShrink: 0 }}> ~ </View>
-      <DateTimePicker
-        format={inputConfig.format}
-        value={props.value?.range?.to}
-        onChange={(v) => {
-          onChange({
-            from: props.value?.range?.from,
-            to: v
-          });
-        }}
-        {...componentProps}
-      />
+    <View style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <HorizonFormItem label={'开始时间'} style={itemStyle}>
+        <DateTimePicker
+          format={inputConfig.format}
+          value={props.value?.range?.from}
+          onChange={(v) => {
+            onChange({
+              from: v,
+              to: props.value?.range?.to
+            });
+          }}
+          {...componentProps}
+        />
+      </HorizonFormItem>
+      <HorizonFormItem label={'结束时间'} style={itemStyle}>
+        <DateTimePicker
+          format={inputConfig.format}
+          value={props.value?.range?.to}
+          onChange={(v) => {
+            onChange({
+              from: props.value?.range?.from,
+              to: v
+            });
+          }}
+          {...componentProps}
+        />
+      </HorizonFormItem>
     </View>
   );
 }

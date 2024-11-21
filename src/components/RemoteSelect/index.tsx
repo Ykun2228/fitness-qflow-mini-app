@@ -16,6 +16,7 @@ import { AtButton, AtFloatLayout } from 'taro-ui';
 import Request from '@/utils/request';
 import { debounce } from 'lodash';
 import 'taro-ui/dist/style/index.scss';
+import DrawerInput from '@/components/DrawerInput';
 
 const RemoteSelect = (props) => {
   const { style, config, onChange, placeholder, multiple, onValueChangeCallback } = props;
@@ -102,92 +103,39 @@ const RemoteSelect = (props) => {
 
   if (multiple) {
     const values = props.value?.map((option) => option.value);
+
     return (
-      <View style={props.inline ? { flex: 1 } : null}>
-        <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
-          <Input className="qf-input" onInput={onSearch} />
-          <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
-            <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
-              {options?.map((option) => (
-                <View key={option.value}>
-                  <Checkbox color="#2A82E4" value={option.value} checked={values?.includes(option.value)}>
-                    {option.label}
-                  </Checkbox>
-                </View>
-              ))}
-            </CheckboxGroup>
-          </ScrollView>
-        </AtFloatLayout>
-        <View
-          style={
-            props.inline
-              ? {
-                  border: 'none',
-                  textAlign: 'right',
-                  flex: 1,
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  alignItems: 'center'
-                }
-              : null
-          }
-          className="qf-input"
-          onClick={() => setIsOpened(true)}
-        >
-          {!props.value?.length && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
-          {props.value?.map((option) => itemMap(option)?.label).join(', ')}
-          {props.inline && (
-            <Image
-              style={{ height: 20, width: 20, flexShrink: 0 }}
-              src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciICBmaWxsPSIjOTc5Nzk3IiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiPjxwYXRoIGQ9Ik03LjI5MyA0LjcwNyAxNC41ODYgMTJsLTcuMjkzIDcuMjkzIDEuNDE0IDEuNDE0TDE3LjQxNCAxMiA4LjcwNyAzLjI5MyA3LjI5MyA0LjcwN3oiLz48L3N2Zz4="
-            />
-          )}
-        </View>
-      </View>
+      <DrawerInput inline={props.inline} inputContent={props.value?.map((option) => itemMap(option)?.label).join(', ')}>
+        <Input className="qf-input" onInput={onSearch} />
+        <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
+          <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
+            {options?.map((option) => (
+              <View key={option.value}>
+                <Checkbox color="#2A82E4" value={option.value} checked={values?.includes(option.value)}>
+                  {option.label}
+                </Checkbox>
+              </View>
+            ))}
+          </CheckboxGroup>
+        </ScrollView>
+      </DrawerInput>
     );
   } else {
     return (
-      <View style={props.inline ? { flex: 1 } : null}>
-        <AtFloatLayout isOpened={isOpened} title="请选择" onClose={() => setIsOpened(false)}>
-          <Input className="qf-input" onInput={onSearch} />
-          <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
-            <RadioGroup className="qf-radio-group-vertical" onChange={onSelectChange}>
-              {options?.map((option) => (
-                <View key={option.value}>
-                  <Radio color="#2A82E4" value={option.value} checked={props.value?.value === option.value}>
-                    {option.label}
-                  </Radio>
-                </View>
-              ))}
-            </RadioGroup>
-          </ScrollView>
-        </AtFloatLayout>
-        <View
-          style={
-            props.inline
-              ? {
-                  border: 'none',
-                  textAlign: 'right',
-                  flex: 1,
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  alignItems: 'center'
-                }
-              : null
-          }
-          className="qf-input"
-          onClick={() => setIsOpened(true)}
-        >
-          {!props.value && <View className="qf-placeholder">{placeholder || '请选择'}</View>}
-          {itemMap(props.value)?.label}
-          {props.inline && (
-            <Image
-              style={{ height: 20, width: 20, flexShrink: 0 }}
-              src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciICBmaWxsPSIjOTc5Nzk3IiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiPjxwYXRoIGQ9Ik03LjI5MyA0LjcwNyAxNC41ODYgMTJsLTcuMjkzIDcuMjkzIDEuNDE0IDEuNDE0TDE3LjQxNCAxMiA4LjcwNyAzLjI5MyA3LjI5MyA0LjcwN3oiLz48L3N2Zz4="
-            />
-          )}
-        </View>
-      </View>
+      <DrawerInput inline={props.inline} inputContent={itemMap(props.value)?.label}>
+        <Input className="qf-input" onInput={onSearch} />
+        <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
+          <RadioGroup className="qf-radio-group-vertical" onChange={onSelectChange}>
+            {options?.map((option) => (
+              <View key={option.value}>
+                <Radio color="#2A82E4" value={option.value} checked={props.value?.value === option.value}>
+                  {option.label}
+                </Radio>
+              </View>
+            ))}
+          </RadioGroup>
+        </ScrollView>
+      </DrawerInput>
     );
   }
 };

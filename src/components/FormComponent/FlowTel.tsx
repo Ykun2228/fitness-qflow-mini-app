@@ -31,12 +31,19 @@ export default function FlowTel(props) {
   const componentProps = {
     value: props.value?.text || null,
     onInput: onChange,
-    placeholder: inputConfig?.placeholder,
+    placeholder: inputConfig?.placeholder || '请输入',
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
     disabled: state === 'disabled',
     readOnly: state === 'readonly'
   };
 
-  return <Input className="qf-input" type="number" {...componentProps} />;
+  return (
+    <Input
+      style={{ border: 'none', textAlign: 'right', flex: 1 }}
+      className="qf-input"
+      type="number"
+      {...componentProps}
+    />
+  );
 }

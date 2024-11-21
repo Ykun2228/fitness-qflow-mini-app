@@ -41,6 +41,7 @@ export default function FlowDeptSelect(props) {
     : null;
 
   const componentProps = {
+    inline: props.inline,
     value: value,
     onChange: onChange,
     placeholder: inputConfig?.placeholder,

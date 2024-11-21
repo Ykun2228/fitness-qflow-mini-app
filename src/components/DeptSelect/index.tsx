@@ -19,10 +19,11 @@ const config = {
 };
 
 const DeptSelect = (props) => {
-  const { disabled, multiple, value, onChange, allowClear, deptCode } = props || {};
+  const { disabled, inline, multiple, value, onChange, allowClear, deptCode } = props || {};
 
   return (
     <RemoteSelect
+      inline={inline}
       disabled={disabled}
       allowClear={allowClear}
       config={{ ...config, requestUrl: config.requestUrl + (deptCode ? '?deptCode=' + deptCode : '') }}

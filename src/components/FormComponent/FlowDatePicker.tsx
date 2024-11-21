@@ -33,6 +33,7 @@ export default function FlowDatePicker(props) {
   };
 
   const componentProps = {
+    inline: props.inline,
     value: props.value?.text ? props.value?.text : null,
     onChange: onChange,
     format: inputConfig.format,
