@@ -33,7 +33,7 @@ export default function FlowRadio(props) {
           value: option.value
         })) || [];
 
-      const selectedOption = dataSource?.options?.find((option) => option.selected).value || null;
+      const selectedOption = dataSource?.options?.find((option) => option.selected)?.value || null;
       setOptions(customOptions);
       setDefaultValue(selectedOption);
     } else if (dataSource?.type === 'gateWay') {

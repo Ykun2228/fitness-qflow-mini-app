@@ -46,6 +46,9 @@ export default defineConfig(async (merge, { command, mode }) => {
         strictMath: true,
         noIeCompat: true
       },
+      webpackChain(chain) {
+        chain.output.set('chunkLoadingGlobal', 'qflowWebpackGlobal');
+      },
       postcss: {
         pxtransform: {
           enable: true,
