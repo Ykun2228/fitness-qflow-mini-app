@@ -109,13 +109,9 @@ export default function FlowVideoUpload(props) {
     setUploadingFiles(uploadingFiles.filter((item) => item !== file));
   };
 
-  const handleImageClick = () => {
-    if (videoUrl && Taro.previewMedia) {
-      Taro.previewMedia({
-        current: videoUrl,
-        urls: [videoUrl]
-      });
-    }
+  const handleClick = (key) => {
+    const videoContext = Taro.createVideoContext(key);
+    videoContext.requestFullScreen({ direction: 0 });
   };
 
   return (
@@ -127,13 +123,16 @@ export default function FlowVideoUpload(props) {
         {uploadingFiles.map((file, index) => (
           <View key={file.fileKey} className="uploading-file">
             <Video
+              id={file.fileKey}
               className="uploading-file-target"
               controls={false}
               autoplay={false}
               showFullscreenBtn={true}
               objectFit={'contain'}
               src={file.filePath}
-              onClick={handleImageClick}
+              onClick={() => {
+                handleClick(file.fileKey);
+              }}
             />
             <View className="uploading-file-remove" onClick={() => onRemove(file, file.fileKey)}>
               &times;

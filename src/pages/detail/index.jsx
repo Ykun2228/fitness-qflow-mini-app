@@ -6,6 +6,7 @@ import utils from '@/utils/utils';
 import Chart from './Chart';
 import AuthImage from '@/components/AuthImage';
 import AuthVideo from '@/components/AuthVideo';
+import AuthFile from '@/components/AuthFile';
 import './index.scss';
 
 const styles = {
@@ -274,9 +275,24 @@ const TaskDetail = (props) => {
           {value?.urls?.map((url, i) => {
             return (
               <View key={i} style={{ marginBottom: 10 }}>
-                <a target="_blank" href={'/qflow/file/download?fileKey=' + url.path}>
-                  {url.name}
-                </a>
+                <AuthFile fileKey={url.path} name={url.name} />
+              </View>
+            );
+          }) || '-'}
+        </View>
+      );
+    } else if (type === 'media') {
+      return (
+        <View style={{}}>
+          {value?.urls?.map((url, i) => {
+            console.log(url);
+            return (
+              <View key={i} style={{ marginBottom: 10 }}>
+                {url.name.endsWith('.mp4') || url.name.endsWith('.avi') || url.name.endsWith('.mov') ? (
+                  <AuthVideo fileKey={url.path} controls />
+                ) : (
+                  <AuthImage style={{ width: 100, height: 100 }} mode="aspectFit" fileKey={url.path} />
+                )}
               </View>
             );
           }) || '-'}
