@@ -12,6 +12,7 @@ import FlowDateRangePicker from './FlowDateRangePicker';
 import FlowFileUpload from './FlowFileUpload';
 import FlowImageUpload from './FlowImageUpload';
 import FlowVideoUpload from './FlowVideoUpload';
+import FlowMediaUpload from './FlowMediaUpload';
 import FlowUserSelect from './FlowUserSelect';
 import FlowDeptSelect from './FlowDeptSelect';
 import FlowTel from './FlowTel';
@@ -212,6 +213,12 @@ export default function FormComponent(props) {
     return (
       <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
         <FlowVideoUpload config={props.config} value={value} onChange={onChange} />
+      </FormItem>
+    );
+  } else if (type === 'media') {
+    return (
+      <FormItem style={props.itemStyle} name={itemName} label={title} rules={[{ required, message: requiredErrTips }]}>
+        <FlowMediaUpload config={props.config} value={value} onChange={onChange} />
       </FormItem>
     );
   } else if (type === 'comboBox') {

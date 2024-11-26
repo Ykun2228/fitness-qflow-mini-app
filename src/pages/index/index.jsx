@@ -69,14 +69,19 @@ const TaskCenter = forwardRef((props, ref) => {
     queryNewStart();
   }, []);
 
+  useEffect(() => {
+    // if (dataVersion) {
+    //   refreshLoad(false);
+    // }
+  }, [dataVersion]);
+
   const queryNew = () => {
     request
       .get('/qflow/order/query/get_todo_update')
       .then((res) => {
-        const shouldRefresh = res.data?.data;
-        if (shouldRefresh) {
-          refreshLoad();
-          setDataVersion(Date.now());
+        const newDataVersion = res.data?.data;
+        if (newDataVersion) {
+          setDataVersion(newDataVersion);
         }
       })
       .finally((e) => {
@@ -84,7 +89,7 @@ const TaskCenter = forwardRef((props, ref) => {
       });
   };
 
-  const loadData = (version, index = 1) => {
+  const loadData = (version, index = 1, showLoading) => {
     if (loadIndexStack.current[index]) {
       return;
     }
@@ -107,7 +112,7 @@ const TaskCenter = forwardRef((props, ref) => {
           }
         },
         {
-          showLoading: index === 1
+          showLoading
         }
       )
       .then((res) => {
@@ -129,13 +134,13 @@ const TaskCenter = forwardRef((props, ref) => {
       });
   };
 
-  useEffect(() => {
-    const newVersion = loadVersion.current + 1;
-    loadVersion.current = newVersion;
-    loadIndexStack.current = [];
-    loadData(newVersion);
-    loadCategory();
-  }, []);
+  // useEffect(() => {
+  //   const newVersion = loadVersion.current + 1;
+  //   loadVersion.current = newVersion;
+  //   loadIndexStack.current = [];
+  //   loadData(newVersion);
+  //   loadCategory();
+  // }, []);
 
   const handleScrollToLower = () => {
     if (tasks.length < count.current && !loading) {
@@ -225,7 +230,7 @@ const TaskCenter = forwardRef((props, ref) => {
     return items;
   };
 
-  const refreshLoad = () => {
+  const refreshLoad = (showLoading = true) => {
     setScrollTop(Math.random());
 
     setPageIndex(1);
@@ -233,7 +238,7 @@ const TaskCenter = forwardRef((props, ref) => {
     const newVersion = loadVersion.current + 1;
     loadVersion.current = newVersion;
     loadIndexStack.current = [];
-    loadData(newVersion);
+    loadData(newVersion, 1, showLoading && true);
   };
 
   useEffect(() => {

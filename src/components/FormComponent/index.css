@@ -23,15 +23,14 @@
 
 .uploading-file-remove {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -10rpx;
+  right: -10rpx;
   width: 40rpx;
   height: 40rpx;
+  line-height: 36rpx;
+  text-align: center;
   background: rgba(0, 0, 0, 0.5);
   color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 1;
   border-radius: 20rpx;
 }

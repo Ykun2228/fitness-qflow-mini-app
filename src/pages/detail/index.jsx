@@ -247,11 +247,11 @@ const TaskDetail = (props) => {
       );
     } else if (type === 'video') {
       return (
-        <View style={{}}>
+        <View style={{ display: 'flex', flexWrap: 'wrap' }}>
           {value?.urls?.map((url, i) => {
             return (
-              <View key={i} style={{ marginBottom: 10 }}>
-                <AuthVideo fileKey={url.path} controls />
+              <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
+                <AuthVideo className="upload-file-target" fileKey={url.path} />
               </View>
             );
           }) || '-'}
@@ -259,11 +259,16 @@ const TaskDetail = (props) => {
       );
     } else if (type === 'img') {
       return (
-        <View style={{}}>
+        <View style={{ display: 'flex', flexWrap: 'wrap' }}>
           {value?.urls?.map((url, i) => {
             return (
-              <View key={i} style={{ marginBottom: 10 }}>
-                <AuthImage style={{ width: 100, height: 100 }} mode="aspectFit" fileKey={url.path} />
+              <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
+                <AuthImage
+                  style={{ width: 100, height: 100 }}
+                  className="upload-file-target"
+                  mode="aspectFit"
+                  fileKey={url.path}
+                />
               </View>
             );
           }) || '-'}
@@ -271,11 +276,11 @@ const TaskDetail = (props) => {
       );
     } else if (type === 'file') {
       return (
-        <View style={{}}>
+        <View style={{ display: 'flex', flexWrap: 'wrap' }}>
           {value?.urls?.map((url, i) => {
             return (
-              <View key={i} style={{ marginBottom: 10 }}>
-                <AuthFile fileKey={url.path} name={url.name} />
+              <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
+                <AuthFile fileKey={url.path} className="upload-file-target" name={url.name} />
               </View>
             );
           }) || '-'}
@@ -283,15 +288,19 @@ const TaskDetail = (props) => {
       );
     } else if (type === 'media') {
       return (
-        <View style={{}}>
+        <View style={{ display: 'flex', flexWrap: 'wrap' }}>
           {value?.urls?.map((url, i) => {
-            console.log(url);
             return (
-              <View key={i} style={{ marginBottom: 10 }}>
+              <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
                 {url.name.endsWith('.mp4') || url.name.endsWith('.avi') || url.name.endsWith('.mov') ? (
-                  <AuthVideo fileKey={url.path} controls />
+                  <AuthVideo fileKey={url.path} className="upload-file-target" />
                 ) : (
-                  <AuthImage style={{ width: 100, height: 100 }} mode="aspectFit" fileKey={url.path} />
+                  <AuthImage
+                    style={{ width: 100, height: 100 }}
+                    className="uploading-file-target"
+                    mode="aspectFit"
+                    fileKey={url.path}
+                  />
                 )}
               </View>
             );
@@ -312,7 +321,8 @@ const TaskDetail = (props) => {
         </View>
       );
     } else if (type === 'richText') {
-      // return <View dangerouslySetInnerHTML={{ __html: content }}></View>;
+      console.log(value);
+      // return <View dangerouslySetInnerHTML={{ __html: value.text }}></View>;
     }
 
     if (value === null || value === undefined) {

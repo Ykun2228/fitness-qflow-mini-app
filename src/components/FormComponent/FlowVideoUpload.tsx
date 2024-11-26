@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Taro from '@tarojs/taro';
 import { View, Button, Image, Video } from '@tarojs/components';
 import request from '@/utils/request';
+import PreviewVideo from '@/components/PreviewVideo';
 import AuthVideo from '@/components/AuthVideo';
 import './index.css';
 import { uploadIcon } from './Icons';
@@ -28,6 +29,7 @@ export default function FlowVideoUpload(props) {
 
   const upload = async (file) => {
     setUploadingFiles([...uploadingFiles, file]);
+    file.status = 'loading';
     request
       .uploadFile('/qflow/file/upload', file.filePath, 'file', {
         header: {
@@ -35,11 +37,10 @@ export default function FlowVideoUpload(props) {
         }
       })
       .then((response) => {
-        // setUploadingFiles(uploadingFiles.filter((item) => item !== file));
-
         const data = JSON.parse(response.data);
         if (data.status === 0) {
           file.fileKey = data.data;
+          file.status = 'loaded';
 
           let newData = [
             {
@@ -122,18 +123,26 @@ export default function FlowVideoUpload(props) {
       <View style={{ display: 'flex', flexWrap: 'wrap' }}>
         {uploadingFiles.map((file, index) => (
           <View key={file.fileKey} className="uploading-file">
-            <Video
-              id={file.fileKey}
-              className="uploading-file-target"
-              controls={false}
-              autoplay={false}
-              showFullscreenBtn={true}
-              objectFit={'contain'}
-              src={file.filePath}
-              onClick={() => {
-                handleClick(file.fileKey);
-              }}
-            />
+            <PreviewVideo id={file.fileKey} className="uploading-file-target" src={file.filePath} />
+            {file.status === 'loading' && (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  zIndex: 1,
+                  background: 'rgba(0, 0, 0, 0.5)',
+                  fontSize: '24rpx',
+                  color: 'white',
+                  lineHeight: '80rpx',
+                  textAlign: 'center'
+                }}
+              >
+                上传中...
+              </View>
+            )}
             <View className="uploading-file-remove" onClick={() => onRemove(file, file.fileKey)}>
               &times;
             </View>

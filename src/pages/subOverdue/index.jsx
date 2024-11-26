@@ -53,13 +53,16 @@ export default function SubOverdueDrawer(props) {
   const [data, setData] = useState({});
   const [flowCode, setFlowCode] = useState('');
   const [userCode, setUserCode] = useState('');
+  const [deptCode, setDeptCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [searchType, setSearchType] = useState('');
 
   Taro.useLoad((options) => {
+    console.log(options);
     setFlowCode(options.flowCode);
     setUserCode(options.userCode);
-    setSearchType(options.flowCode || options.userCode ? 'flowList' : 'flowType');
+    setDeptCode(options.deptCode);
+    setSearchType(options.flowCode || options.userCode || options.deptCode ? 'flowList' : 'flowType');
   });
 
   useEffect(() => {
@@ -82,6 +85,7 @@ export default function SubOverdueDrawer(props) {
       case 'flowType':
         url = '/qflow/order/query/team/flow/overtime';
         postData.userCode = userCode;
+        postData.deptCode = deptCode;
         break;
       case 'organization':
         url = '/qflow/order/query/team/overtime';
@@ -91,6 +95,7 @@ export default function SubOverdueDrawer(props) {
         url = '/qflow/order/query/team/todoList';
         postData.flowCode = flowCode;
         postData.userCode = userCode || null;
+        postData.deptCode = deptCode || null;
         break;
       default:
         setLoading(false);
@@ -133,9 +138,9 @@ export default function SubOverdueDrawer(props) {
     });
   };
 
-  const gotoSubOverdueList = (userCode, flowCode) => {
+  const gotoSubOverdueList = (userCode, flowCode, deptCode) => {
     Taro.navigateTo({
-      url: utils.wrapPath(`/pages/subOverdue/index?userCode=${userCode}&flowCode=${flowCode}`)
+      url: utils.wrapPath(`/pages/subOverdue/index?userCode=${userCode}&deptCode=${deptCode}&flowCode=${flowCode}`)
     });
   };
 
@@ -178,7 +183,11 @@ export default function SubOverdueDrawer(props) {
               <Text
                 className="link"
                 onClick={() => {
-                  gotoSubOverdueList(record.itemCode, '');
+                  gotoSubOverdueList(
+                    record.itemType === 0 ? record.itemCode : '',
+                    '',
+                    record.itemType === 1 ? record.itemCode : ''
+                  );
                 }}
               >
                 {record.itemName}
@@ -211,7 +220,7 @@ export default function SubOverdueDrawer(props) {
               <Text
                 className="link"
                 onClick={() => {
-                  gotoSubOverdueList('', record.flowCode);
+                  gotoSubOverdueList('', record.flowCode, '');
                 }}
               >
                 {record.flowName}
@@ -290,11 +299,11 @@ export default function SubOverdueDrawer(props) {
 
   return (
     <View>
-      {!(flowCode || userCode) && (
+      {!(flowCode || userCode || deptCode) && (
         <View style={{ padding: 10 }}>
           <RadioGroup onChange={handleSelectChange}>
             <Radio color="#2A82E4" value="flowType" checked={searchType === 'flowType'}>
-              按任务类型检索
+              按任务类型统计
             </Radio>
             <Radio
               style={{ marginLeft: 10 }}
@@ -302,7 +311,7 @@ export default function SubOverdueDrawer(props) {
               value="organization"
               checked={searchType === 'organization'}
             >
-              按组织架构检索
+              按组织架构统计
             </Radio>
           </RadioGroup>
         </View>

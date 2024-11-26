@@ -177,7 +177,8 @@ export default function NewTaskPage(props) {
           left: 0,
           padding: utils.isFullScreen ? '5px 15px 20px 15px' : '5px 15px',
           width: '100%',
-          boxSizing: 'border-box'
+          boxSizing: 'border-box',
+          zIndex: 1
         }}
       >
         <Button

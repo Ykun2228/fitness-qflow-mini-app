@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Taro from '@tarojs/taro';
 import { View, Button, Image } from '@tarojs/components';
 import request from '@/utils/request';
+import PreviewImage from '@/components/PreviewImage';
 
 export default function AuthImage(props) {
   const [tempKey, setTempKey] = useState('');
@@ -18,14 +19,5 @@ export default function AuthImage(props) {
 
   const imageUrl = tempKey ? request.getFullUrl('/qflow/file/temp/auth/download?fileKey=' + tempKey) : '';
 
-  const handleImageClick = () => {
-    if (imageUrl) {
-      Taro.previewImage({
-        current: imageUrl,
-        urls: [imageUrl]
-      });
-    }
-  };
-
-  return imageUrl ? <Image onClick={handleImageClick} {...props} src={imageUrl} /> : null;
+  return imageUrl ? <PreviewImage src={imageUrl} {...props} /> : null;
 }

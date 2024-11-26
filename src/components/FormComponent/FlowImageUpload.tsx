@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Taro from '@tarojs/taro';
 import { View, Button, Image } from '@tarojs/components';
 import request from '@/utils/request';
+import PreviewImage from '@/components/PreviewImage';
 import AuthImage from '@/components/AuthImage';
 import './index.css';
 import { uploadIcon } from './Icons';
@@ -27,6 +28,9 @@ export default function FlowImageUpload(props) {
 
   const upload = async (file) => {
     setUploadingFiles([...uploadingFiles, file]);
+
+    file.status = 'loading';
+
     request
       .uploadFile('/qflow/file/upload', file.filePath, 'file', {
         header: {
@@ -39,6 +43,7 @@ export default function FlowImageUpload(props) {
         const data = JSON.parse(response.data);
         if (data.status === 0) {
           file.fileKey = data.data;
+          file.status = 'loaded';
 
           let newData = [
             {
@@ -114,15 +119,6 @@ export default function FlowImageUpload(props) {
     setUploadingFiles(uploadingFiles.filter((item) => item !== file));
   };
 
-  const handleImageClick = (imageUrl) => {
-    if (imageUrl) {
-      Taro.previewImage({
-        current: imageUrl,
-        urls: [imageUrl]
-      });
-    }
-  };
-
   return (
     <View>
       <View style={{ marginTop: '-66rpx', float: 'right', padding: '20rpx' }} onClick={chooseImage}>
@@ -131,14 +127,26 @@ export default function FlowImageUpload(props) {
       <View style={{ display: 'flex', flexWrap: 'wrap' }}>
         {uploadingFiles.map((file, index) => (
           <View key={file.fileKey} className="uploading-file">
-            <Image
-              className="uploading-file-target"
-              mode="aspectFit"
-              src={file.filePath}
-              onClick={() => {
-                handleImageClick(file.filePath);
-              }}
-            />
+            <PreviewImage className="uploading-file-target" mode="aspectFit" src={file.filePath} />
+            {file.status === 'loading' && (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  zIndex: 1,
+                  background: 'rgba(0, 0, 0, 0.5)',
+                  fontSize: '24rpx',
+                  color: 'white',
+                  lineHeight: '80rpx',
+                  textAlign: 'center'
+                }}
+              >
+                上传中...
+              </View>
+            )}
             <View className="uploading-file-remove" onClick={() => onRemove(file, file.fileKey)}>
               &times;
             </View>
