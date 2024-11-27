@@ -1,3 +1,3 @@
 export default definePageConfig({
-  navigationBarTitleText: '下属超时'
+  navigationBarTitleText: '团队效率'
 })

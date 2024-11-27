@@ -72,13 +72,19 @@ export default function FlowMediaUpload(props) {
       });
   };
 
+  const mediaType = [];
+  if (inputConfig?.acceptTypes?.includes('image')) {
+    mediaType.push('image');
+  }
+  if (inputConfig?.acceptTypes?.includes('video')) {
+    mediaType.push('video');
+  }
   const chooseMedia = () => {
     Taro.chooseMedia({
       sizeType: ['compressed'],
-      mediaType: ['image', 'video'],
+      mediaType: mediaType,
       sourceType: inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'],
       success: (res) => {
-        console.log(res);
         const tempFiles = res.tempFiles;
         if (props.value?.urls?.length + tempFiles.length >= inputConfig?.maxUploadNum) {
           Taro.showToast({
@@ -124,12 +130,6 @@ export default function FlowMediaUpload(props) {
     setUploadingFiles(uploadingFiles.filter((item) => item !== file));
   };
 
-  const handleClick = (key) => {
-    const videoContext = Taro.createVideoContext(key);
-    videoContext.requestFullScreen({ direction: 0 });
-  };
-
-  console.log(uploadingFiles, props.value?.urls);
   return (
     <View>
       <View style={{ marginTop: '-66rpx', float: 'right', padding: '20rpx' }} onClick={chooseMedia}>
@@ -142,7 +142,7 @@ export default function FlowMediaUpload(props) {
               <PreviewImage id={file.fileKey} className="uploading-file-target" mode="aspectFit" src={file.filePath} />
             )}
             {file.type === 'video' && (
-              <PreviewVideo id={file.fileKey} className="uploading-file-target" src={file.filePath} />
+              <PreviewVideo id={file.fileKey} className="uploading-file-target" mode="aspectFit" src={file.filePath} />
             )}
             {file.status === 'loading' && (
               <View
@@ -175,7 +175,9 @@ export default function FlowMediaUpload(props) {
               {url.type === 'image' && (
                 <AuthImage className="uploading-file-target" mode="aspectFit" fileKey={url.path} />
               )}
-              {url.type === 'video' && <AuthVideo className="uploading-file-target" fileKey={url.path} />}
+              {url.type === 'video' && (
+                <AuthVideo className="uploading-file-target" mode="aspectFit" fileKey={url.path} />
+              )}
               <View className="uploading-file-remove" onClick={() => onRemove(url, url.path)}>
                 &times;
               </View>

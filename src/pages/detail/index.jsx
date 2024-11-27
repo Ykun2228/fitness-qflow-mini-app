@@ -321,7 +321,6 @@ const TaskDetail = (props) => {
         </View>
       );
     } else if (type === 'richText') {
-      console.log(value);
       // return <View dangerouslySetInnerHTML={{ __html: value.text }}></View>;
     }
 

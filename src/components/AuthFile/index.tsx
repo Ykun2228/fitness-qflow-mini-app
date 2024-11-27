@@ -19,21 +19,6 @@ export default function AuthFile(props) {
   const fileUrl = tempKey ? request.getFullUrl('/qflow/file/temp/auth/download?fileKey=' + tempKey) : '';
   const handleClick = () => {
     if (fileUrl) {
-      // Taro.filePicker({
-      //   success(res) {
-      //     const filePath = res.list[0].path;
-      //     Taro.openDocument({
-      //       filePath,
-      //       showMenu: true,
-      //       success(res) {
-      //         console.log(JSON.stringify(res));
-      //       },
-      //       fail(res) {
-      //         console.log(`openDocument fail: ${JSON.stringify(res)}`);
-      //       }
-      //     });
-      //   }
-      // });
       Taro.openDocument({
         filePath: fileUrl,
         fileType: props.name.split('.').pop()

@@ -10,7 +10,6 @@ export default function PreviewVideo(props) {
   const handleClick = () => {
     if (src) {
       const videoContext = Taro.createVideoContext(src);
-      console.log(videoContext);
       videoContext.requestFullScreen({ direction: 0 });
     }
   };

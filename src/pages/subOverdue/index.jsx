@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Taro from '@tarojs/taro';
 import { View, Text, Input, Picker, ScrollView, Image, RadioGroup, Radio } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
@@ -24,6 +24,7 @@ function Table(props) {
             }
             return (
               <View className="td" key={column.key} style={style}>
+                {data.children?.length && index === 0 ? '-' : ''}{' '}
                 {column.render ? column.render(null, data) : data[column.dataIndex]}
               </View>
             );
@@ -54,11 +55,12 @@ export default function SubOverdueDrawer(props) {
   const [flowCode, setFlowCode] = useState('');
   const [userCode, setUserCode] = useState('');
   const [deptCode, setDeptCode] = useState('');
+  const [list, setList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchType, setSearchType] = useState('');
+  const listElemRef = useRef(null);
 
   Taro.useLoad((options) => {
-    console.log(options);
     setFlowCode(options.flowCode);
     setUserCode(options.userCode);
     setDeptCode(options.deptCode);
@@ -96,6 +98,11 @@ export default function SubOverdueDrawer(props) {
         postData.flowCode = flowCode;
         postData.userCode = userCode || null;
         postData.deptCode = deptCode || null;
+        postData.page = {
+          index: 1,
+          size: 10
+        };
+        postData.unLimit = false;
         break;
       default:
         setLoading(false);
@@ -120,6 +127,7 @@ export default function SubOverdueDrawer(props) {
           setData({ items: aggregatedItems });
         } else {
           setData(res.data.data || {});
+          setList(list.concat(res.data?.data?.data || []));
         }
         setLoading(false);
       })
@@ -169,6 +177,40 @@ export default function SubOverdueDrawer(props) {
         />
       </View>
     );
+  };
+
+  const handleScrollToLower = () => {
+    if (!loading && searchType === 'flowList' && data.data && data.data.length < data.totalCount) {
+      setLoading(true);
+      const postData = {
+        flowCode,
+        userCode: userCode || null,
+        deptCode: deptCode || null,
+        page: {
+          index: data.page.index + 1,
+          size: 10
+        },
+        unLimit: false
+      };
+      request
+        .post('/qflow/order/query/team/todoList', postData, { showLoading: true })
+        .then((res) => {
+          const newItems = res.data.data.data || [];
+          setData((prevData) => ({
+            ...prevData,
+            data: prevData.data.concat(newItems),
+            page: postData.page
+          }));
+          setLoading(false);
+        })
+        .catch(() => {
+          setLoading(false);
+          Taro.showToast({
+            title: '加载更多失败',
+            icon: 'none'
+          });
+        });
+    }
   };
 
   const render = () => {
@@ -245,53 +287,46 @@ export default function SubOverdueDrawer(props) {
     }
 
     if (data.data && searchType === 'flowList') {
-      // const columns = [
-      //   { title: '任务类型', dataIndex: 'flowName', key: 'flowName' },
-      //   { title: '当前节点', dataIndex: 'currentNodeName', key: 'currentNodeName' },
-      //   { title: '申请时间', dataIndex: 'applyTime', key: 'applyTime' },
-      //   { title: '超时时间', dataIndex: 'overTime', key: 'overTime' },
-      //   {
-      //     title: '操作',
-      //     key: 'action',
-      //     render: (_, record) => (
-      //       <Text
-      //         className="link"
-      //         onClick={() => {
-      //           gotoDetail(record.orderId);
-      //         }}>
-      //         查看详情
-      //       </Text>
-      //     )
-      //   }
-      // ];
-      // return <Table className="suboverdue-table" columns={columns} dataSource={data.data} rowKey="orderId" />;
-
-      return data.data.map((item) => {
-        return (
-          <View
-            key={item.orderId}
-            className="qf-task-item"
-            onClick={() => {
-              gotoDetail(item.orderId);
-            }}
-          >
-            <View className="qf-task-item-caption">任务类型</View>
-            <View style={{ fontSize: '32rpx' }}>{item.flowName}</View>
-            <View className="qf-task-item-caption">
-              <Text>当前节点：</Text>
-              {item.currentNodeName}
-            </View>
-            <View className="qf-task-item-caption">
-              <Text>申请时间：</Text>
-              {item.applyTime}
-            </View>
-            <View className="qf-task-item-caption">
-              <Text>超时时间：</Text>
-              {item.overTime}
-            </View>
-          </View>
-        );
-      });
+      return (
+        <ScrollView
+          style={{ height: '100vh' }}
+          scrollY
+          enableBackToTop={true}
+          refresherEnabled={true}
+          lowerThreshold={50}
+          onScrollToLower={handleScrollToLower}
+          ref={listElemRef}
+        >
+          {data.data.map((item) => {
+            return (
+              <View
+                key={item.orderId}
+                className="qf-task-item"
+                onClick={() => {
+                  gotoDetail(item.orderId);
+                }}
+              >
+                <View className="qf-task-item-caption">任务类型</View>
+                <View style={{ fontSize: '32rpx' }}>{item.flowName}</View>
+                <View className="qf-task-item-caption">
+                  <Text>当前节点：</Text>
+                  {item.currentNodeName} {item.handlers?.length ? ' | ' + item.handlers[0]?.userName + '处理中' : ''}
+                </View>
+                <View className="qf-task-item-caption">
+                  <Text>申请时间：</Text>
+                  {item.applyTime}
+                </View>
+                {item.overTime && (
+                  <View className="qf-task-item-caption">
+                    <Text>超时时间：</Text>
+                    <Text style={item.overTime ? { color: 'red' } : {}}>{item.overTime}</Text>
+                  </View>
+                )}
+              </View>
+            );
+          })}
+        </ScrollView>
+      );
     }
 
     return <View style={{ color: 'gray', padding: 10 }}>暂无数据</View>;
@@ -300,7 +335,7 @@ export default function SubOverdueDrawer(props) {
   return (
     <View>
       {!(flowCode || userCode || deptCode) && (
-        <View style={{ padding: 10 }}>
+        <View style={{ padding: '20rpx' }}>
           <RadioGroup onChange={handleSelectChange}>
             <Radio color="#2A82E4" value="flowType" checked={searchType === 'flowType'}>
               按任务类型统计

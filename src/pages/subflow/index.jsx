@@ -34,7 +34,6 @@ export default function SubFlowPage(props) {
         setDetail(res.data.data);
       })
       .catch((e) => {
-        console.error(e);
       })
       .finally(() => {
         setLoading(false);
