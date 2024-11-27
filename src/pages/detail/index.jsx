@@ -264,7 +264,6 @@ const TaskDetail = (props) => {
             return (
               <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
                 <AuthImage
-                  style={{ width: 100, height: 100 }}
                   className="upload-file-target"
                   mode="aspectFit"
                   fileKey={url.path}
@@ -296,7 +295,6 @@ const TaskDetail = (props) => {
                   <AuthVideo fileKey={url.path} className="upload-file-target" />
                 ) : (
                   <AuthImage
-                    style={{ width: 100, height: 100 }}
                     className="uploading-file-target"
                     mode="aspectFit"
                     fileKey={url.path}
