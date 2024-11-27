@@ -8,6 +8,8 @@ import './index.scss';
 import Chart from './Chart';
 
 function Table(props) {
+  const [change, setChange] = useState(0);
+
   const renderRows = (items, offset = 0) =>
     items.map((data) => (
       <>
@@ -20,17 +22,27 @@ function Table(props) {
               style.flex = 1;
             }
             if (index === 0) {
-              style.paddingLeft = `${offset * 10 + 5}px`;
+              style.paddingLeft = `${offset * 40 + 10}rpx`;
             }
             return (
               <View className="td" key={column.key} style={style}>
-                {data.children?.length && index === 0 ? '-' : ''}{' '}
+                {index === 0 && data.children?.length > 0 && (
+                  <Text
+                    style={{ fontFamily: 'monospace', padding: '0 10rpx', fontSize: '32rpx', lineHeight: '28rpx;' }}
+                    onClick={() => {
+                      data.open = !data.open;
+                      setChange(Math.random());
+                    }}
+                  >
+                    {data.open ? '-' : '+'}
+                  </Text>
+                )}
                 {column.render ? column.render(null, data) : data[column.dataIndex]}
               </View>
             );
           })}
         </View>
-        {data.children && data.children.length > 0 ? renderRows(data.children, offset + 1) : null}
+        {data.open && data.children && data.children.length > 0 ? renderRows(data.children, offset + 1) : null}
       </>
     ));
 
@@ -140,9 +152,9 @@ export default function SubOverdueDrawer(props) {
       });
   };
 
-  const gotoDetail = (orderId) => {
+  const gotoDetail = (orderId, taskOrderId) => {
     Taro.navigateTo({
-      url: utils.wrapPath(`/pages/detail/index?orderId=${orderId}`)
+      url: utils.wrapPath(`/pages/detail/index?orderId=${orderId}&taskOrderId=${taskOrderId}`)
     });
   };
 
@@ -303,14 +315,21 @@ export default function SubOverdueDrawer(props) {
                 key={item.orderId}
                 className="qf-task-item"
                 onClick={() => {
-                  gotoDetail(item.orderId);
+                  gotoDetail(item.orderId, item.taskOrderId);
                 }}
               >
                 <View className="qf-task-item-caption">任务类型</View>
                 <View style={{ fontSize: '32rpx' }}>{item.flowName}</View>
                 <View className="qf-task-item-caption">
                   <Text>当前节点：</Text>
-                  {item.currentNodeName} {item.handlers?.length ? ' | ' + item.handlers[0]?.userName + '处理中' : ''}
+                  {item.currentNodeName} {item.handlers?.length && <Text style={{ margin: '0 20rpx' }}>|</Text>}
+                  {item.handlers?.length && (
+                    <Text>
+                      {item.handlers[0]?.userName +
+                        (item.handlers.length > 1 ? `等共${item.handlers.length}位` : '') +
+                        '处理中'}
+                    </Text>
+                  )}
                 </View>
                 <View className="qf-task-item-caption">
                   <Text>申请时间：</Text>
@@ -338,7 +357,7 @@ export default function SubOverdueDrawer(props) {
         <View style={{ padding: '20rpx' }}>
           <RadioGroup onChange={handleSelectChange}>
             <Radio color="#2A82E4" value="flowType" checked={searchType === 'flowType'}>
-              按任务类型统计
+              按任务类型
             </Radio>
             <Radio
               style={{ marginLeft: 10 }}
@@ -346,7 +365,7 @@ export default function SubOverdueDrawer(props) {
               value="organization"
               checked={searchType === 'organization'}
             >
-              按组织架构统计
+              按组织架构
             </Radio>
           </RadioGroup>
         </View>

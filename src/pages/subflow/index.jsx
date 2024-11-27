@@ -64,7 +64,7 @@ export default function SubFlowPage(props) {
                   {item?.subList.map((subItem) => (
                     <View
                       key={subItem.orderId}
-                      style={{ border: '1px solid #E5E5E5', padding: 10, marginBottom: 5 }}
+                      style={{ border: '2rpx solid #E5E5E5', padding: 10, marginBottom: 5 }}
                       onClick={() => handleSubItemClick(subItem.orderId)}>
                       <Text>{subItem.subName}</Text>
                     </View>

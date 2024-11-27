@@ -34,7 +34,7 @@ const styles = {
     height: '100%',
     width: 0,
     marginLeft: 6,
-    borderLeft: '1px solid'
+    borderLeft: '2rpx solid'
   },
   progressContent: {
     flex: 1,
@@ -489,7 +489,7 @@ const TaskDetail = (props) => {
                       <View style={styles.progressContentItem}>
                         <View style={styles.progressContentOpinion}>子流程</View>
                         <View
-                          style={{ border: '1px solid #e5e5e5', padding: 10 }}
+                          style={{ border: '2rpx solid #e5e5e5', padding: 10 }}
                           onClick={onSubFlowClick.bind(this, progress)}
                         >
                           <View style={{ display: 'flex', justifyContent: 'space-between' }}>

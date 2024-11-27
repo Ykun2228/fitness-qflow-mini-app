@@ -21,12 +21,11 @@
 .td {
   padding: 20rpx 10rpx;
   text-align: left;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 2rpx solid #ddd;
   box-sizing: border-box;
 }
 
 .th {
-  font-weight: bold;
 }
 
 .tbody .tr:nth-child(even) {
@@ -43,8 +42,7 @@
   font-size: 28rpx;
   padding: 20rpx 30rpx;
   overflow: hidden;
-  border-top: 1px solid #e5e5e5;
-  border-left: 3px solid transparent;
+  border-top: 2rpx solid #e5e5e5;
   cursor: default;
   background: #fff;
 }
