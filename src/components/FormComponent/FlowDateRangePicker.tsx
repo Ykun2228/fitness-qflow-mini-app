@@ -12,6 +12,7 @@ export default function FlowDateRangePicker(props) {
     title,
     desc,
     state,
+    readonly, 
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -37,8 +38,7 @@ export default function FlowDateRangePicker(props) {
   const componentProps = {
     inline: props.inline,
     mode: 'date',
-    disabled: state === 'disabled',
-    readOnly: state === 'readonly'
+    disabled: readonly
   };
 
   const itemStyle = { margin: 0, padding: '20rpx 0 0 0' };

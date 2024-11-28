@@ -10,6 +10,7 @@ export default function FlowRichText(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,

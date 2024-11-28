@@ -10,6 +10,7 @@ export default function FlowTel(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -34,8 +35,7 @@ export default function FlowTel(props) {
     placeholder: inputConfig?.placeholder || '请输入',
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
-    disabled: state === 'disabled',
-    readOnly: state === 'readonly'
+    disabled: readonly
   };
 
   return (

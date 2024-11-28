@@ -14,6 +14,7 @@ export default function FlowCheckbox(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -74,8 +75,7 @@ export default function FlowCheckbox(props) {
 
   const componentProps = {
     onChange: onChange,
-    disabled: state === 'disabled',
-    readOnly: state === 'readonly'
+    disabled: readonly
   };
 
   const values = props.value === undefined ? defaultValue : props.value?.options?.map((option) => option.value) || [];
@@ -87,7 +87,7 @@ export default function FlowCheckbox(props) {
     >
       {options.map((item, i) => {
         return (
-          <Checkbox color="#2A82E4" key={i} value={item.value} checked={values.find((v) => v === item.value)}>
+          <Checkbox disabled={readonly} color="#2A82E4" key={i} value={item.value} checked={values.find((v) => v === item.value)}>
             {item.label}
           </Checkbox>
         );

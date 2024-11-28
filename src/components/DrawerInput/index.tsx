@@ -5,7 +5,7 @@ import { AtButton, AtFloatLayout } from 'taro-ui';
 import 'taro-ui/dist/style/index.scss';
 
 const DrawerInput = (props) => {
-  const { inline, title, children, inputContent, placeholder, open, onOpen, onClose } = props;
+  const { disabled, inline, title, children, inputContent, placeholder, open, onOpen, onClose } = props;
   const [innerOpen, setInnerOpen] = useState(false);
   const setOpen = (o) => {
     setInnerOpen(o);
@@ -32,7 +32,7 @@ const DrawerInput = (props) => {
       <AtFloatLayout isOpened={open ?? innerOpen} title={title ?? '请选择'} onClose={() => setOpen(false)}>
         {children}
       </AtFloatLayout>
-      <View style={inputStyle} className="qf-input" onClick={() => setOpen(true)}>
+      <View style={inputStyle} className="qf-input" onClick={() => !disabled && setOpen(true)}>
         {inputContent ? inputContent : <View className="qf-placeholder">{placeholder || '请选择'}</View>}
         {inline && (
           <Image

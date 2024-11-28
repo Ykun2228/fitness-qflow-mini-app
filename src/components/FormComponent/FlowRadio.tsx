@@ -12,6 +12,7 @@ export default function FlowRadio(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -81,8 +82,7 @@ export default function FlowRadio(props) {
     onChange: onChange,
     placeholder: inputConfig?.placeholder,
     options: options,
-    disabled: state === 'disabled',
-    readOnly: state === 'readonly'
+    disabled: readonly
   };
 
   const value = props.value === undefined ? defaultValue : props.value?.option?.value;
@@ -95,7 +95,7 @@ export default function FlowRadio(props) {
     >
       {options.map((item, i) => {
         return (
-          <Radio value={item.value} color="#2A82E4" checked={item.value === value}>
+          <Radio disabled={readonly} value={item.value} color="#2A82E4" checked={item.value === value}>
             {item.label}
           </Radio>
         );

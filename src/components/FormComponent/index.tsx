@@ -16,6 +16,7 @@ import FlowMediaUpload from './FlowMediaUpload';
 import FlowUserSelect from './FlowUserSelect';
 import FlowDeptSelect from './FlowDeptSelect';
 import FlowTel from './FlowTel';
+import FlowEmail from './FlowEmail';
 import FlowComboBox from './FlowComboBox';
 import FlowGroup from './FlowGroup';
 import FlowRichText from './FlowRichText';
@@ -32,6 +33,7 @@ export default function FormComponent(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -276,6 +278,17 @@ export default function FormComponent(props) {
         rules={[{ required, message: requiredErrTips }]}
       >
         <FlowTel config={props.config} value={value} onChange={onChange} />
+      </HorizonFormItem>
+    );
+  } else if (type === 'email') {
+    return (
+      <HorizonFormItem
+        style={props.itemStyle}
+        name={itemName}
+        label={title}
+        rules={[{ required, message: requiredErrTips }]}
+      >
+        <FlowEmail config={props.config} value={value} onChange={onChange} />
       </HorizonFormItem>
     );
   } else if (type === 'option') {

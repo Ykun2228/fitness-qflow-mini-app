@@ -31,7 +31,7 @@ const RemoteSelect = (props) => {
     if (!multiple && typeof props.initValue === 'object') {
       initValue = itemMap(props.initValue);
     } else if (multiple && Array.isArray(props.initValue)) {
-      initValue = props.initValue.map(itemMap);
+      initValue = props.initValue?.map(itemMap);
     }
   }
   const [value, setValue] = useState(initValue);
@@ -85,6 +85,7 @@ const RemoteSelect = (props) => {
           selectedItems.push(item.originItem);
         }
       });
+
       onChange && onChange(selectedItems);
     } else {
       const selectedItem = options.find((item) => item.value === value);
@@ -103,10 +104,13 @@ const RemoteSelect = (props) => {
   }, []);
 
   if (multiple) {
-    const values = props.value?.map((option) => option.value);
-
+    const values = props.value?.map?.((option) => itemMap(option).value) || [];
     return (
-      <DrawerInput inline={props.inline} inputContent={props.value?.map((option) => itemMap(option)?.label).join(', ')}>
+      <DrawerInput
+        disabled={props.disabled}
+        inline={props.inline}
+        inputContent={props.value?.map?.((option) => itemMap(option)?.label).join(', ')}
+      >
         <Input className="qf-input" onInput={onSearch} />
         <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
           <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
@@ -122,8 +126,10 @@ const RemoteSelect = (props) => {
       </DrawerInput>
     );
   } else {
+    const v = props.value ? itemMap(props.value) : '';
     return (
       <DrawerInput
+        disabled={props.disabled}
         inline={props.inline}
         inputContent={itemMap(props.value)?.label}
         open={isOpened}
@@ -135,7 +141,7 @@ const RemoteSelect = (props) => {
           <RadioGroup className="qf-radio-group-vertical" onChange={onSelectChange}>
             {options?.map((option) => (
               <View key={option.value}>
-                <Radio color="#2A82E4" value={option.value} checked={props.value?.value === option.value}>
+                <Radio color="#2A82E4" value={option.value} checked={v === option.value}>
                   {option.label}
                 </Radio>
               </View>

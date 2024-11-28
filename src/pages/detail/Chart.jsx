@@ -136,7 +136,7 @@ const TreeDiagram = ({ data }) => {
 
   const offset = {
     x: 50,
-    y: 10
+    y: 30
   };
 
   function calcNodeXPositions() {

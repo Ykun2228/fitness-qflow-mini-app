@@ -94,6 +94,7 @@ const DateTimePicker = (props) => {
       inline={props.inline}
       inputContent={value}
       open={isOpened}
+      disabled={props.disabled}
       onOpen={() => setOpened(true)}
       onClose={() => setOpened(false)}
     >

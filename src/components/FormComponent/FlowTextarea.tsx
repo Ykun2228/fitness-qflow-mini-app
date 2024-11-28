@@ -9,6 +9,7 @@ export default function FlowTextarea(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -32,8 +33,7 @@ export default function FlowTextarea(props) {
     rows: 4,
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
-    disabled: state === 'disabled',
-    readOnly: state === 'readonly'
+    disabled: readonly
   };
 
   if (validation?.maxlength?.enabled && validation?.maxlength?.value > 0) {

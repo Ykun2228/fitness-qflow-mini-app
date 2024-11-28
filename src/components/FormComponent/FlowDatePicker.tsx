@@ -10,6 +10,7 @@ export default function FlowDatePicker(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -38,14 +39,8 @@ export default function FlowDatePicker(props) {
     onChange: onChange,
     format: inputConfig.format,
     placeholder: inputConfig?.placeholder,
-    disabled: state === 'disabled',
-    readOnly: state === 'readonly'
+    disabled: readonly
   };
 
   return <DateTimePicker {...componentProps} />;
-  return (
-    <Picker mode="time" {...componentProps}>
-      <View className="qf-input">{props.value?.text || '请选择'}</View>
-    </Picker>
-  );
 }

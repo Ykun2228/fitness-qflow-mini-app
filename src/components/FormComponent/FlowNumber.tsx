@@ -10,6 +10,7 @@ export default function FlowInput(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -31,8 +32,7 @@ export default function FlowInput(props) {
     value: props.value?.text || '',
     onInput: onChange,
     placeholder: inputConfig?.placeholder || '请填写',
-    disabled: state === 'disabled',
-    readOnly: state === 'readonly'
+    disabled: readonly
   };
 
   return <Input style={props.style} type="digit" className="qf-input" {...componentProps} />;

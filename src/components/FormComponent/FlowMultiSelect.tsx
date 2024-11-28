@@ -14,6 +14,7 @@ export default function FlowMultiSelect(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -52,13 +53,16 @@ export default function FlowMultiSelect(props) {
       range: options.map((a) => a.label),
       rangeKey: 'label',
       mode: 'multiSelector',
-      disabled: state === 'disabled',
-      readOnly: state === 'readonly'
+      disabled: readonly
     };
 
     const values = props.value?.options?.map((option) => option.value);
     return (
-      <DrawerInput inline={props.inline} inputContent={props.value?.options?.map((option) => option.label).join(', ')}>
+      <DrawerInput
+        disabled={readonly}
+        inline={props.inline}
+        inputContent={props.value?.options?.map((option) => option.label).join(', ')}
+      >
         <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onChange}>
           {options.map((option) => (
             <View key={option.value}>
@@ -89,8 +93,7 @@ export default function FlowMultiSelect(props) {
       onChange: onChange,
       placeholder: inputConfig?.placeholder,
       multiple: true,
-      disabled: state === 'disabled',
-      readOnly: state === 'readonly'
+      disabled: readonly
     };
 
     const sconfig = {

@@ -18,6 +18,7 @@ export default function FlowMediaUpload(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -80,6 +81,9 @@ export default function FlowMediaUpload(props) {
     mediaType.push('video');
   }
   const chooseMedia = () => {
+    if (readonly) {
+      return;
+    }
     Taro.chooseMedia({
       sizeType: ['compressed'],
       mediaType: mediaType,

@@ -16,6 +16,7 @@ export default function FlowVideoUpload(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -68,6 +69,9 @@ export default function FlowVideoUpload(props) {
   };
 
   const chooseVideo = () => {
+    if (readonly) {
+      return;
+    }
     Taro.chooseVideo({
       sizeType: ['compressed'],
       sourceType: inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'],

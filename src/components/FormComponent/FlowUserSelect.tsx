@@ -10,6 +10,7 @@ export default function FlowUserSelect(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -64,7 +65,8 @@ export default function FlowUserSelect(props) {
     value: value,
     onChange: onChange,
     placeholder: inputConfig?.placeholder,
-    multiple: !!inputConfig.multiple
+    multiple: !!inputConfig.multiple,
+    disabled: readonly
   };
 
   return <UserSelect {...componentProps} />;

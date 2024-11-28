@@ -15,6 +15,7 @@ export default function FlowImageUpload(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -71,6 +72,9 @@ export default function FlowImageUpload(props) {
   };
 
   const chooseImage = () => {
+    if (readonly) {
+      return;
+    }
     Taro.chooseImage({
       count: inputConfig?.maxUploadNum ?? 1,
       sizeType: ['compressed'],

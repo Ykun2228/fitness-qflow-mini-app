@@ -15,6 +15,7 @@ export default function FlowSelect(props) {
     title,
     desc,
     state,
+    readonly,
     dataSource,
     inputConfig,
     defaultValueRule,
@@ -56,12 +57,12 @@ export default function FlowSelect(props) {
       onChange: onChange,
       range: options,
       rangeKey: 'label',
-      disabled: state === 'disabled',
-      readOnly: state === 'readonly'
+      disabled: readonly
     };
 
     return (
       <DrawerInput
+        disabled={readonly}
         inline={props.inline}
         inputContent={props.value?.option?.label}
         open={isOpened}
@@ -100,8 +101,7 @@ export default function FlowSelect(props) {
       value: props.value?.option || null,
       onChange: onChange,
       placeholder: inputConfig?.placeholder,
-      disabled: state === 'disabled',
-      readOnly: state === 'readonly'
+      disabled: readonly
     };
 
     const sconfig = {
