@@ -114,3 +114,7 @@ textarea::placeholder {
   width: 28rpx !important;
   border-radius: 8rpx !important;
 }
+
+.ql-editor img {
+  width: 100%;
+}

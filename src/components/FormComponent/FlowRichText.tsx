@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { View, Input } from '@tarojs/components';
+import { View, Input, RichText } from '@tarojs/components';
+import './quill.snow.css';
 
 export default function FlowRichText(props) {
   const {
@@ -22,5 +23,10 @@ export default function FlowRichText(props) {
     content
   } = props.config;
 
-  return <View dangerouslySetInnerHTML={{ __html: content }}></View>;
+  return (
+    <RichText
+      className="ql-editor"
+      nodes={content.replace(/<img/gi, '<img style="max-width:100%;height:auto;display:block"')}
+    />
+  );
 }
