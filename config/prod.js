@@ -1,7 +1,12 @@
 const taroEnv = process.env.TARO_ENV;
+const outputRoot =
+  'dist/prod/' +
+  taroEnv +
+  (process.argv.indexOf('--blended') > -1 ? '-embed' : '') +
+  (process.env.USE_SUBPACKAGE ? '-subpack' : '');
 
 export default {
-  outputRoot: 'dist/prod/' + taroEnv,
+  outputRoot: outputRoot,
   mini: {},
   h5: {
     /**

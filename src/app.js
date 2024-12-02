@@ -15,6 +15,9 @@ function App({ children }) {
         env: 'beta'
       };
     }
+    if (process.env.USE_SUBPACKAGE) {
+      utils.useSubPackage(true);
+    }
     if (config.env) {
       request.setEnv(config.env);
     }

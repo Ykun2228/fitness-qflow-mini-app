@@ -8,6 +8,12 @@ const taroEnv = process.env.TARO_ENV;
 
 // https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
 export default defineConfig(async (merge, { command, mode }) => {
+  const outputRoot =
+    'dist/' +
+    taroEnv +
+    (process.argv.indexOf('--blended') > -1 ? '-embed' : '') +
+    (process.env.USE_SUBPACKAGE ? '-subpack' : '');
+
   const baseConfig = {
     projectName: 'qflow',
     date: '2024-8-28',
@@ -19,7 +25,7 @@ export default defineConfig(async (merge, { command, mode }) => {
       828: 1.81 / 2
     },
     sourceRoot: 'src',
-    outputRoot: 'dist/' + taroEnv,
+    outputRoot: outputRoot,
     plugins: [
       [
         '@tarojs/plugin-platform-lark',
@@ -102,8 +108,12 @@ export default defineConfig(async (merge, { command, mode }) => {
           enable: false // 默认为 false，如需使用 css modules 功能，则设为 true
         }
       }
+    },
+    env: {
+      USE_SUBPACKAGE: process.env.USE_SUBPACKAGE
     }
   };
+
   if (process.env.NODE_ENV === 'development') {
     // 本地开发构建配置（不混淆压缩）
     return merge({}, baseConfig, devConfig);

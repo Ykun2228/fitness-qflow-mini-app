@@ -1,12 +1,20 @@
 import Taro from '@tarojs/taro';
 
+let useSub = false;
 let pathPrefix = '';
 
 function setPathPrefix(prefix) {
   pathPrefix = prefix;
 }
 
+function useSubPackage(use) {
+  useSub = use;
+}
+
 function wrapPath(path) {
+  if (useSub) {
+    path = path.replace('/pages/', '/pages/subs/');
+  }
   return `${pathPrefix}${path}`;
 }
 
@@ -23,5 +31,6 @@ const isFullScreen = isFullScreenFn();
 export default {
   isFullScreen,
   setPathPrefix,
+  useSubPackage,
   wrapPath
 };
