@@ -101,7 +101,8 @@ export default function FlowSelect(props) {
       value: props.value?.option || null,
       onChange: onChange,
       placeholder: inputConfig?.placeholder,
-      disabled: readonly
+      disabled: readonly,
+      showSearch: dataSource?.search?.enable !== false
     };
 
     const sconfig = {

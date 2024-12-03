@@ -23,6 +23,7 @@ export default function FlowRadio(props) {
     children
   } = props.config;
 
+  const context = useContext(Context);
   const [options, setOptions] = useState([]);
   const [defaultValue, setDefaultValue] = useState(null);
 

@@ -19,7 +19,7 @@ import 'taro-ui/dist/style/index.scss';
 import DrawerInput from '@/components/DrawerInput';
 
 const RemoteSelect = (props) => {
-  const { style, config, onChange, placeholder, multiple, onValueChangeCallback } = props;
+  const { style, config, onChange, placeholder, multiple, onValueChangeCallback, showSearch = true } = props;
   const { itemMap } = config;
   const [fetching, setFetching] = useState(false);
   const [options, setOptions] = useState([]);
@@ -111,7 +111,7 @@ const RemoteSelect = (props) => {
         inline={props.inline}
         inputContent={props.value?.map?.((option) => itemMap(option)?.label).join(', ')}
       >
-        <Input className="qf-input" onInput={onSearch} />
+        {showSearch && <Input className="qf-input" onInput={onSearch} />}
         <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
           <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
             {options?.map((option) => (
@@ -136,7 +136,7 @@ const RemoteSelect = (props) => {
         onOpen={() => setOpened(true)}
         onClose={() => setOpened(false)}
       >
-        <Input className="qf-input" onInput={onSearch} />
+        {showSearch && <Input className="qf-input" onInput={onSearch} />}
         <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
           <RadioGroup className="qf-radio-group-vertical" onChange={onSelectChange}>
             {options?.map((option) => (
