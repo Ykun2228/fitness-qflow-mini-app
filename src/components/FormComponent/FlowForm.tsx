@@ -103,6 +103,10 @@ const FlowForm = React.forwardRef((props, ref) => {
   }, [initData]);
 
   useEffect(() => {
+    if (!initFormDataValues || !initFormDataValues.length) {
+      return;
+    }
+
     const d = {};
     initFormDataValues?.forEach((value) => {
       const fieldId = value.fieldId;

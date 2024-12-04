@@ -32,7 +32,7 @@ export default function FlowRadio(props) {
       const customOptions =
         dataSource?.options?.map((option) => ({
           label: option.label,
-          value: option.value
+          value: dataSource?.consistentWithName ? option.label : option.value
         })) || [];
 
       const selectedOption = dataSource?.options?.find((option) => option.selected)?.value || null;
@@ -90,7 +90,7 @@ export default function FlowRadio(props) {
 
   return (
     <RadioGroup
-      value={props.value?.option?.value ? defaultValue : null}
+      value={value}
       className={inputConfig?.renderDirection === 'row' ? 'qf-radio-group-horizontal' : 'qf-radio-group-vertical'}
       onChange={onChange}
     >

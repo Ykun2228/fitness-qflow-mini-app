@@ -33,7 +33,7 @@ export default function FlowSelect(props) {
     options = dataSource.options.map((option) => {
       return {
         label: option.label,
-        value: option.value
+        value: dataSource?.consistentWithName ? option.label : option.value
       };
     });
 

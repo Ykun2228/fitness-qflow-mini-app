@@ -35,7 +35,7 @@ export default function FlowCheckbox(props) {
         dataSource?.options?.map((option) => {
           return {
             label: option.label,
-            value: option.value
+            value: dataSource?.consistentWithName ? option.label : option.value
           };
         })
       );

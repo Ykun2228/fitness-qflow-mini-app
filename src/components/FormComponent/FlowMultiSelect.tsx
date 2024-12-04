@@ -32,7 +32,7 @@ export default function FlowMultiSelect(props) {
     options = dataSource?.options?.map((option) => {
       return {
         label: option.label,
-        value: option.value
+        value: dataSource?.consistentWithName ? option.label : option.value
       };
     });
     const onChange = (e) => {
@@ -93,7 +93,8 @@ export default function FlowMultiSelect(props) {
       onChange: onChange,
       placeholder: inputConfig?.placeholder,
       multiple: true,
-      disabled: readonly
+      disabled: readonly,
+      showSearch: dataSource?.search?.enable !== false
     };
 
     const sconfig = {
