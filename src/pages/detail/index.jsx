@@ -329,7 +329,7 @@ const TaskDetail = (props) => {
     if (value.text) {
       return value.text;
     } else if (value.range) {
-      return value.range.from + ' ' + value.range.to;
+      return value.range.from + ' ~ ' + value.range.to;
     } else if (value.option) {
       return value.option.label;
     } else if (value.options) {

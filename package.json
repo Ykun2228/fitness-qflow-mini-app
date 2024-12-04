@@ -1,6 +1,6 @@
 {
   "name": "qflow",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "private": true,
   "description": "",
   "templateInfo": {
@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build:weapp-embed": "taro build --type weapp --blended",
-    "build:weapp-embed-subpack": "USE_SUBPACKAGE=1 taro build --type weapp --blended",
+    "build:weapp-embed-subpack": "USE_SUBPACKAGE=1 taro build --type weapp --blended && cd ./dist/prod  &&  rm ./qflow-weapp-embed-subpack.zip && zip -r ./qflow-weapp-embed-subpack.zip ./weapp-embed-subpack",
     "build:weapp": "taro build --type weapp",
     "build:swan": "taro build --type swan",
     "build:alipay": "taro build --type alipay",
@@ -32,16 +32,12 @@
     "dev:jd": "npm run build:jd -- --watch",
     "dev:quickapp": "npm run build:quickapp -- --watch",
     "dev:harmony-hybrid": "npm run build:harmony-hybrid -- --watch",
-    "build:lark-embed": "taro build --type lark --blended",
+    "build:lark-embed": "taro build --type lark --blended && cd ./dist/prod && rm ./qflow-lark-embed.zip && zip -r ./qflow-lark-embed.zip ./lark-embed",
     "build:lark": "taro build --type lark",
     "dev:lark": "npm run build:lark -- --watch",
     "test": "jest"
   },
-  "browserslist": [
-    "last 3 versions",
-    "Android >= 4.1",
-    "ios >= 8"
-  ],
+  "browserslist": ["last 3 versions", "Android >= 4.1", "ios >= 8"],
   "author": "",
   "dependencies": {
     "@babel/runtime": "^7.21.5",
