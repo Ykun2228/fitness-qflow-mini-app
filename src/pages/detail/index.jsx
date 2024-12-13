@@ -337,7 +337,7 @@ const TaskDetail = (props) => {
     }
 
     if (value.text) {
-      return <View style={{ whiteSpace: 'pre' }}>{value.text}</View>;
+      return <View style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>{value.text}</View>;
     } else if (value.range) {
       return value.range.from + ' ~ ' + value.range.to;
     } else if (value.option) {
