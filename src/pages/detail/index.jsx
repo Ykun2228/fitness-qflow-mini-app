@@ -521,7 +521,8 @@ const TaskDetail = (props) => {
                               {progress.subProcessName}
                             </View>
                             <View style={styles.progressContentRemark}>
-                              处理中 {progress.doingCount}/{progress.totalCount}
+                              已处理 {(progress?.totalCount || 0) - (progress.doingCount || 0)}/
+                              {progress.totalCount}
                             </View>
                           </View>
                           {progress.subProcessTime && (
