@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import Taro from '@tarojs/taro';
 import { View, Button, Image } from '@tarojs/components';
 import request from '@/utils/request';
 import PreviewImage from '@/components/PreviewImage';
 import AuthImage from '@/components/AuthImage';
+import Context from './Context';
 import './index.css';
 import { uploadIcon } from './Icons';
 
@@ -26,14 +27,21 @@ export default function FlowImageUpload(props) {
     children
   } = props.config;
   const [uploadingFiles, setUploadingFiles] = useState([]);
+  const context = useContext(Context);
 
   const upload = async (file) => {
     setUploadingFiles([...uploadingFiles, file]);
 
     file.status = 'loading';
 
+    const formData = {};
+    if (context?.remoteOptionContext?.flowCode) {
+      formData.flowCode = context?.remoteOptionContext?.flowCode;
+    }
+
     request
       .uploadFile('/qflow/file/upload', file.filePath, 'file', {
+        formData: formData,
         header: {
           'Content-Type': 'multipart/form-data'
         }
@@ -93,7 +101,10 @@ export default function FlowImageUpload(props) {
         const tempFiles = res.tempFiles;
         let shouldUpload = true;
         tempFiles.forEach((file) => {
-          if (inputConfig?.maxUploadSize > 0 && file.size / 1024 / 1024 > inputConfig?.maxUploadSize) {
+          if (
+            inputConfig?.maxUploadSize > 0 &&
+            file.size / 1024 / 1024 > inputConfig?.maxUploadSize
+          ) {
             shouldUpload = false;
             Taro.showToast({
               title: '文件必须小于 ' + inputConfig?.maxUploadSize + 'MB',
