@@ -165,7 +165,7 @@ const RemoteSelect = (props) => {
             {options?.map((option) => (
               <View key={option.value}>
                 <Radio color="#2A82E4" value={option.value} checked={v === option.value}>
-                  {option.label}
+                  <View>{option.label}</View>
                 </Radio>
               </View>
             ))}

@@ -141,6 +141,7 @@ export default function FormComponent(props) {
           rules={[{ required, message: requiredErrTips }]}
         >
           <FlowSelect
+            inline
             style={{ border: 'none', textAlign: 'right', flex: 1 }}
             value={value}
             config={props.config}
