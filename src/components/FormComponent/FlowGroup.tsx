@@ -24,7 +24,7 @@ export default function FlowGroup(props) {
       {props.children &&
         props.children.map((child, childIndex) => (
           <FormComponent
-            itemStyle={{ margin: 0, padding: '20rpx 0 0 0' }}
+            itemStyle={{ margin: 0, padding: '20rpx 0 20rpx 0' }}
             key={childIndex}
             config={child}
             value={props.value?.[child.fieldId]}
@@ -45,7 +45,7 @@ export default function FlowGroup(props) {
         {props.children &&
           props.children.map((child, childIndex) => (
             <FormComponent
-              itemStyle={{ margin: 0, padding: '20rpx 0 0 0' }}
+              itemStyle={{ margin: 0, padding: '20rpx 0 20rpx 0' }}
               key={childIndex}
               config={child}
               value={props.value?.[child.fieldId]}
