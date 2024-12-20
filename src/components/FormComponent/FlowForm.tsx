@@ -11,6 +11,7 @@ const FlowForm = React.forwardRef((props, ref) => {
   const [data, setData] = useState({});
   const [remoteOptionContext, setRemoteOptionContext] = useState({ ...flowParams });
   const [visibleData, setVisibleData] = useState({});
+  const [readyShow, setReadyShow] = useState(false);
   const formRef = useRef(null);
 
   ref.current = {
@@ -146,19 +147,26 @@ const FlowForm = React.forwardRef((props, ref) => {
       });
 
       if (hasShowHidden) {
-        Request.post('/qflow/order/calc/showhide', {
+        return Request.post('/qflow/order/calc/showhide', {
           ...flowParams,
           formData: {
             values: values
           }
-        }).then((res) => {
-          const vd = {};
-          res?.data?.data?.components?.forEach((c) => {
-            vd[c.fieldId] = c.visible;
+        })
+          .then((res) => {
+            const vd = {};
+            res?.data?.data?.components?.forEach((c) => {
+              vd[c.fieldId] = c.visible;
+            });
+            setVisibleData(vd);
+          })
+          .finally(() => {
+            setReadyShow(true);
           });
-          setVisibleData(vd);
-        });
+      } else {
+        setReadyShow(true);
       }
+      return null;
     }, 500),
     []
   );
@@ -176,16 +184,17 @@ const FlowForm = React.forwardRef((props, ref) => {
     <Context.Provider value={{ remoteOptionContext }}>
       <Form ref={formRef}>
         <View style={{ background: '#F8F8F8', fontSize: '32rpx' }}>
-          {components.map((item) => (
-            <FormComponent
-              key={item.fieldId}
-              config={item}
-              value={data?.[item.fieldId]}
-              components={components}
-              onChange={onFormChange}
-              visible={visibleData?.[item.fieldId] !== false}
-            />
-          ))}
+          {readyShow &&
+            components.map((item) => (
+              <FormComponent
+                key={item.fieldId}
+                config={item}
+                value={data?.[item.fieldId]}
+                components={components}
+                onChange={onFormChange}
+                visible={visibleData?.[item.fieldId] !== false}
+              />
+            ))}
         </View>
       </Form>
     </Context.Provider>
