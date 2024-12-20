@@ -19,11 +19,20 @@ import 'taro-ui/dist/style/index.scss';
 import DrawerInput from '@/components/DrawerInput';
 
 const RemoteSelect = (props) => {
-  const { style, config, onChange, placeholder, multiple, onValueChangeCallback, showSearch = true } = props;
+  const {
+    style,
+    config,
+    onChange,
+    placeholder,
+    multiple,
+    onValueChangeCallback,
+    showSearch = true
+  } = props;
   const { itemMap } = config;
   const [fetching, setFetching] = useState(false);
   const [options, setOptions] = useState([]);
   const [isOpened, setOpened] = useState(false);
+  const [searchText, setSearchText] = useState('');
 
   // 处理单选/多选的value
   let initValue = undefined;
@@ -96,12 +105,19 @@ const RemoteSelect = (props) => {
   };
 
   const onSearch = (e) => {
+    setSearchText(e.target.value);
     fetchData(e.target.value);
   };
 
   useEffect(() => {
     fetchData('');
   }, []);
+
+  useEffect(() => {
+    if (isOpened) {
+      fetchData(searchText || '');
+    }
+  }, [isOpened]);
 
   if (multiple) {
     const values = props.value?.map?.((option) => itemMap(option).value) || [];
@@ -110,13 +126,20 @@ const RemoteSelect = (props) => {
         disabled={props.disabled}
         inline={props.inline}
         inputContent={props.value?.map?.((option) => itemMap(option)?.label).join(', ')}
+        open={isOpened}
+        onOpen={() => setOpened(true)}
+        onClose={() => setOpened(false)}
       >
         {showSearch && <Input className="qf-input" onInput={onSearch} />}
         <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
           <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
             {options?.map((option) => (
               <View key={option.value}>
-                <Checkbox color="#2A82E4" value={option.value} checked={values?.includes(option.value)}>
+                <Checkbox
+                  color="#2A82E4"
+                  value={option.value}
+                  checked={values?.includes(option.value)}
+                >
                   {option.label}
                 </Checkbox>
               </View>
