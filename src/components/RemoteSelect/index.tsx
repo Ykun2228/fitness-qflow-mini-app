@@ -10,7 +10,8 @@ import {
   Radio,
   RadioGroup,
   Text,
-  Image
+  Image,
+  Label
 } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
 import Request from '@/utils/request';
@@ -134,7 +135,7 @@ const RemoteSelect = (props) => {
         <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
           <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
             {options?.map((option) => (
-              <View key={option.value}>
+              <Label key={option.value}>
                 <Checkbox
                   color="#2A82E4"
                   value={option.value}
@@ -142,7 +143,7 @@ const RemoteSelect = (props) => {
                 >
                   {option.label}
                 </Checkbox>
-              </View>
+              </Label>
             ))}
           </CheckboxGroup>
         </ScrollView>
@@ -163,11 +164,11 @@ const RemoteSelect = (props) => {
         <ScrollView style={{ height: 400, marginTop: 10 }} scrollY>
           <RadioGroup className="qf-radio-group-vertical" onChange={onSelectChange}>
             {options?.map((option) => (
-              <View key={option.value}>
+              <Label key={option.value}>
                 <Radio color="#2A82E4" value={option.value} checked={v === option.value}>
                   <View>{option.label}</View>
                 </Radio>
-              </View>
+              </Label>
             ))}
           </RadioGroup>
         </ScrollView>

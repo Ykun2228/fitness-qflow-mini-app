@@ -33,11 +33,12 @@ export default function FlowTextarea(props) {
     rows: 4,
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
-    disabled: readonly
+    disabled: readonly,
+    maxlength: -1
   };
 
   if (validation?.maxlength?.enabled && validation?.maxlength?.value > 0) {
-    componentProps.maxLength = validation?.maxlength?.value;
+    componentProps.maxlength = validation?.maxlength?.value;
   }
 
   const style = {

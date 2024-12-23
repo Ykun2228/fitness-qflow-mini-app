@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import Taro from '@tarojs/taro';
-import { View, Text, Input, Select, ScrollView, Skeleton, Image, RadioGroup, Radio } from '@tarojs/components';
+import { View, Text, Label, Input, Select, ScrollView, Skeleton, Image, RadioGroup, Radio } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
 import request from '@/utils/request';
 import utils from '@/utils/utils';
@@ -335,7 +335,7 @@ const TaskCenter = forwardRef((props, ref) => {
           <ScrollView style={{ height: 300 }} scrollY>
             <RadioGroup className="qf-checkbox-group-vertical">
               {flowCodeList?.map((option) => (
-                <View key={option.value} style={{ margin: '5px 0' }}>
+                <Label key={option.value}>
                   <Radio
                     color="#2A82E4"
                     value={option.value}
@@ -351,7 +351,7 @@ const TaskCenter = forwardRef((props, ref) => {
                   >
                     {option.label}
                   </Radio>
-                </View>
+                </Label>
               ))}
             </RadioGroup>
           </ScrollView>

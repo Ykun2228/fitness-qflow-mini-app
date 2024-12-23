@@ -10,6 +10,7 @@ export default function FlowInput(props) {
     title,
     desc,
     state,
+    scale,
     readonly,
     dataSource,
     inputConfig,
@@ -21,18 +22,39 @@ export default function FlowInput(props) {
     children,
     initData
   } = props.config;
+  const [numberText, setNumberText] = useState('');
+
+  const parseNumber = (t) => {
+    const parsed = parseFloat(t);
+    if (!isNaN(parsed)) {
+      return parseFloat(parsed.toFixed(scale));
+    }
+    return parsed;
+  };
 
   const onChange = (e) => {
-    props.onChange({
-      text: e.target.value
-    });
+    setNumberText(e.target.value);
+    const parsed = parseNumber(e.target.value);
+    if (parsed !== props.value?.number) {
+      props.onChange(
+        isNaN(parsed)
+          ? null
+          : {
+              number: parsed
+            }
+      );
+    }
   };
 
   const componentProps = {
-    value: props.value?.text || '',
+    value: parseNumber(numberText) !== props.value?.number ? props.value?.number : numberText,
     onInput: onChange,
+    onBlur: () => {
+      setNumberText(props.value?.number ?? '');
+    },
     placeholder: inputConfig?.placeholder || '请填写',
-    disabled: readonly
+    disabled: readonly,
+    maxlength: -1
   };
 
   return <Input style={props.style} type="digit" className="qf-input" {...componentProps} />;

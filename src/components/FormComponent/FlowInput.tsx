@@ -34,11 +34,12 @@ export default function FlowInput(props) {
     placeholder: inputConfig?.placeholder || '请填写',
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
-    disabled: readonly
+    disabled: readonly,
+    maxlength: -1
   };
 
   if (validation?.maxlength?.enabled && validation?.maxlength?.value > 0) {
-    componentProps.maxLength = validation?.maxlength?.value;
+    componentProps.maxlength = validation?.maxlength?.value;
   }
 
   if (!readonly && scan?.enabled) {

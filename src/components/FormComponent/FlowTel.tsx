@@ -35,7 +35,8 @@ export default function FlowTel(props) {
     placeholder: inputConfig?.placeholder || '请输入',
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
-    disabled: readonly
+    disabled: readonly,
+    maxlength: -1
   };
 
   return (

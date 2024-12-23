@@ -1,7 +1,5 @@
 let appConfig = null;
 
-console.log(process.env.USE_SUBPACKAGE);
-
 if (process.env.USE_SUBPACKAGE) {
   appConfig = defineAppConfig({
     pages: ['pages/index/index'],

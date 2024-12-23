@@ -11,7 +11,7 @@ function App({ children }) {
   Taro.useDidShow((config) => {
     if (process.env.NODE_ENV === 'development') {
       config = {
-        token: 'c87811db-1588-4596-9d9b-d79aacb3dd67',
+        token: '3f10704b-7bb0-4ab5-945f-cc0dac0a2193',
         env: 'beta'
       };
     }

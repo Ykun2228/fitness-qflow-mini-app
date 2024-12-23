@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Picker, Radio, RadioGroup, Image } from '@tarojs/components';
+import { View, Label, Picker, Radio, RadioGroup, Image } from '@tarojs/components';
 import { AtFloatLayout } from 'taro-ui';
 import 'taro-ui/dist/style/index.scss';
 import RemoteSelect from '@/components/RemoteSelect';
@@ -71,11 +71,11 @@ export default function FlowSelect(props) {
       >
         <RadioGroup className="qf-radio-group-vertical" onChange={onChange}>
           {options.map((option) => (
-            <View key={option.value}>
+            <Label key={option.value}>
               <Radio color="#2A82E4" value={option.value} checked={props.value?.option?.value === option.value}>
                 {option.label}
               </Radio>
-            </View>
+            </Label>
           ))}
         </RadioGroup>
       </DrawerInput>
