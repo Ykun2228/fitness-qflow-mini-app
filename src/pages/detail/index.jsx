@@ -336,9 +336,9 @@ const TaskDetail = (props) => {
       return '-';
     }
 
-    if (typeof value.text !== undefined) {
+    if (typeof value.text !== 'undefined') {
       return <View style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>{value.text}</View>;
-    } else if (typeof value.number !== undefined) {
+    } else if (typeof value.number !== 'undefined') {
       return value.number;
     } else if (value.range) {
       return value.range.from + ' ~ ' + value.range.to;
