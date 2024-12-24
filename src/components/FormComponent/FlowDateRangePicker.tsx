@@ -43,7 +43,7 @@ export default function FlowDateRangePicker(props) {
 
   const itemStyle = { margin: 0, padding: '20rpx 0 0 0' };
   return (
-    <View style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <>
       <HorizonFormItem label={'开始时间'} style={itemStyle}>
         <DateTimePicker
           format={inputConfig.format}
@@ -70,6 +70,6 @@ export default function FlowDateRangePicker(props) {
           {...componentProps}
         />
       </HorizonFormItem>
-    </View>
+    </>
   );
 }

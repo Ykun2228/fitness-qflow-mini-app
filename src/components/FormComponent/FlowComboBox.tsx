@@ -34,9 +34,9 @@ export default function FlowComboBox(props) {
   };
 
   return (
-    <View>
+    <>
       {list.map((item, index) => (
-        <View key={index} className="form-item" style={{}}>
+        <React.Fragment key={index}>
           <View style={styles.title}>
             <Text style={{ fontSize: '24rpx' }}>
               {props.title}({index + 1})
@@ -60,7 +60,7 @@ export default function FlowComboBox(props) {
                 />
               ))}
           </View>
-        </View>
+        </React.Fragment>
       ))}
       {list.length === 0 && (
         <View style={{ marginBottom: '40rpx', background: 'white', padding: '26rpx 0 0' }}>
@@ -77,6 +77,6 @@ export default function FlowComboBox(props) {
           + 添加{props.title}
         </View>
       </View>
-    </View>
+    </>
   );
 }
