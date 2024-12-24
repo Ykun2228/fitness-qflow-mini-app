@@ -105,7 +105,11 @@ const TaskDetail = (props) => {
         if (taskRef.current.orderId && d?.orderBase?.orderId !== taskRef.current.orderId) {
           return;
         }
-        setData(res.data.data);
+        setData(d);
+
+        if (taskRef.current && d?.orderBase?.taskOrderId) {
+          taskRef.current.taskOrderId = d?.orderBase?.taskOrderId;
+        }
 
         if (taskDetailRef.current) {
           taskDetailRef.current.scrollTop = 0;
@@ -292,16 +296,10 @@ const TaskDetail = (props) => {
           {value?.urls?.map((url, i) => {
             return (
               <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
-                {url.name.endsWith('.mp4') ||
-                url.name.endsWith('.avi') ||
-                url.name.endsWith('.mov') ? (
+                {url.name.endsWith('.mp4') || url.name.endsWith('.avi') || url.name.endsWith('.mov') ? (
                   <AuthVideo fileKey={url.path} className="upload-file-target" />
                 ) : (
-                  <AuthImage
-                    className="uploading-file-target"
-                    mode="aspectFit"
-                    fileKey={url.path}
-                  />
+                  <AuthImage className="uploading-file-target" mode="aspectFit" fileKey={url.path} />
                 )}
               </View>
             );
@@ -368,13 +366,9 @@ const TaskDetail = (props) => {
             <View>
               <View className="qf-task-detail-initiator">
                 {data?.orderBase?.initiator.userName}{' '}
-                {data?.orderBase?.initiator.deptName
-                  ? '(' + data?.orderBase?.initiator.deptName + ')'
-                  : ''}
+                {data?.orderBase?.initiator.deptName ? '(' + data?.orderBase?.initiator.deptName + ')' : ''}
               </View>
-              <View className="qf-task-detail-start-time">
-                发起时间：{data?.orderBase?.createdTime}
-              </View>
+              <View className="qf-task-detail-start-time">发起时间：{data?.orderBase?.createdTime}</View>
             </View>
           </View>
           <View className="qf-task-detail-content">
@@ -386,23 +380,16 @@ const TaskDetail = (props) => {
               <View className="qf-task-detail-label">当前节点</View>
               <View className="qf-task-detail-value">{data?.orderBase?.currentNodeName}</View>
             </View>
-            <View
-              className="qf-task-detail-item"
-              title={data?.orderBase?.operationPersonnel?.userName}
-            >
+            <View className="qf-task-detail-item" title={data?.orderBase?.operationPersonnel?.userName}>
               <View className="qf-task-detail-label">运营负责人</View>
-              <View className="qf-task-detail-value">
-                {data?.orderBase?.operationPersonnel?.userName}
-              </View>
+              <View className="qf-task-detail-value">{data?.orderBase?.operationPersonnel?.userName}</View>
             </View>
             <View className="qf-task-detail-item" title={data?.orderBase?.orderStatus}>
               <View className="qf-task-detail-label">任务状态</View>
               <View
                 className="qf-task-detail-value"
                 style={{
-                  color: ['已撤销', '已拒绝'].includes(data?.orderBase?.orderStatus)
-                    ? '#D43030'
-                    : 'inherit'
+                  color: ['已撤销', '已拒绝'].includes(data?.orderBase?.orderStatus) ? '#D43030' : 'inherit'
                 }}
               >
                 {data?.orderBase?.orderStatus}
@@ -485,10 +472,7 @@ const TaskDetail = (props) => {
                         {progress?.operateUser?.length > 2 && (
                           <Text
                             title={progress?.operateUser
-                              ?.map(
-                                (user, index) =>
-                                  user.userName + (user.deptName ? ' (' + user.deptName + ')' : '')
-                              )
+                              ?.map((user, index) => user.userName + (user.deptName ? ' (' + user.deptName + ')' : ''))
                               .join('、')}
                           >
                             等共{progress?.operateUser?.length}位
@@ -519,23 +503,16 @@ const TaskDetail = (props) => {
                           onClick={onSubFlowClick.bind(this, progress)}
                         >
                           <View style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <View style={styles.progressContentRemark}>{progress.subProcessName}</View>
                             <View style={styles.progressContentRemark}>
-                              {progress.subProcessName}
-                            </View>
-                            <View style={styles.progressContentRemark}>
-                              已处理 {(progress?.totalCount || 0) - (progress.doingCount || 0)}/
-                              {progress.totalCount}
+                              已处理 {(progress?.totalCount || 0) - (progress.doingCount || 0)}/{progress.totalCount}
                             </View>
                           </View>
                           {progress.subProcessTime && (
-                            <View style={styles.progressContentOpinion}>
-                              起始/截止时间 {progress.subProcessTime}
-                            </View>
+                            <View style={styles.progressContentOpinion}>起始/截止时间 {progress.subProcessTime}</View>
                           )}
                           {progress.subProcessWaitTime && (
-                            <View style={styles.progressContentOpinion}>
-                              等待时长 {progress.subProcessWaitTime}
-                            </View>
+                            <View style={styles.progressContentOpinion}>等待时长 {progress.subProcessWaitTime}</View>
                           )}
                         </View>
                       </View>
