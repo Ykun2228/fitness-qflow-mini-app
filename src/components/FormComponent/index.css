@@ -118,3 +118,7 @@ textarea::placeholder {
 .ql-editor img {
   width: 100%;
 }
+
+.at-tabs__item {
+  padding: 14rpx!important;
+}

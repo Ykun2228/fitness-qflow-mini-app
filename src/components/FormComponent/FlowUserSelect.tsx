@@ -1,6 +1,6 @@
-'use client';
 import React, { useState, useEffect } from 'react';
 import UserSelect from '@/components/UserSelect';
+import UserBigSelect from './UserBigSelect';
 
 export default function FlowUserSelect(props) {
   const {
@@ -68,6 +68,10 @@ export default function FlowUserSelect(props) {
     multiple: !!inputConfig.multiple,
     disabled: readonly
   };
+
+  if (inputConfig.multiple) {
+    return <UserBigSelect {...componentProps} />;
+  }
 
   return <UserSelect {...componentProps} />;
 }
