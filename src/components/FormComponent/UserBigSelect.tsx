@@ -89,19 +89,35 @@ const UserBigSelect = (props) => {
       }));
     }
     if (entityType === 'dept') {
-      request.get(`/qflow/user/get/departmentUsers?departmentCode=${entityCode}`).then((response) => {
-        setEntityUsers((prev) => ({
-          ...prev,
-          [key]: response.data.data
-        }));
-      });
+      request
+        .get(`/qflow/user/get/departmentUsers?departmentCode=${entityCode}`)
+        .then((response) => {
+          setEntityUsers((prev) => ({
+            ...prev,
+            [key]: response.data.data
+          }));
+        })
+        .catch(() => {
+          setEntityUsers((prev) => ({
+            ...prev,
+            [key]: 2
+          }));
+        });
     } else if (entityType === 'group') {
-      request.get(`/qflow/user/get/groupUsers?groupCode=${entityCode}`).then((response) => {
-        setEntityUsers((prev) => ({
-          ...prev,
-          [key]: response.data.data
-        }));
-      });
+      request
+        .get(`/qflow/user/get/groupUsers?groupCode=${entityCode}`)
+        .then((response) => {
+          setEntityUsers((prev) => ({
+            ...prev,
+            [key]: response.data.data
+          }));
+        })
+        .catch(() => {
+          setEntityUsers((prev) => ({
+            ...prev,
+            [key]: 2
+          }));
+        });
     }
   };
 
@@ -248,7 +264,11 @@ const UserBigSelect = (props) => {
               </View>
             ) : (
               <View style={{ fontSize: 14, color: 'gray', marginLeft: 20 }}>
-                {entityUsers[`${entityType}${entity[`${entityType}Code`]}`] === 1 ? '加载中...' : '暂无用户'}
+                {entityUsers[`${entityType}${entity[`${entityType}Code`]}`] === 1
+                  ? '加载中...'
+                  : entityUsers[`${entityType}${entity[`${entityType}Code`]}`] === 2
+                    ? '加载失败'
+                    : '暂无用户'}
               </View>
             )
           ) : null}
