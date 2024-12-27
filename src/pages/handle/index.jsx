@@ -114,14 +114,23 @@ export default function HandlePage(props) {
       }
     };
 
-    request.post('/qflow/order/handle', postData).then((res) => {
-      Taro.showToast({
-        title: '操作成功',
-        icon: 'success',
-        duration: 2000
+    request
+      .post('/qflow/order/handle', postData)
+      .then((res) => {
+        Taro.showToast({
+          title: '操作成功',
+          icon: 'success',
+          duration: 2000
+        });
+        Taro.navigateBack();
+      })
+      .catch((e) => {
+        Taro.showToast({
+          title: e.message || '提交失败',
+          icon: 'error',
+          duration: 2000
+        });
       });
-      Taro.navigateBack();
-    });
   };
 
   const saveDraft = useCallback(
