@@ -145,7 +145,7 @@ export default function NewTaskPage(props) {
   };
 
   return (
-    <View>
+    <>
       <View
         style={{
           background: '#f8f8f8',
@@ -191,6 +191,6 @@ export default function NewTaskPage(props) {
           确认
         </Button>
       </View>
-    </View>
+    </>
   );
 }

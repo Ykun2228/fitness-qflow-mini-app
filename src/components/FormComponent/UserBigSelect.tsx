@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { Fragment, memo, useEffect, useState } from 'react';
 import Taro from '@tarojs/taro';
 import {
   View,
@@ -193,7 +193,7 @@ const UserBigSelect = (props) => {
   const renderEntities = (entities, openEntities, entityType, entityIcon) => (
     <ScrollView style={{ height: 306, marginTop: 4 }} scrollY>
       {entities.map((entity) => (
-        <View key={entity[`${entityType}Code`]}>
+        <Fragment key={entity[`${entityType}Code`]}>
           <View style={styles.entityContainer}>
             <View
               style={{ display: 'flex', alignItems: 'center', flexDirection: 'row' }}
@@ -272,7 +272,7 @@ const UserBigSelect = (props) => {
               </View>
             )
           ) : null}
-        </View>
+        </Fragment>
       ))}
     </ScrollView>
   );

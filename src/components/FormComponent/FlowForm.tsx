@@ -182,21 +182,19 @@ const FlowForm = React.forwardRef((props, ref) => {
 
   return (
     <Context.Provider value={{ remoteOptionContext }}>
-      <Form ref={formRef}>
-        <View style={{ background: '#F8F8F8', fontSize: '32rpx' }}>
-          {readyShow &&
-            components.map((item) => (
-              <FormComponent
-                key={item.fieldId}
-                config={item}
-                value={data?.[item.fieldId]}
-                components={components}
-                onChange={onFormChange}
-                visible={visibleData?.[item.fieldId] !== false}
-              />
-            ))}
-        </View>
-      </Form>
+      <View style={{ background: '#F8F8F8', fontSize: '32rpx' }}>
+        {readyShow &&
+          components.map((item) => (
+            <FormComponent
+              key={item.fieldId}
+              config={item}
+              value={data?.[item.fieldId]}
+              components={components}
+              onChange={onFormChange}
+              visible={visibleData?.[item.fieldId] !== false}
+            />
+          ))}
+      </View>
     </Context.Provider>
   );
 });
