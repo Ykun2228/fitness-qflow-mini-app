@@ -99,6 +99,13 @@ export default defineConfig(async (merge, { command, mode }) => {
             generateScopedName: '[name]__[local]___[hash:base64:5]'
           }
         }
+      },
+      router: {
+        // mode: 'multi',
+        customRoutes: {
+          '/pages/index/index': '/index'
+        },
+        // enhanceAnimation: false
       }
     },
     rn: {

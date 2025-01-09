@@ -49,10 +49,12 @@ const request = {
   setEnv(e) {
     env = e;
     host = env === 'prod' ? PROD_HOST : env === 'beta' ? BETA_HOST : PROD_HOST;
+    // host = '';
   },
 
   setToken(token) {
     header.Cookie = 'qToken=' + token;
+    // header.qToken = token;
   },
 
   getFullUrl(url) {

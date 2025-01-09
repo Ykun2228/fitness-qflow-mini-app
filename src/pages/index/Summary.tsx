@@ -95,10 +95,10 @@ export default function Summary(props, ref) {
           <View style={style.desc}>催办</View>
         </View>
       ) : null}
-      {type === 'todo' ? (
+      {data.subordinates > 0 && type === 'todo' ? (
         <View style={{ ...style.item, ...(status === 4 ? style.selected : {}) }} onClick={gotoSubOverdue}>
           <View style={style.number}>{data.subOverdue || 0}</View>
-          <View style={style.desc}>下属超时</View>
+          <View style={style.desc}>团队超时</View>
         </View>
       ) : null}
     </View>

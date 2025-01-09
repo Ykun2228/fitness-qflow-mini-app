@@ -7,5 +7,14 @@ export default {
     stats: true
   },
   mini: {},
-  h5: {}
+  h5: {
+    devServer: {
+      proxy: {
+        '/qflow': {
+          target: 'http://beta.kuaiflow.com',
+          changeOrigin: true
+        }
+      }
+    }
+  }
 };
