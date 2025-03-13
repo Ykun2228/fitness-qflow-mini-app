@@ -9,13 +9,40 @@ function App({ children }) {
   });
 
   Taro.useDidShow((config) => {
+    // tt.login({
+    //   success(res) {
+    //     if (res.code) {
+    //       console.log('获取临时登录凭证 code 成功:', res.code);
+    //       request.post('/qflow/auth/getApiToken', {
+    //         customCode: res.code,
+    //         enterpriseCode: 'qflow',
+    //         customType: 'feishu'
+    //       }).then((a) => {
+    //         console.log(a);
+    //         request.setToken(a.data.data);
+    //         
+    //       });
+    //     } else {
+    //       console.log('登录失败！' + res.errMsg);
+    //     }
+    //   },
+    //   fail(err) {
+    //     console.error(222, err);
+    //   }
+    // });
     if (process.env.NODE_ENV === 'development') {
       config = {
-        token: '060eb736-b47c-4e5b-b8ce-7e5224a62a4e',
+        token: '12de7d76-e2e3-4b16-ac81-f6a719adf1f8',
         env: 'beta',
-        platform: 'h5'
+        platform: 'dd'
       };
     }
+    config = {
+        token: '12de7d76-e2e3-4b16-ac81-f6a719adf1f8',
+        env: 'beta',
+        platform: 'dd'
+      };
+    console.log(config);
     if (process.env.USE_SUBPACKAGE) {
       utils.useSubPackage(true);
     }

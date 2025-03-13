@@ -348,9 +348,8 @@ const TaskCenter = forwardRef((props, ref) => {
                       }
                       setCategoryVisible(false);
                     }}
-                  >
-                    {option.label}
-                  </Radio>
+                  ></Radio>
+                  <Text class="radio-text">{option.label}</Text>
                 </Label>
               ))}
             </RadioGroup>

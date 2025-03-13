@@ -1,20 +1,22 @@
 import Taro from '@tarojs/taro';
 
 const PROD_HOST = 'https://www.kuaiflow.com';
-const BETA_HOST = 'http://beta.kuaiflow.com';
+const BETA_HOST = 'https://beta.kuaiflow.com';
 const DEV_HOST = 'http://localhost:3000';
 
 let env = 'prod';
 let host = PROD_HOST;
 
+const taroEnv = process.env.TARO_ENV;
 const header = {
   'Content-Type': 'application/json',
   Cookie: 'qToken='
 };
 
 const sendRequest = (options) => {
+  console.log(options);
   if (options?.showLoading) {
-    Taro.showToast({
+    Taro.showLoading({
       title: '加载中...',
       icon: 'loading',
       duration: 1e6
@@ -23,7 +25,7 @@ const sendRequest = (options) => {
   return Taro.request(options)
     .then((res) => {
       if (res?.data?.code === 401) {
-        Taro.showToast({
+        Taro.showLoading({
           title: '未登陆，请退出重试',
           icon: 'error',
           duration: 1e6
@@ -31,7 +33,12 @@ const sendRequest = (options) => {
         return;
       }
       if (options?.showLoading) {
-        Taro.hideToast();
+        try {
+          // Taro.hideToast();
+          Taro.hideLoading();
+        } catch (e) {
+          console.log(e);
+        }
       }
       if (res?.data?.status !== 0) {
         throw Error(res?.data?.msg);
@@ -40,7 +47,13 @@ const sendRequest = (options) => {
     })
     .finally((e) => {
       if (options?.showLoading) {
-        Taro.hideToast();
+        // Taro.hideToast();
+        try {
+          // Taro.hideToast();
+          Taro.hideLoading();
+        } catch (e) {
+          console.log(e);
+        }
       }
     });
 };
@@ -97,7 +110,7 @@ const request = {
     return sendRequest({
       url,
       method: 'POST',
-      data: data,
+      data: taroEnv === 'dd' ? JSON.stringify(data) : data,
       header: header,
       ...options
     });

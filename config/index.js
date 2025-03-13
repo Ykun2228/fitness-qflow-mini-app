@@ -27,6 +27,7 @@ export default defineConfig(async (merge, { command, mode }) => {
     sourceRoot: 'src',
     outputRoot: outputRoot,
     plugins: [
+      '@tarojs/plugin-platform-alipay-dd',
       [
         '@tarojs/plugin-platform-lark',
         {

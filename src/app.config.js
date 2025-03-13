@@ -21,9 +21,9 @@ if (process.env.USE_SUBPACKAGE) {
     pages: [
       'pages/index/index',
       'pages/detail/index',
-      'pages/handle/index',
       'pages/list/index',
       'pages/new/index',
+      'pages/handle/index',
       'pages/subflow/index',
       'pages/subOverdue/index'
     ],
