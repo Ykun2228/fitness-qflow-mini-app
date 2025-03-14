@@ -181,9 +181,8 @@ const UserBigSelect = (props) => {
               }}
               value={option.userCode}
               checked={valueKeys?.includes(option.userCode)}
-            >
-              {option.userName}
-            </Checkbox>
+            ></Checkbox>
+            <Text>{option.userName}</Text>
           </Label>
         ))}
       </CheckboxGroup>

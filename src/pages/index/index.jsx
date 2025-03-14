@@ -335,22 +335,20 @@ const TaskCenter = forwardRef((props, ref) => {
           <ScrollView style={{ height: 300 }} scrollY>
             <RadioGroup className="qf-checkbox-group-vertical">
               {flowCodeList?.map((option) => (
-                <Label key={option.value}>
-                  <Radio
-                    color="#2A82E4"
-                    value={option.value}
-                    checked={option.value === flowCode}
-                    onClick={() => {
-                      if (flowCode && option.value === flowCode) {
-                        setFlowCode('');
-                      } else {
-                        setFlowCode(option.value);
-                      }
-                      setCategoryVisible(false);
-                    }}
-                  ></Radio>
+                <View
+                  key={option.value}
+                  onClick={() => {
+                    if (flowCode && option.value === flowCode) {
+                      setFlowCode('');
+                    } else {
+                      setFlowCode(option.value);
+                    }
+                    setCategoryVisible(false);
+                  }}
+                >
+                  <Radio color="#2A82E4" value={option.value} checked={option.value === flowCode}></Radio>
                   <Text class="radio-text">{option.label}</Text>
-                </Label>
+                </View>
               ))}
             </RadioGroup>
           </ScrollView>

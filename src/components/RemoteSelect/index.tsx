@@ -20,15 +20,7 @@ import 'taro-ui/dist/style/index.scss';
 import DrawerInput from '@/components/DrawerInput';
 
 const RemoteSelect = (props) => {
-  const {
-    style,
-    config,
-    onChange,
-    placeholder,
-    multiple,
-    onValueChangeCallback,
-    showSearch = true
-  } = props;
+  const { style, config, onChange, placeholder, multiple, onValueChangeCallback, showSearch = true } = props;
   const { itemMap } = config;
   const [fetching, setFetching] = useState(false);
   const [options, setOptions] = useState([]);
@@ -136,13 +128,8 @@ const RemoteSelect = (props) => {
           <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onSelectChange}>
             {options?.map((option) => (
               <Label key={option.value}>
-                <Checkbox
-                  color="#2A82E4"
-                  value={option.value}
-                  checked={values?.includes(option.value)}
-                >
-                  {option.label}
-                </Checkbox>
+                <Checkbox color="#2A82E4" value={option.value} checked={values?.includes(option.value)}></Checkbox>
+                <Text>{option.label}</Text>
               </Label>
             ))}
           </CheckboxGroup>
@@ -165,9 +152,8 @@ const RemoteSelect = (props) => {
           <RadioGroup className="qf-radio-group-vertical" onChange={onSelectChange}>
             {options?.map((option) => (
               <Label key={option.value}>
-                <Radio color="#2A82E4" value={option.value} checked={v === option.value}>
-                  <View>{option.label}</View>
-                </Radio>
+                <Radio color="#2A82E4" value={option.value} checked={v === option.value}></Radio>
+                <Text>{option.label}</Text>
               </Label>
             ))}
           </RadioGroup>

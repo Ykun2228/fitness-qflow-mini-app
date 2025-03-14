@@ -66,9 +66,8 @@ export default function FlowMultiSelect(props) {
         <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onChange}>
           {options.map((option) => (
             <Label key={option.value}>
-              <Checkbox color="#2A82E4" value={option.value} checked={values?.includes(option.value)}>
-                {option.label}
-              </Checkbox>
+              <Checkbox color="#2A82E4" value={option.value} checked={values?.includes(option.value)}></Checkbox>
+              <Text>{option.label}</Text>
             </Label>
           ))}
         </CheckboxGroup>

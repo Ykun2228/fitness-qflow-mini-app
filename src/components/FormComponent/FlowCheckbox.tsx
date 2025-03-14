@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useContext } from 'react';
-import { Checkbox, CheckboxGroup, Label } from '@tarojs/components';
+import { Checkbox, CheckboxGroup, Label, Text } from '@tarojs/components';
 import { AtCheckbox } from 'taro-ui';
 import request from '@/utils/request';
 import 'taro-ui/dist/style/index.scss';
@@ -87,15 +87,16 @@ export default function FlowCheckbox(props) {
     >
       {options.map((item, i) => {
         return (
-          <Checkbox
-            disabled={readonly}
-            color="#2A82E4"
-            key={i}
-            value={item.value}
-            checked={values.find((v) => v === item.value)}
-          >
-            {item.label}
-          </Checkbox>
+          <Label>
+            <Checkbox
+              disabled={readonly}
+              color="#2A82E4"
+              key={i}
+              value={item.value}
+              checked={values.find((v) => v === item.value)}
+            ></Checkbox>
+            <Text>{item.label}</Text>
+          </Label>
         );
       })}
     </CheckboxGroup>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Taro from '@tarojs/taro';
-import { View, Text, Input, Picker, ScrollView, Image, RadioGroup, Radio } from '@tarojs/components';
+import { View, Text, Input, Picker, ScrollView, Image, RadioGroup, Radio, Label } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
 import request from '@/utils/request';
 import utils from '@/utils/utils';
@@ -356,17 +356,19 @@ export default function SubOverdueDrawer(props) {
       {!(flowCode || userCode || deptCode) && (
         <View style={{ padding: '20rpx' }}>
           <RadioGroup onChange={handleSelectChange}>
-            <Radio color="#2A82E4" value="flowType" checked={searchType === 'flowType'}>
-              按任务类型
-            </Radio>
-            <Radio
-              style={{ marginLeft: 10 }}
-              color="#2A82E4"
-              value="organization"
-              checked={searchType === 'organization'}
-            >
-              按组织架构
-            </Radio>
+            <Label>
+              <Radio color="#2A82E4" value="flowType" checked={searchType === 'flowType'}></Radio>
+              <Text>按任务类型</Text>
+            </Label>
+            <Label>
+              <Radio
+                style={{ marginLeft: 10 }}
+                color="#2A82E4"
+                value="organization"
+                checked={searchType === 'organization'}
+              ></Radio>
+              <Text>按组织架构</Text>
+            </Label>
           </RadioGroup>
         </View>
       )}

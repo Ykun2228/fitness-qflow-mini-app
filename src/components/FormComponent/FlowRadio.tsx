@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useContext } from 'react';
-import { Radio, RadioGroup, Label } from '@tarojs/components';
+import { Radio, RadioGroup, Label, Text } from '@tarojs/components';
 import Request from '@/utils/request';
 import Context from './Context';
 
@@ -96,9 +96,10 @@ export default function FlowRadio(props) {
     >
       {options.map((item, i) => {
         return (
-          <Radio disabled={readonly} value={item.value} color="#2A82E4" checked={item.value === value}>
-            {item.label}
-          </Radio>
+          <Label>
+            <Radio disabled={readonly} value={item.value} color="#2A82E4" checked={item.value === value}></Radio>
+            <Text>{item.label}</Text>
+          </Label>
         );
       })}
     </RadioGroup>

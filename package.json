@@ -39,7 +39,11 @@
     "dev:lark": "npm run build:lark -- --watch",
     "test": "jest"
   },
-  "browserslist": ["last 3 versions", "Android >= 4.1", "ios >= 8"],
+  "browserslist": [
+    "last 3 versions",
+    "Android >= 4.1",
+    "ios >= 8"
+  ],
   "author": "",
   "dependencies": {
     "@babel/runtime": "^7.21.5",
@@ -48,6 +52,7 @@
     "@tarojs/plugin-framework-react": "3.6.35",
     "@tarojs/plugin-less": "^2.2.10",
     "@tarojs/plugin-platform-alipay": "3.6.35",
+    "@tarojs/plugin-platform-alipay-dd": "~0.2.0",
     "@tarojs/plugin-platform-h5": "3.6.35",
     "@tarojs/plugin-platform-harmony-hybrid": "3.6.35",
     "@tarojs/plugin-platform-jd": "3.6.35",
@@ -55,13 +60,13 @@
     "@tarojs/plugin-platform-qq": "3.6.35",
     "@tarojs/plugin-platform-swan": "3.6.35",
     "@tarojs/plugin-platform-tt": "3.6.35",
-    "@tarojs/plugin-platform-alipay-dd": "0.3.1",
     "@tarojs/plugin-platform-weapp": "3.6.35",
     "@tarojs/react": "3.6.35",
     "@tarojs/runtime": "3.6.35",
     "@tarojs/shared": "3.6.35",
     "@tarojs/taro": "3.6.35",
     "js-base64": "^3.7.7",
+    "lodash": "^4.17.21",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "taro-ui": "^3.3.0"

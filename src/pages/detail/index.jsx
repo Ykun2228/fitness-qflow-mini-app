@@ -539,7 +539,6 @@ const TaskDetail = (props) => {
         className="qf-task-main-operations"
         style={{ height: utils.isFullScreen ? '140rpx' : '120rpx' }}
         scrollX
-        scrollY
       >
         {data?.operateButtons?.map((button, index) => (
           <Button

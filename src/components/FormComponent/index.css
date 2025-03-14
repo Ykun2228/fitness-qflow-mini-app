@@ -41,6 +41,8 @@
   border-radius: 8rpx;
   font-size: 32rpx;
   line-height: 56rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 input::placeholder,

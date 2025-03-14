@@ -3,6 +3,25 @@ import request from './utils/request';
 import utils from './utils/utils';
 import './app.scss';
 
+const taroEnv = process.env.TARO_ENV;
+if (taroEnv === 'dd') {
+  Object.assign(global, {
+    Array: Array,
+    Date: Date,
+    Error: Error,
+    Function: Function,
+    Math: Math,
+    Object: Object,
+    RegExp: RegExp,
+    String: String,
+    TypeError: TypeError,
+    setTimeout: setTimeout,
+    clearTimeout: clearTimeout,
+    setInterval: setInterval,
+    clearInterval: clearInterval
+  });
+}
+
 function App({ children }) {
   useLaunch(() => {
     console.log('QFlow launched.');
@@ -20,7 +39,7 @@ function App({ children }) {
     //       }).then((a) => {
     //         console.log(a);
     //         request.setToken(a.data.data);
-    //         
+    //
     //       });
     //     } else {
     //       console.log('登录失败！' + res.errMsg);
@@ -32,17 +51,11 @@ function App({ children }) {
     // });
     if (process.env.NODE_ENV === 'development') {
       config = {
-        token: '12de7d76-e2e3-4b16-ac81-f6a719adf1f8',
+        token: '17f6f497-2058-4af8-9a45-ab1820b1b494',
         env: 'beta',
         platform: 'dd'
       };
     }
-    config = {
-        token: '12de7d76-e2e3-4b16-ac81-f6a719adf1f8',
-        env: 'beta',
-        platform: 'dd'
-      };
-    console.log(config);
     if (process.env.USE_SUBPACKAGE) {
       utils.useSubPackage(true);
     }
