@@ -169,68 +169,68 @@ const TreeDiagram = ({ data }) => {
   }
   calcNodeYPositions();
 
+  const lines = [];
+  function drawConnections(node) {
+    if (!node || !node.children) return;
+
+    node.children.forEach((child) => {
+      const parentNode = nodeMap[node.nodeId];
+      const childNode = nodeMap[child.nodeId];
+
+      lines.push(
+        `<line x1="${parentNode.x}" y1="${parentNode.y}" x2="${childNode.x}" y2="${childNode.y}" stroke="#A6A6A6" />`
+      );
+
+      drawConnections(child);
+    });
+  }
+  drawConnections(data.tree);
+
   levelOrder.forEach((level, i) => {
     levelOrder[i] = level.filter((nodeId) => !nodeMap[nodeId].isPlaceHolder);
   });
 
   const radius = 18;
 
-  const svgContent = `
-  <svg width="${levelOrder.length * 120 + offset.x * 2}" height="${
-    maxHeight + offset.y * 2 + 15
-  }" xmlns="http://www.w3.org/2000/svg">
-    ${levelOrder
-      .flatMap((level) =>
-        level.map((nodeId) => {
-          const node = nodeMap[nodeId];
-          if (!node.children) return '';
-          return node.children
-            .map((child) => {
-              const childNode = nodeMap[child.nodeId];
-              return `
-          <line x1="${node.x}" y1="${node.y}" x2="${childNode.x}" y2="${childNode.y}" stroke="#A6A6A6" />
-        `;
-            })
-            .join('');
-        })
-      )
-      .join('')}
-    ${levelOrder
-      .flatMap((level) =>
-        level.map((nodeId) => {
-          const node = nodeMap[nodeId];
-          let fillColor = '#fff';
-          let strokeColor = '#ccc';
-          if (node.status === 'completed') {
-            fillColor = '#ccc';
-            strokeColor = '#ccc';
-          } else if (node.status === 'active') {
-            fillColor = '#2A82E4';
-            strokeColor = '#2A82E4';
-          }
+  const polygons = levelOrder
+    .flatMap((level) =>
+      level.map((nodeId) => {
+        const node = nodeMap[nodeId];
+        let fillColor = '#fff';
+        let strokeColor = '#ccc';
+        if (node.status === 'completed') {
+          fillColor = '#ccc';
+          strokeColor = '#ccc';
+        } else if (node.status === 'active') {
+          fillColor = '#2A82E4';
+          strokeColor = '#2A82E4';
+        }
 
-          if (node.elementType === 'ParallelGateway' || node.elementType === 'ExclusiveGateway') {
-            return `
-          <polygon points="${node.x},${node.y - radius} ${node.x + radius},${node.y} ${node.x},${node.y + radius} ${
+        if (node.elementType === 'ParallelGateway' || node.elementType === 'ExclusiveGateway') {
+          return `<polygon points="${node.x},${node.y - radius} ${node.x + radius},${node.y} ${node.x},${node.y + radius} ${
             node.x - radius
           },${node.y}"
-            fill="${fillColor}" stroke="${strokeColor}" stroke-width="2px" />
-        `;
-          }
+            fill="${fillColor}" stroke="${strokeColor}" stroke-width="2px" />`;
+        }
 
-          return `
-        <g class="node">
+        return `<g class="node">
           <circle cx="${node.x}" cy="${node.y}" r="${node.elementType === 'StartEvent' || node.elementType === 'EndEvent' ? 10 : radius}" fill="${fillColor}" stroke="${strokeColor}" />
           <text x="${node.x}" y="${
             node.y + 35
           }" style="text-anchor: middle; dominant-baseline: middle; font-size: 12px;">${node.nodeName || ''}</text>
-        </g>
-      `;
-        })
-      )
-      .join('')}
-  </svg>
-`;
+        </g>`;
+      })
+    )
+    .join('');
+
+  const svgContent = `
+    <svg width="${levelOrder.length * 120 + offset.x * 2}" height="${
+      maxHeight + offset.y * 2 + 15
+    }" xmlns="http://www.w3.org/2000/svg">
+      ${lines.join('')}
+      ${polygons}
+    </svg>
+  `;
 
   const imgSrc = `data:image/svg+xml;base64,${Base64.encode(svgContent)}`;
   return (

@@ -14,7 +14,6 @@ const header = {
 };
 
 const sendRequest = (options) => {
-  console.log(options);
   if (options?.showLoading) {
     Taro.showLoading({
       title: '加载中...',
