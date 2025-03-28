@@ -36,6 +36,7 @@
     "dev:harmony-hybrid": "npm run build:harmony-hybrid -- --watch",
     "build:lark-embed": "taro build --type lark --blended && cd ./dist/prod && rm ./qflow-lark-embed.zip ; zip -r ./qflow-lark-embed.zip ./lark-embed",
     "build:lark": "taro build --type lark",
+    "build:dd-embed": "taro build --type dd --blended",
     "dev:lark": "npm run build:lark -- --watch",
     "test": "jest"
   },

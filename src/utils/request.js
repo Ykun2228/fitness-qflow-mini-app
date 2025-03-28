@@ -58,6 +58,10 @@ const sendRequest = (options) => {
 };
 
 const request = {
+  setHost(h) {
+    host = h;
+  },
+
   setEnv(e) {
     env = e;
     host = env === 'prod' ? PROD_HOST : env === 'beta' ? BETA_HOST : PROD_HOST;

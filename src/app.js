@@ -59,7 +59,9 @@ function App({ children }) {
     if (process.env.USE_SUBPACKAGE) {
       utils.useSubPackage(true);
     }
-    if (config.env) {
+    if (config.host) {
+      request.setHost(config.host);
+    } else if (config.env) {
       request.setEnv(config.env);
     }
     if (config.token) {
