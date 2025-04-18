@@ -334,18 +334,45 @@ const TaskDetail = (props) => {
       return '-';
     }
 
-    if (typeof value.text !== 'undefined') {
-      return <View style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>{value.text}</View>;
-    } else if (typeof value.number !== 'undefined') {
+    // if (typeof value.text !== 'undefined') {
+    //   return <View style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>{value.text}</View>;
+    // } else if (typeof value.number !== 'undefined') {
+    //   return value.number;
+    // } else if (value.range) {
+    //   return value.range.from + ' ~ ' + value.range.to;
+    // } else if (value.option) {
+    //   return value.option.label;
+    // } else if (value.options) {
+    //   return value.options.map((option) => option.label).join('、');
+    // } else if (value.urls) {
+    //   return value.urls.join('、');
+    // }
+    if (value.dataType === 'string') {
+      if (value.useType === 'option') {
+        return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.label}</Text>;
+      }
+      return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value}</Text>;
+    } else if (value.dataType === 'number') {
       return value.number;
-    } else if (value.range) {
-      return value.range.from + ' ~ ' + value.range.to;
-    } else if (value.option) {
-      return value.option.label;
-    } else if (value.options) {
-      return value.options.map((option) => option.label).join('、');
-    } else if (value.urls) {
-      return value.urls.join('、');
+    } else if (value.dataType === 'boolean') {
+      return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value ? '是' : '否'}</Text>;
+    } else if (value.dataType === 'datetime') {
+      return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value}</Text>;
+    } else if (value.dataType === 'datetimerange') {
+      return (
+        <Text style={{ whiteSpace: 'pre-wrap' }}>
+          {value.value.start} ~ {value.value.end}
+        </Text>
+      );
+    } else if (value.dataType === 'employee') {
+      return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.name}</Text>;
+    } else if (value.dataType === 'array') {
+      if (value.useType === 'option') {
+        return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.labels.join('、')}</Text>;
+      } else if (value.useType === 'employee') {
+        return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value.map((item) => item.name).join('、')}</Text>;
+      }
+      return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value.join('、')}</Text>;
     }
   }, []);
 
