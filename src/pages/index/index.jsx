@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
-import Taro from '@tarojs/taro';
+import Taro, { usePullDownRefresh } from '@tarojs/taro';
 import { View, Text, Label, Input, Select, ScrollView, Skeleton, Image, RadioGroup, Radio } from '@tarojs/components';
 import { AtButton, AtFloatLayout } from 'taro-ui';
 import request from '@/utils/request';
@@ -75,6 +75,10 @@ const TaskCenter = forwardRef((props, ref) => {
     // }
   }, [dataVersion]);
 
+  usePullDownRefresh(() => {
+    refreshLoad();
+  });
+
   const queryNew = () => {
     request
       .get('/qflow/order/query/get_todo_update')
@@ -131,6 +135,7 @@ const TaskCenter = forwardRef((props, ref) => {
       .finally(() => {
         setLoading(false);
         setRefreshing(false);
+        Taro.stopPullDownRefresh();
       });
   };
 
