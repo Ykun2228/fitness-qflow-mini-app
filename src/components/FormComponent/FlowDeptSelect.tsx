@@ -25,17 +25,17 @@ export default function FlowDeptSelect(props) {
     if (value) {
       if (inputConfig.multiple) {
         props.onChange({
-          options: value.map((dept) => ({
-            value: dept.deptCode,
-            label: dept.deptName
-          }))
+          dataType: 'array',
+          useType: 'option',
+          value: value.map((dept) => dept.deptCode),
+          labels: value.map((dept) => dept.deptName)
         });
       } else {
         props.onChange({
-          option: {
-            value: value.deptCode,
-            label: value.deptName
-          }
+          dataType: 'string',
+          useType: 'option',
+          value: value.deptCode,
+          label: value.deptName
         });
       }
     } else {
@@ -45,17 +45,17 @@ export default function FlowDeptSelect(props) {
 
   let value;
   if (inputConfig.multiple) {
-    value = props.value?.options
-      ? props.value?.options.map((option) => ({
-          deptCode: option.value,
-          deptName: option.label
+    value = props.value?.value
+      ? props.value?.value.map((v, i) => ({
+          deptCode: v,
+          deptName: props.value?.labels?.[i]
         }))
       : [];
   } else {
-    value = props.value?.option
+    value = props.value?.value
       ? {
-          deptCode: props.value?.option.value,
-          deptName: props.value?.option.label
+          deptCode: props.value?.value,
+          deptName: props.value?.label
         }
       : null;
   }

@@ -68,10 +68,10 @@ export default function FlowRadio(props) {
 
     if (selectedOption) {
       props.onChange?.({
-        option: {
-          value: selectedOption.value,
-          label: selectedOption.label
-        }
+        dataType: 'string',
+        useType: 'option',
+        value: selectedOption.value,
+        label: selectedOption.label
       });
     } else {
       props.onChange?.(null);
@@ -79,14 +79,14 @@ export default function FlowRadio(props) {
   };
 
   const componentProps = {
-    value: props.value?.option?.value ?? defaultValue,
+    value: props.value?.value ?? defaultValue,
     onChange: onChange,
     placeholder: inputConfig?.placeholder,
     options: options,
     disabled: readonly
   };
 
-  const value = props.value === undefined ? defaultValue : props.value?.option?.value;
+  const value = props.value === undefined ? defaultValue : props.value?.value;
 
   return (
     <RadioGroup

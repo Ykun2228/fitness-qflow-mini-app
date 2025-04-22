@@ -41,10 +41,10 @@ export default function FlowSelect(props) {
       const selectedOption = options.find((option) => option.value === e.target.value);
       if (selectedOption) {
         props.onChange({
-          option: {
-            value: selectedOption.value,
-            label: selectedOption.label
-          }
+          dataType: 'string',
+          useType: 'option',
+          value: selectedOption.value,
+          label: selectedOption.label
         });
       } else {
         props.onChange(null);
@@ -53,7 +53,7 @@ export default function FlowSelect(props) {
     };
 
     const componentProps = {
-      value: props.value?.option?.value || null,
+      value: props.value?.value || null,
       onChange: onChange,
       range: options,
       rangeKey: 'label',
@@ -64,7 +64,7 @@ export default function FlowSelect(props) {
       <DrawerInput
         disabled={readonly}
         inline={props.inline}
-        inputContent={props.value?.option?.label}
+        inputContent={props.value?.label}
         open={isOpened}
         onOpen={() => setOpened(true)}
         onClose={() => setOpened(false)}
@@ -72,7 +72,7 @@ export default function FlowSelect(props) {
         <RadioGroup className="qf-radio-group-vertical" onChange={onChange}>
           {options.map((option) => (
             <Label key={option.value}>
-              <Radio color="#2A82E4" value={option.value} checked={props.value?.option?.value === option.value}></Radio>
+              <Radio color="#2A82E4" value={option.value} checked={props.value?.value === option.value}></Radio>
               <Text>{option.label}</Text>
             </Label>
           ))}
@@ -84,10 +84,10 @@ export default function FlowSelect(props) {
       if (value) {
         props.onChange(
           {
-            option: {
-              value: value.value,
-              label: value.label
-            }
+            dataType: 'string',
+            useType: 'option',
+            value: value.value,
+            label: value.label
           },
           value.data
         );
@@ -97,7 +97,7 @@ export default function FlowSelect(props) {
     };
 
     const componentProps = {
-      value: props.value?.option || null,
+      value: props.value?.value || null,
       onChange: onChange,
       placeholder: inputConfig?.placeholder,
       disabled: readonly,

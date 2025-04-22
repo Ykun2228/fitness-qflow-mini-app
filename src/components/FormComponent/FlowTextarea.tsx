@@ -22,12 +22,13 @@ export default function FlowTextarea(props) {
 
   const onChange = (e) => {
     props.onChange({
-      text: e.target.value
+      dataType: 'string',
+      value: e.target.value
     });
   };
 
   const componentProps = {
-    value: props.value?.text || null,
+    value: props.value?.value || null,
     onInput: onChange,
     placeholder: inputConfig?.placeholder || '请填写',
     rows: 4,

@@ -25,16 +25,19 @@ export default function FlowUserSelect(props) {
     if (value) {
       if (inputConfig.multiple) {
         props.onChange({
-          options: value.map((user) => ({
-            value: user.userCode,
-            label: user.userName
+          dataType: 'array',
+          useType: 'employee',
+          value: value.map((user) => ({
+            code: user.userCode,
+            name: user.userName
           }))
         });
       } else {
         props.onChange({
-          option: {
-            value: value.userCode,
-            label: value.userName
+          dataType: 'employee',
+          value: {
+            code: value.userCode,
+            name: value.userName
           }
         });
       }
@@ -45,17 +48,17 @@ export default function FlowUserSelect(props) {
 
   let value;
   if (inputConfig.multiple) {
-    value = props.value?.options
-      ? props.value?.options.map((option) => ({
-          userCode: option.value,
-          userName: option.label
+    value = props.value?.value
+      ? props.value?.value.map((option) => ({
+          userCode: option.code,
+          userName: option.name
         }))
       : [];
   } else {
-    value = props.value?.option
+    value = props.value?.value
       ? {
-          userCode: props.value?.option.value,
-          userName: props.value?.option.label
+          userCode: props.value?.value.code,
+          userName: props.value?.value.name
         }
       : null;
   }

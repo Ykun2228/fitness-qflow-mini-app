@@ -40,7 +40,10 @@ export default function FlowMultiSelect(props) {
       const selectedOptions = options.filter((option) => values.includes(option.value));
       if (selectedOptions?.length) {
         props.onChange({
-          options: selectedOptions
+          dataType: 'array',
+          useType: 'option',
+          value: selectedOptions.map((item) => item.value),
+          labels: selectedOptions.map((item) => item.label)
         });
       } else {
         props.onChange(null);
@@ -48,7 +51,7 @@ export default function FlowMultiSelect(props) {
     };
 
     const componentProps = {
-      value: props.value?.options ? props.value?.options?.map((option) => option.value) : null,
+      value: props.value?.value,
       onChange: onChange,
       range: options.map((a) => a.label),
       rangeKey: 'label',
@@ -56,13 +59,9 @@ export default function FlowMultiSelect(props) {
       disabled: readonly
     };
 
-    const values = props.value?.options?.map((option) => option.value);
+    const values = props.value?.value;
     return (
-      <DrawerInput
-        disabled={readonly}
-        inline={props.inline}
-        inputContent={props.value?.options?.map((option) => option.label).join(', ')}
-      >
+      <DrawerInput disabled={readonly} inline={props.inline} inputContent={props.value?.labels?.join(', ')}>
         <CheckboxGroup className="qf-checkbox-group-vertical" onChange={onChange}>
           {options.map((option) => (
             <Label key={option.value}>
@@ -77,10 +76,10 @@ export default function FlowMultiSelect(props) {
     const onChange = (value) => {
       if (value && value.length > 0) {
         props.onChange({
-          options: value.map((item) => ({
-            value: item.value,
-            label: item.label
-          }))
+          dataType: 'array',
+          useType: 'option',
+          value: value.map((item) => item.value),
+          labels: value.map((item) => item.label)
         });
       } else {
         props.onChange(null);
@@ -88,7 +87,7 @@ export default function FlowMultiSelect(props) {
     };
 
     const componentProps = {
-      value: props.value?.options || null,
+      value: props.value?.value || null,
       onChange: onChange,
       placeholder: inputConfig?.placeholder,
       multiple: true,

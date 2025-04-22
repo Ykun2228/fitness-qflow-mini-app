@@ -61,12 +61,14 @@ export default function FlowMediaUpload(props) {
               type: file.type
             }
           ];
-          if (props.value?.urls?.length > 0) {
-            newData = newData.concat(props.value?.urls);
+          if (props.value?.value?.length > 0) {
+            newData = newData.concat(props.value?.value);
           }
 
           props.onChange({
-            urls: newData
+            dataType: 'array',
+            useType: 'link',
+            value: newData
           });
         }
       })
@@ -97,7 +99,7 @@ export default function FlowMediaUpload(props) {
       sourceType: inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'],
       success: (res) => {
         const tempFiles = res.tempFiles;
-        if (props.value?.urls?.length + tempFiles.length >= inputConfig?.maxUploadNum) {
+        if (props.value?.value?.length + tempFiles.length >= inputConfig?.maxUploadNum) {
           Taro.showToast({
             title: '最多上传 ' + (inputConfig?.maxUploadNum ?? 1) + '个',
             icon: 'none',
@@ -134,9 +136,11 @@ export default function FlowMediaUpload(props) {
   };
 
   const onRemove = (file, key) => {
-    const updatedUrls = props.value?.urls?.filter((url) => url.path !== key);
+    const updatedUrls = props.value?.value?.filter((url) => url.path !== key);
     props.onChange({
-      urls: updatedUrls
+      dataType: 'array',
+      useType: 'link',
+      value: updatedUrls
     });
     setUploadingFiles(uploadingFiles.filter((item) => item !== file));
   };
@@ -150,20 +154,10 @@ export default function FlowMediaUpload(props) {
         {uploadingFiles.map((file, index) => (
           <View key={file.fileKey} className="uploading-file">
             {file.type === 'image' && (
-              <PreviewImage
-                id={file.fileKey}
-                className="uploading-file-target"
-                mode="aspectFit"
-                src={file.filePath}
-              />
+              <PreviewImage id={file.fileKey} className="uploading-file-target" mode="aspectFit" src={file.filePath} />
             )}
             {file.type === 'video' && (
-              <PreviewVideo
-                id={file.fileKey}
-                className="uploading-file-target"
-                mode="aspectFit"
-                src={file.filePath}
-              />
+              <PreviewVideo id={file.fileKey} className="uploading-file-target" mode="aspectFit" src={file.filePath} />
             )}
             {file.status === 'loading' && (
               <View
@@ -189,7 +183,7 @@ export default function FlowMediaUpload(props) {
             </View>
           </View>
         ))}
-        {props.value?.urls
+        {props.value?.value
           ?.filter((url) => !uploadingFiles?.find((f) => f.fileKey === url.path))
           .map((url, index) => (
             <View key={url.path} className="uploaded-file">

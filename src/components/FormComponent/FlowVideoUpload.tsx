@@ -58,12 +58,14 @@ export default function FlowVideoUpload(props) {
               path: data.data
             }
           ];
-          if (props.value?.urls?.length > 0) {
-            newData = newData.concat(props.value?.urls);
+          if (props.value?.value?.length > 0) {
+            newData = newData.concat(props.value?.value);
           }
 
           props.onChange({
-            urls: newData
+            dataType: 'array',
+            useType: 'link',
+            value: newData
           });
         }
       })
@@ -86,7 +88,7 @@ export default function FlowVideoUpload(props) {
       sourceType: inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'],
       success: (res) => {
         const tempFilePath = res.tempFilePath;
-        if (props.value?.urls?.length + 1 >= inputConfig?.maxUploadNum) {
+        if (props.value?.value?.length + 1 >= inputConfig?.maxUploadNum) {
           Taro.showToast({
             title: '最多上传 ' + (inputConfig?.maxUploadNum ?? 1) + '个',
             icon: 'none',
@@ -116,9 +118,11 @@ export default function FlowVideoUpload(props) {
   };
 
   const onRemove = (file, key) => {
-    const updatedUrls = props.value?.urls?.filter((url) => url.path !== key);
+    const updatedUrls = props.value?.value?.filter((url) => url.path !== key);
     props.onChange({
-      urls: updatedUrls
+      dataType: 'array',
+      useType: 'link',
+      value: updatedUrls
     });
     setUploadingFiles(uploadingFiles.filter((item) => item !== file));
   };
@@ -161,7 +165,7 @@ export default function FlowVideoUpload(props) {
             </View>
           </View>
         ))}
-        {props.value?.urls
+        {props.value?.value
           ?.filter((url) => !uploadingFiles?.find((f) => f.fileKey === url.path))
           .map((url, index) => (
             <View key={url.path} className="uploaded-file">

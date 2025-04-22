@@ -26,7 +26,8 @@ export default function FlowDatePicker(props) {
     // const value = e.target.value;
     if (value) {
       props.onChange({
-        text: value
+        dataType: 'datetime',
+        value: value.format('YYYY-MM-DD HH:mm:ss')
       });
     } else {
       props.onChange(null);
@@ -35,7 +36,7 @@ export default function FlowDatePicker(props) {
 
   const componentProps = {
     inline: props.inline,
-    value: props.value?.text ? props.value?.text : null,
+    value: props.value?.value ? props.value?.value : null,
     onChange: onChange,
     format: inputConfig.format,
     placeholder: inputConfig?.placeholder,

@@ -24,12 +24,13 @@ export default function FlowInput(props) {
   } = props.config;
   const onChange = (e) => {
     props.onChange({
-      text: e.target.value
+      dataType: 'string',
+      value: e.target.value
     });
   };
 
   const componentProps = {
-    value: props.value?.text || '',
+    value: props.value?.value || '',
     onInput: onChange,
     placeholder: inputConfig?.placeholder || '请填写',
     allowClear: inputConfig?.clearButtonVisible,

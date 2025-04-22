@@ -35,22 +35,23 @@ export default function FlowInput(props) {
   const onChange = (e) => {
     setNumberText(e.target.value);
     const parsed = parseNumber(e.target.value);
-    if (parsed !== props.value?.number) {
+    if (parsed !== props.value?.value) {
       props.onChange(
         isNaN(parsed)
           ? null
           : {
-              number: parsed
+              dataType: 'number',
+              value: parsed
             }
       );
     }
   };
 
   const componentProps = {
-    value: parseNumber(numberText) !== props.value?.number ? props.value?.number : numberText,
+    value: parseNumber(numberText) !== props.value?.value ? props.value?.value : numberText,
     onInput: onChange,
     onBlur: () => {
-      setNumberText(props.value?.number ?? '');
+      setNumberText(props.value?.value ?? '');
     },
     placeholder: inputConfig?.placeholder || '请填写',
     disabled: readonly,

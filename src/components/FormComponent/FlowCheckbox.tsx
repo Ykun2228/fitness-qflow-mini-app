@@ -66,10 +66,13 @@ export default function FlowCheckbox(props) {
     const selectedOptions = options.filter((option) => values.includes(option.value));
     if (selectedOptions?.length) {
       props.onChange({
-        options: selectedOptions
+        dataType: 'array',
+        useType: 'option',
+        value: selectedOptions.map((item) => item.value),
+        labels: selectedOptions.map((item) => item.label)
       });
     } else {
-      props.onChange({ options: [] });
+      props.onChange({ dataType: 'array', useType: 'option', value: [], labels: [] });
     }
   };
 
@@ -78,7 +81,14 @@ export default function FlowCheckbox(props) {
     disabled: readonly
   };
 
-  const values = (props.value === undefined ? defaultValue : props.value?.options?.map((option) => option.value)) || [];
+  const values = props.value?.value
+    ? props.value?.value?.map((v, i) => {
+        return {
+          value: v,
+          label: props.value?.labels?.[i] ?? v
+        };
+      })
+    : [];
 
   return (
     <CheckboxGroup

@@ -60,12 +60,14 @@ export default function FlowImageUpload(props) {
               path: data.data
             }
           ];
-          if (props.value?.urls?.length > 0) {
-            newData = newData.concat(props.value?.urls);
+          if (props.value?.value?.length > 0) {
+            newData = newData.concat(props.value?.value);
           }
 
           props.onChange({
-            urls: newData
+            dataType: 'array',
+            useType: 'link',
+            value: newData
           });
         }
       })
@@ -89,7 +91,7 @@ export default function FlowImageUpload(props) {
       sourceType: inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'],
       success: (res) => {
         const tempFilePaths = res.tempFilePaths;
-        if (props.value?.urls?.length + res.tempFilePaths.length > inputConfig?.maxUploadNum) {
+        if (props.value?.value?.length + res.tempFilePaths.length > inputConfig?.maxUploadNum) {
           Taro.showToast({
             title: '最多上传 ' + (inputConfig?.maxUploadNum || 1) + '个',
             icon: 'none',
@@ -101,10 +103,7 @@ export default function FlowImageUpload(props) {
         const tempFiles = res.tempFiles;
         let shouldUpload = true;
         tempFiles.forEach((file) => {
-          if (
-            inputConfig?.maxUploadSize > 0 &&
-            file.size / 1024 / 1024 > inputConfig?.maxUploadSize
-          ) {
+          if (inputConfig?.maxUploadSize > 0 && file.size / 1024 / 1024 > inputConfig?.maxUploadSize) {
             shouldUpload = false;
             Taro.showToast({
               title: '文件必须小于 ' + inputConfig?.maxUploadSize + 'MB',
@@ -127,9 +126,11 @@ export default function FlowImageUpload(props) {
   };
 
   const onRemove = (file, key) => {
-    const updatedUrls = props.value?.urls?.filter((url) => url.path !== key);
+    const updatedUrls = props.value?.value?.filter((url) => url.path !== key);
     props.onChange({
-      urls: updatedUrls
+      dataType: 'array',
+      useType: 'link',
+      value: updatedUrls
     });
     setUploadingFiles(uploadingFiles.filter((item) => item !== file));
   };
@@ -167,7 +168,7 @@ export default function FlowImageUpload(props) {
             </View>
           </View>
         ))}
-        {props.value?.urls
+        {props.value?.value
           ?.filter((url) => !uploadingFiles?.find((f) => f.fileKey === url.path))
           .map((url, index) => (
             <View key={url.path} className="uploaded-file">
