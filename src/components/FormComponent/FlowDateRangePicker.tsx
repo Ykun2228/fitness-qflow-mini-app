@@ -30,8 +30,8 @@ export default function FlowDateRangePicker(props) {
       props.onChange({
         dataType: 'datetimerange',
         value: {
-          start: value[0].format('YYYY-MM-DD HH:mm:ss'),
-          end: value[1].format('YYYY-MM-DD HH:mm:ss')
+          start: value[0], //.format('YYYY-MM-DD HH:mm:ss'),
+          end: value[1] //.format('YYYY-MM-DD HH:mm:ss')
         }
       });
     } else {
@@ -51,9 +51,9 @@ export default function FlowDateRangePicker(props) {
       <HorizonFormItem label={'开始时间'} style={itemStyle}>
         <DateTimePicker
           format={inputConfig.format}
-          value={props.value?.value?.from}
+          value={props.value?.value?.start}
           onChange={(v) => {
-            onChange({
+            props.onChange({
               dataType: 'datetimerange',
               value: {
                 start: v,
@@ -67,12 +67,12 @@ export default function FlowDateRangePicker(props) {
       <HorizonFormItem label={'结束时间'} style={itemStyle}>
         <DateTimePicker
           format={inputConfig.format}
-          value={props.value?.value?.to}
+          value={props.value?.value?.end}
           onChange={(v) => {
-            onChange({
+            props.onChange({
               dataType: 'datetimerange',
               value: {
-                start: props.value?.value?.from,
+                start: props.value?.value?.start,
                 end: v
               }
             });

@@ -257,7 +257,7 @@ const TaskDetail = (props) => {
     } else if (type === 'video') {
       return (
         <View style={{ display: 'flex', flexWrap: 'wrap' }}>
-          {value?.urls?.map((url, i) => {
+          {value?.value?.map((url, i) => {
             return (
               <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
                 <AuthVideo className="upload-file-target" fileKey={url.path} />
@@ -269,7 +269,7 @@ const TaskDetail = (props) => {
     } else if (type === 'img') {
       return (
         <View style={{ display: 'flex', flexWrap: 'wrap' }}>
-          {value?.urls?.map((url, i) => {
+          {value?.value?.map((url, i) => {
             return (
               <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
                 <AuthImage className="upload-file-target" mode="aspectFit" fileKey={url.path} />
@@ -281,7 +281,7 @@ const TaskDetail = (props) => {
     } else if (type === 'file') {
       return (
         <View style={{ display: 'flex', flexWrap: 'wrap' }}>
-          {value?.urls?.map((url, i) => {
+          {value?.value?.map((url, i) => {
             return (
               <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
                 <AuthFile fileKey={url.path} className="upload-file-target" name={url.name} />
@@ -293,7 +293,7 @@ const TaskDetail = (props) => {
     } else if (type === 'media') {
       return (
         <View style={{ display: 'flex', flexWrap: 'wrap' }}>
-          {value?.urls?.map((url, i) => {
+          {value?.value?.map((url, i) => {
             return (
               <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
                 {url.name.endsWith('.mp4') || url.name.endsWith('.avi') || url.name.endsWith('.mov') ? (
@@ -353,7 +353,7 @@ const TaskDetail = (props) => {
       }
       return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value}</Text>;
     } else if (value.dataType === 'number') {
-      return value.number;
+      return value.value;
     } else if (value.dataType === 'boolean') {
       return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value ? '是' : '否'}</Text>;
     } else if (value.dataType === 'datetime') {
