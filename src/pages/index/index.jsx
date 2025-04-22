@@ -190,9 +190,9 @@ const TaskCenter = forwardRef((props, ref) => {
           {taskViewType === 'apply' ? (
             <View className="qf-task-item-caption">
               {item?.overTime ? (
-                <Text style={{ color: '#D43030' }}>{item?.handlers[0]?.userName}处理超时</Text>
+                <Text style={{ color: '#D43030' }}>{item?.handlers?.[0]?.userName}处理超时</Text>
               ) : (
-                <Text>{item?.handlers[0]?.userName}处理中</Text>
+                <Text>{item?.handlers?.[0]?.userName}处理中</Text>
               )}
             </View>
           ) : null}

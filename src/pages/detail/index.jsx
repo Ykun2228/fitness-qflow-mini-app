@@ -365,14 +365,14 @@ const TaskDetail = (props) => {
         </Text>
       );
     } else if (value.dataType === 'employee') {
-      return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.name}</Text>;
+      return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value?.name}</Text>;
     } else if (value.dataType === 'array') {
       if (value.useType === 'option') {
         return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.labels.join('、')}</Text>;
       } else if (value.useType === 'employee') {
         return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value.map((item) => item.name).join('、')}</Text>;
       }
-      return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value.join('、')}</Text>;
+      return <Text style={{ whiteSpace: 'pre-wrap' }}>{value.value?.join('、')}</Text>;
     }
   }, []);
 
