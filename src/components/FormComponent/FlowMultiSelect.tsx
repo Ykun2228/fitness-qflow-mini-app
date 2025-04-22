@@ -87,7 +87,14 @@ export default function FlowMultiSelect(props) {
     };
 
     const componentProps = {
-      value: props.value?.value || null,
+      value: props.value?.value
+        ? props.value?.value?.map((v, i) => {
+            return {
+              value: v,
+              label: props.value?.labels?.[i] ?? v
+            };
+          })
+        : [],
       onChange: onChange,
       placeholder: inputConfig?.placeholder,
       multiple: true,

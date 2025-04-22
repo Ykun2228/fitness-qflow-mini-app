@@ -97,7 +97,12 @@ export default function FlowSelect(props) {
     };
 
     const componentProps = {
-      value: props.value?.value || null,
+      value: props.value?.value
+        ? {
+            value: props.value?.value,
+            label: props.value?.label ?? props.value?.value
+          }
+        : null,
       onChange: onChange,
       placeholder: inputConfig?.placeholder,
       disabled: readonly,

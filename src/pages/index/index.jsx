@@ -187,7 +187,7 @@ const TaskCenter = forwardRef((props, ref) => {
               {item.currentNodeName}
             </View>
           ) : null}
-          {taskViewType === 'apply' ? (
+          {item.orderStatus !== 'over' && taskViewType === 'apply' ? (
             <View className="qf-task-item-caption">
               {item?.overTime ? (
                 <Text style={{ color: '#D43030' }}>{item?.handlers?.[0]?.userName}处理超时</Text>
@@ -208,7 +208,7 @@ const TaskCenter = forwardRef((props, ref) => {
               {item?.remainingTime ? '剩余' + item?.remainingTime : ''}
             </View>
           ) : null}
-          {item.orderStatus !== 'over' && taskViewType === 'apply' ? (
+          {taskViewType === 'apply' ? (
             <View className="qf-task-item-caption">{item?.applyTime ? item?.applyTime + '发起' : ''}</View>
           ) : null}
           {item.orderStatus !== 'over' && taskViewType === 'cc' ? (
