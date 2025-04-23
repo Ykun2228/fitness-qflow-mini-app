@@ -36,6 +36,7 @@ export default function FlowInput(props) {
     allowClear: inputConfig?.clearButtonVisible,
     showCount: inputConfig?.counterVisible,
     disabled: readonly,
+    alwaysEmbed: true,
     maxlength: -1
   };
 

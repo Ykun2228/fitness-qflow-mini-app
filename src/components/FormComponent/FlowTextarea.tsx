@@ -1,5 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Textarea } from '@tarojs/components';
+import Taro, { useLaunch } from '@tarojs/taro';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Textarea } from '@tarojs/components';
+
+function isAndroid() {
+  const userAgent = Taro.getSystemInfoSync().system;
+  return userAgent.toLowerCase().includes('android');
+}
 
 export default function FlowTextarea(props) {
   const {
@@ -19,6 +25,9 @@ export default function FlowTextarea(props) {
     scan,
     children
   } = props.config;
+
+  const [focus, setFocus] = useState(false);
+  const textarea = useRef(null);
 
   const onChange = (e) => {
     props.onChange({
@@ -51,6 +60,38 @@ export default function FlowTextarea(props) {
     padding: '10rpx',
     ...(props.style || {})
   };
+
+  if (isAndroid()) {
+    return (
+      <View>
+        {focus ? (
+          <Textarea
+            ref={textarea}
+            onFocus={() => {
+              setFocus(true);
+            }}
+            onBlur={() => {
+              setFocus(false);
+            }}
+            style={style}
+            {...componentProps}
+          />
+        ) : (
+          <View
+            style={style}
+            onClick={() => {
+              setFocus(true);
+              setTimeout(() => {
+                textarea.current.focus();
+              }, 100);
+            }}
+          >
+            {props.value?.value || inputConfig?.placeholder || '请填写'}
+          </View>
+        )}
+      </View>
+    );
+  }
 
   return <Textarea style={style} {...componentProps} />;
 }

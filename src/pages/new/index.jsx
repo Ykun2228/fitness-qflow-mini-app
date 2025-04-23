@@ -146,12 +146,13 @@ export default function NewTaskPage(props) {
 
   return (
     <>
-      <View
+      <ScrollView
+        scrollY
         style={{
           background: '#f8f8f8',
           overflow: 'auto',
           height: '100vh',
-          padding: '0 0 100px 0',
+          paddingBottom: utils.isFullScreen ? '75px' : '60px',
           boxSizing: 'border-box'
         }}
       >
@@ -169,7 +170,7 @@ export default function NewTaskPage(props) {
             onChange={onFormChange}
           />
         )}
-      </View>
+      </ScrollView>
       <View
         style={{
           position: 'absolute',

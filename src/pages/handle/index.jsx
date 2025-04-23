@@ -160,11 +160,13 @@ export default function HandlePage(props) {
 
   return (
     <View>
-      <View
+      <ScrollView
+        scrollY
         style={{
           background: '#f8f8f8',
           overflow: 'auto',
           height: '100vh',
+          paddingBottom: utils.isFullScreen ? '75px' : '60px',
           boxSizing: 'border-box'
         }}
       >
@@ -186,7 +188,7 @@ export default function HandlePage(props) {
             onChange={onFormChange}
           />
         )}
-      </View>
+      </ScrollView>
       <View
         style={{
           position: 'absolute',

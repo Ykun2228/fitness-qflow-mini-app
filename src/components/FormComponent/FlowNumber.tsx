@@ -55,6 +55,7 @@ export default function FlowInput(props) {
     },
     placeholder: inputConfig?.placeholder || '请填写',
     disabled: readonly,
+    alwaysEmbed: true,
     maxlength: -1
   };
 

@@ -18,7 +18,7 @@ const sendRequest = (options) => {
     Taro.showLoading({
       title: '加载中...',
       icon: 'loading',
-      duration: 1e6
+      duration: 5000
     });
   }
   return Taro.request(options)
@@ -27,8 +27,11 @@ const sendRequest = (options) => {
         Taro.showLoading({
           title: '未登陆，请退出重试',
           icon: 'error',
-          duration: 1e6
+          duration: 5000
         });
+        setTimeout(() => {
+          Taro.hideLoading();
+        }, 5000);
         return;
       }
       if (options?.showLoading) {
