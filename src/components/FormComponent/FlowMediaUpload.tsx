@@ -89,42 +89,139 @@ export default function FlowMediaUpload(props) {
   if (inputConfig?.acceptTypes?.includes('video')) {
     mediaType.push('video');
   }
+
+  // 统一 sourceType
+  const sourceType = inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'];
+
+  // 校验上传数量和大小
+  function checkUploadLimit(selectedFiles, alreadyFiles, inputConfig) {
+    const alreadyCount = alreadyFiles?.length || 0;
+    const selectCount = selectedFiles.length;
+    if (alreadyCount + selectCount > (inputConfig?.maxUploadNum || 1)) {
+      Taro.showToast({
+        title: '最多上传 ' + (inputConfig?.maxUploadNum || 1) + '个',
+        icon: 'none',
+        duration: 2000
+      });
+      return false;
+    }
+    let totalSize = 0;
+    selectedFiles.forEach(f => {
+      totalSize += f.size || 0;
+    });
+    if (inputConfig?.maxUploadSize > 0 && totalSize / 1024 / 1024 > inputConfig?.maxUploadSize) {
+      Taro.showToast({
+        title: '文件必须小于 ' + inputConfig?.maxUploadSize + 'MB',
+        icon: 'none',
+        duration: 2000
+      });
+      return false;
+    }
+    return true;
+  }
+
   const chooseMedia = () => {
     if (readonly) {
       return;
     }
+
+    // 判断是否为钉钉小程序
+    if (Taro.getEnv && Taro.getEnv() === 'dd') {
+      // 只允许图片
+      if (mediaType.length === 1 && mediaType[0] === 'image') {
+        Taro.chooseImage({
+          count: inputConfig?.maxUploadNum || 1,
+          sourceType: sourceType,
+          success: (imgRes) => {
+            const tempFiles = imgRes.tempFiles || [];
+            if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
+              return;
+            }
+            (imgRes.tempFilePaths || []).forEach((filePath) => {
+              upload({
+                filePath: filePath,
+                type: 'image'
+              });
+            });
+          }
+        });
+        return;
+      }
+      // 只允许视频
+      if (mediaType.length === 1 && mediaType[0] === 'video') {
+        Taro.chooseVideo({
+		  compressed: true,
+          sourceType: sourceType,
+          success: (videoRes) => {
+            const tempFiles = [videoRes];
+            if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
+              return;
+            }
+            upload({
+              filePath: videoRes.tempFilePath || videoRes.filePath,
+              type: 'video'
+            });
+          }
+        });
+        return;
+      }
+      // 图片和视频都允许
+      if (mediaType.length > 1) {
+        Taro.showActionSheet({
+          itemList: ['图片', '视频'],
+          success: (res) => {console.log(res);
+            if (res.index === 0) {
+              dd.chooseImage({
+                count: inputConfig?.maxUploadNum || 1,
+                sourceType: sourceType,
+                success: (imgRes) => {
+                  const tempFiles = imgRes.tempFiles || [];
+                  if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
+                    return;
+                  }
+                  (imgRes.tempFilePaths || []).forEach((filePath) => {
+                    upload({
+                      filePath: filePath,
+                      type: 'image'
+                    });
+                  });
+                }
+              });
+            } else if (res.index === 1) {
+              dd.chooseVideo({
+				compressed: true,
+                sourceType: sourceType,
+                success: (videoRes) => {
+                  const tempFiles = [videoRes];
+                  if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
+                    return;
+                  }
+                  upload({
+                    filePath: videoRes.tempFilePath || videoRes.filePath,
+                    type: 'video'
+                  });
+                },
+				fail: (err) => {
+				  console.log(err);
+				},
+              });
+            }
+          }
+        });
+        return;
+      }
+    }
+
+    // 其他环境
     Taro.chooseMedia({
       sizeType: ['compressed'],
       mediaType: mediaType,
-      sourceType: inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'],
+      sourceType: sourceType,
       success: (res) => {
         const tempFiles = res.tempFiles;
-        if (props.value?.value?.length + tempFiles.length >= inputConfig?.maxUploadNum) {
-          Taro.showToast({
-            title: '最多上传 ' + (inputConfig?.maxUploadNum ?? 1) + '个',
-            icon: 'none',
-            duration: 2000
-          });
+        if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
           return;
         }
-
-        let shouldUpload = true;
-        let size = 0;
-        tempFiles.forEach((file) => {
-          size += file.size;
-        });
-        if (inputConfig?.maxUploadSize > 0 && size / 1024 / 1024 > inputConfig?.maxUploadSize) {
-          shouldUpload = false;
-          Taro.showToast({
-            title: '文件必须小于 ' + inputConfig?.maxUploadSize + 'MB',
-            icon: 'none',
-            duration: 2000
-          });
-        }
-        if (!shouldUpload) {
-          return;
-        }
-
         tempFiles.forEach((tempFile) => {
           upload({
             filePath: tempFile.tempFilePath,
@@ -157,7 +254,7 @@ export default function FlowMediaUpload(props) {
               <PreviewImage id={file.fileKey} className="uploading-file-target" mode="aspectFit" src={file.filePath} />
             )}
             {file.type === 'video' && (
-              <PreviewVideo id={file.fileKey} className="uploading-file-target" mode="aspectFit" src={file.filePath} />
+              <PreviewVideo id={file.fileKey} className="uploading-file-target" src={file.filePath} />
             )}
             {file.status === 'loading' && (
               <View
@@ -191,7 +288,7 @@ export default function FlowMediaUpload(props) {
                 <AuthImage className="uploading-file-target" mode="aspectFit" fileKey={url.path} />
               )}
               {url.type === 'video' && (
-                <AuthVideo className="uploading-file-target" mode="aspectFit" fileKey={url.path} />
+                <AuthVideo className="uploading-file-target" fileKey={url.path} />
               )}
               <View className="uploading-file-remove" onClick={() => onRemove(url, url.path)}>
                 &times;

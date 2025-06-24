@@ -51,7 +51,7 @@ function App({ children }) {
     // });
     if (process.env.NODE_ENV === 'development') {
       config = {
-        token: 'b7ec00cb-4cd6-494c-bc16-3544a7e56f0a',
+        token: '8975c0f1-e55e-4555-83e5-a50d42bdb038',
         env: 'beta',
         platform: 'dd'
       };

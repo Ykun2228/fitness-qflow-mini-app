@@ -4,50 +4,126 @@ import { View, Button, Image, Video } from '@tarojs/components';
 import request from '@/utils/request';
 
 export default function PreviewVideo(props) {
+//   const src = 'https://imgservices-1252317822.image.myqcloud.com/coco/b12202023/67430f37.6y59kt.mp4'
   const { src } = props;
   const [controlsVisible, setControlsVisible] = useState(false);
+  const [id, setId] = useState(Math.random().toString());
+  const [isOpen, setIsOpen] = useState(false);
+  const isDingTalk = Taro.getEnv && Taro.getEnv() === 'dd';
 
   const handleClick = () => {
     if (src) {
-      const videoContext = Taro.createVideoContext(src);
-      videoContext.requestFullScreen({ direction: 0 });
+      if (isDingTalk) {
+        setIsOpen(true);
+      } else {
+        const videoContext = Taro.createVideoContext(id);
+        videoContext.requestFullScreen();
+      }
     }
   };
 
   const onFullScreenChange = (e) => {
-    const videoContext = Taro.createVideoContext(src);
-    if (e.detail.fullScreen) {
-      setControlsVisible(true);
-      videoContext.play();
-    } else {
-      setControlsVisible(false);
-      videoContext.pause();
+    if (!isDingTalk) {
+      const videoContext = Taro.createVideoContext(id);
+      if (e.detail.fullScreen) {
+        setControlsVisible(true);
+        videoContext.play();
+      } else {
+        setControlsVisible(false);
+        videoContext.pause();
+      }
     }
   };
 
+  const handleClose = () => {
+    setIsOpen(false);
+  };
+
   return src ? (
-    <View style={{ width: '100%', height: '100%' }}>
-      <Video
-        controls={controlsVisible}
-        autoplay={false}
-        showFullscreenBtn={true}
-        autoPauseIfNavigate
-        objectFit={'contain'}
-        onFullScreenChange={onFullScreenChange}
-        {...props}
-        id={src}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          zIndex: 1
-        }}
-        onClick={handleClick}
-      />
-    </View>
+    <>
+      <View style={{ width: '100%', height: '100%' }}>
+        <Video
+          controls={controlsVisible}
+          autoplay={false}
+          showFullscreenBtn={false}
+          autoPauseIfNavigate
+          objectFit={'contain'}
+          onFullScreenChange={onFullScreenChange}
+          {...props}
+		//   src={src}
+          id={id}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 1
+          }}
+          onClick={handleClick}
+        />
+      </View>
+
+      {isDingTalk && isOpen && (
+        <View
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.9)',
+            zIndex: 999,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center'
+          }}
+        >
+          <View
+            style={{
+              width: '100%',
+              height: '90%',
+              position: 'relative'
+            }}
+          >
+            <Video
+              controls={true}
+              autoplay={true}
+              showFullscreenBtn={false}
+              autoPauseIfNavigate
+              objectFit={'contain'}
+              enableNative={true}
+              style={{ width: '100%', height: '100%' }}
+              {...props}
+			//   src={src}
+              id={`${id}-fullscreen`}
+            />
+          </View>
+		  <View
+              onClick={handleClose}
+              style={{
+                position: 'absolute',
+                top: '5px',
+                right: '20px',
+                width: '30px',
+                height: '30px',
+                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                borderRadius: '50%',
+                color: '#fff',
+                fontSize: '20px',
+				textAlign: 'center',
+                lineHeight: '27px',
+                cursor: 'pointer',
+                zIndex: 100
+              }}
+            >
+              ×
+            </View>
+        </View>
+      )}
+    </>
   ) : null;
 }

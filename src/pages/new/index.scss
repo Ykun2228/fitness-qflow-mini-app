@@ -1,6 +1,11 @@
 @import '../../components/FormComponent/index.css';
 @import '~taro-ui/dist/style/index.scss';
 
+page {
+  position: relative;
+  height: 100vh;
+}
+
 .qf-form {
   font-size: 32rpx;
   background: #fff;

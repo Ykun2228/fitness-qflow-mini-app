@@ -296,7 +296,7 @@ const TaskDetail = (props) => {
           {value?.value?.map((url, i) => {
             return (
               <View key={i} className="upload-file" style={{ marginBottom: 10 }}>
-                {url.name.endsWith('.mp4') || url.name.endsWith('.avi') || url.name.endsWith('.mov') ? (
+                {url.type === 'video' ? (
                   <AuthVideo fileKey={url.path} className="upload-file-target" />
                 ) : (
                   <AuthImage className="uploading-file-target" mode="aspectFit" fileKey={url.path} />
