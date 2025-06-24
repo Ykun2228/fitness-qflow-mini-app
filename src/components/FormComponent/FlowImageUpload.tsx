@@ -88,7 +88,7 @@ export default function FlowImageUpload(props) {
     Taro.chooseImage({
       count: inputConfig?.maxUploadNum ?? 1,
       sizeType: ['compressed'],
-      sourceType: inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'],
+      sourceType: inputConfig?.enableTakePhoto ? ['camera'] : ['album', 'camera'],
       success: (res) => {
         const tempFilePaths = res.tempFilePaths;
         if (props.value?.value?.length + res.tempFilePaths.length > inputConfig?.maxUploadNum) {

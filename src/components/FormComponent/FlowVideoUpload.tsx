@@ -85,7 +85,7 @@ export default function FlowVideoUpload(props) {
     }
     Taro.chooseVideo({
       sizeType: ['compressed'],
-      sourceType: inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'],
+      sourceType: inputConfig?.enableTakePhoto ? ['camera'] : ['album', 'camera'],
       success: (res) => {
         const tempFilePath = res.tempFilePath;
         if (props.value?.value?.length + 1 >= inputConfig?.maxUploadNum) {

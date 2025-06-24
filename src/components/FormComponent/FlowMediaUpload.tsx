@@ -72,10 +72,11 @@ export default function FlowMediaUpload(props) {
           });
         }
       })
-      .catch(() => {
+      .catch((e) => {
+		console.log(e)
         setUploadingFiles(uploadingFiles.filter((item) => item !== file));
         Taro.showToast({
-          title: '上传出错',
+          title: '上传出错：' + (e?.toString() || ''),
           icon: 'none',
           duration: 2000
         });
@@ -91,7 +92,7 @@ export default function FlowMediaUpload(props) {
   }
 
   // 统一 sourceType
-  const sourceType = inputConfig?.onlyCameraUpload ? ['camera'] : ['album', 'camera'];
+  const sourceType = inputConfig?.enableTakePhoto ? ['camera'] : ['album', 'camera'];
 
   // 校验上传数量和大小
   function checkUploadLimit(selectedFiles, alreadyFiles, inputConfig) {
