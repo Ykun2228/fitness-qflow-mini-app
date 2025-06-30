@@ -145,7 +145,7 @@ export default function NewTaskPage(props) {
   };
 
   return (
-    <>
+    <View style={{ display: 'flex', flexDirection: 'column', position: 'relative' }}>
       <ScrollView
         scrollY
         style={{
@@ -192,6 +192,6 @@ export default function NewTaskPage(props) {
           确认
         </Button>
       </View>
-    </>
+    </View>
   );
 }

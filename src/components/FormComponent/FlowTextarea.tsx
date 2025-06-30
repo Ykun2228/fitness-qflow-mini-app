@@ -3,8 +3,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Textarea } from '@tarojs/components';
 
 function isAndroid() {
-  const userAgent = Taro.getSystemInfoSync().system;
-  return userAgent.toLowerCase().includes('android');
+  const userAgent = Taro.getSystemInfoSync()?.system;
+  return userAgent?.toLowerCase().includes('android');
 }
 
 export default function FlowTextarea(props) {

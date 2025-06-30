@@ -73,7 +73,7 @@ export default function FlowMediaUpload(props) {
         }
       })
       .catch((e) => {
-		console.log(e)
+        console.log(e);
         setUploadingFiles(uploadingFiles.filter((item) => item !== file));
         Taro.showToast({
           title: '上传出错：' + (e?.toString() || ''),
@@ -96,6 +96,19 @@ export default function FlowMediaUpload(props) {
 
   // 校验上传数量和大小
   function checkUploadLimit(selectedFiles, alreadyFiles, inputConfig) {
+    if (inputConfig?.uploadType) {
+      const allowedTypes = inputConfig.uploadType.split(' ').map((type) => type.trim());
+      const fileExtension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+      if (!allowedTypes.includes(fileExtension)) {
+        Taro.showToast({
+          title: '文件类型不被允许',
+          icon: 'none',
+          duration: 2000
+        });
+        return false;
+      }
+    }
+
     const alreadyCount = alreadyFiles?.length || 0;
     const selectCount = selectedFiles.length;
     if (alreadyCount + selectCount > (inputConfig?.maxUploadNum || 1)) {
@@ -107,7 +120,7 @@ export default function FlowMediaUpload(props) {
       return false;
     }
     let totalSize = 0;
-    selectedFiles.forEach(f => {
+    selectedFiles.forEach((f) => {
       totalSize += f.size || 0;
     });
     if (inputConfig?.maxUploadSize > 0 && totalSize / 1024 / 1024 > inputConfig?.maxUploadSize) {
@@ -151,7 +164,7 @@ export default function FlowMediaUpload(props) {
       // 只允许视频
       if (mediaType.length === 1 && mediaType[0] === 'video') {
         Taro.chooseVideo({
-		  compressed: true,
+          compressed: true,
           sourceType: sourceType,
           success: (videoRes) => {
             const tempFiles = [videoRes];
@@ -170,7 +183,8 @@ export default function FlowMediaUpload(props) {
       if (mediaType.length > 1) {
         Taro.showActionSheet({
           itemList: ['图片', '视频'],
-          success: (res) => {console.log(res);
+          success: (res) => {
+            console.log(res);
             if (res.index === 0) {
               dd.chooseImage({
                 count: inputConfig?.maxUploadNum || 1,
@@ -190,7 +204,7 @@ export default function FlowMediaUpload(props) {
               });
             } else if (res.index === 1) {
               dd.chooseVideo({
-				compressed: true,
+                compressed: true,
                 sourceType: sourceType,
                 success: (videoRes) => {
                   const tempFiles = [videoRes];
@@ -202,9 +216,9 @@ export default function FlowMediaUpload(props) {
                     type: 'video'
                   });
                 },
-				fail: (err) => {
-				  console.log(err);
-				},
+                fail: (err) => {
+                  console.log(err);
+                }
               });
             }
           }
@@ -288,9 +302,7 @@ export default function FlowMediaUpload(props) {
               {url.type === 'image' && (
                 <AuthImage className="uploading-file-target" mode="aspectFit" fileKey={url.path} />
               )}
-              {url.type === 'video' && (
-                <AuthVideo className="uploading-file-target" fileKey={url.path} />
-              )}
+              {url.type === 'video' && <AuthVideo className="uploading-file-target" fileKey={url.path} />}
               <View className="uploading-file-remove" onClick={() => onRemove(url, url.path)}>
                 &times;
               </View>

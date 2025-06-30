@@ -4,7 +4,6 @@ import { View, Button, Image, Video } from '@tarojs/components';
 import request from '@/utils/request';
 
 export default function PreviewVideo(props) {
-//   const src = 'https://imgservices-1252317822.image.myqcloud.com/coco/b12202023/67430f37.6y59kt.mp4'
   const { src } = props;
   const [controlsVisible, setControlsVisible] = useState(false);
   const [id, setId] = useState(Math.random().toString());
@@ -48,9 +47,9 @@ export default function PreviewVideo(props) {
           showFullscreenBtn={false}
           autoPauseIfNavigate
           objectFit={'contain'}
+          enableNative={false}
           onFullScreenChange={onFullScreenChange}
           {...props}
-		//   src={src}
           id={id}
         />
         <View
@@ -95,33 +94,32 @@ export default function PreviewVideo(props) {
               showFullscreenBtn={false}
               autoPauseIfNavigate
               objectFit={'contain'}
-              enableNative={true}
+              enableNative={false}
               style={{ width: '100%', height: '100%' }}
               {...props}
-			//   src={src}
               id={`${id}-fullscreen`}
             />
           </View>
-		  <View
-              onClick={handleClose}
-              style={{
-                position: 'absolute',
-                top: '5px',
-                right: '20px',
-                width: '30px',
-                height: '30px',
-                backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                borderRadius: '50%',
-                color: '#fff',
-                fontSize: '20px',
-				textAlign: 'center',
-                lineHeight: '27px',
-                cursor: 'pointer',
-                zIndex: 100
-              }}
-            >
-              ×
-            </View>
+          <View
+            onClick={handleClose}
+            style={{
+              position: 'absolute',
+              top: '5px',
+              right: '20px',
+              width: '30px',
+              height: '30px',
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+              borderRadius: '50%',
+              color: '#fff',
+              fontSize: '20px',
+              textAlign: 'center',
+              lineHeight: '27px',
+              cursor: 'pointer',
+              zIndex: 100
+            }}
+          >
+            ×
+          </View>
         </View>
       )}
     </>
