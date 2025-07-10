@@ -58,7 +58,8 @@ const styles = {
   },
   progressContentRemark: {
     fontWeight: 'bold',
-    fontSize: '28rpx'
+    fontSize: '28rpx',
+    overflow: 'hidden'
   }
 };
 
