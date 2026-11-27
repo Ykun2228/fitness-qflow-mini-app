@@ -41,35 +41,46 @@ const RemoteSelect = (props) => {
   const fetchData = debounce((value) => {
     setFetching(true);
     const { requestUrl, itemMap, postData } = config;
-    if (postData) {
-      Request.post(requestUrl, { ...postData, key: value })
-        .then((res) => {
-          const data = res.data?.data;
-          const options = data?.map((item) => {
+    const applyOptions = (res) => {
+      const data = res?.data?.data;
+      setOptions(
+        (data || [])
+          .map((item) => {
+            const mapped = itemMap(item);
+            if (!mapped) {
+              return null;
+            }
             return {
-              ...itemMap(item),
+              ...mapped,
               originItem: item
             };
-          });
-          setOptions(options);
-        })
+          })
+          .filter(Boolean)
+      );
+    };
+
+    const onFetchError = (err) => {
+      setOptions([]);
+      Taro.showToast({
+        title: err?.message || '加载选项失败',
+        icon: 'none',
+        duration: 2000
+      });
+    };
+
+    if (postData) {
+      Request.post(requestUrl, { ...postData, key: value })
+        .then(applyOptions)
+        .catch(onFetchError)
         .finally(() => {
           setFetching(false);
         });
     } else {
       Request.get(requestUrl, {
-        key: value
+        key: value ?? ''
       })
-        .then((res) => {
-          const data = res.data?.data;
-          const options = data?.map((item) => {
-            return {
-              ...itemMap(item),
-              originItem: item
-            };
-          });
-          setOptions(options);
-        })
+        .then(applyOptions)
+        .catch(onFetchError)
         .finally(() => {
           setFetching(false);
         });

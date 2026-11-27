@@ -9,6 +9,7 @@ import AuthImage from '@/components/AuthImage';
 import Context from './Context';
 import './index.css';
 import { uploadIcon } from './Icons';
+import { uploadListStyle, uploadRootStyle, uploadTriggerStyle } from './uploadLayout';
 
 export default function FlowMediaUpload(props) {
   const {
@@ -31,9 +32,12 @@ export default function FlowMediaUpload(props) {
   const [uploadingFiles, setUploadingFiles] = useState([]);
   const context = useContext(Context);
 
-  const upload = async (file) => {
-    setUploadingFiles([...uploadingFiles, file]);
+  const removeUploading = (target) => {
+    setUploadingFiles((prev) => prev.filter((item) => item !== target));
+  };
 
+  const upload = async (file) => {
+    setUploadingFiles((prev) => [...prev, file]);
     file.status = 'loading';
 
     const formData = {};
@@ -42,73 +46,72 @@ export default function FlowMediaUpload(props) {
     }
 
     request
-      .uploadFile('/qflow/file/upload', file.filePath, 'file', {
-        formData: formData,
-        header: {
-          'Content-Type': 'multipart/form-data'
-        }
-      })
+      .uploadFile('/qflow/file/upload', file.filePath, 'file', { formData })
       .then((response) => {
-        const data = JSON.parse(response.data);
-        if (data.status === 0) {
-          file.fileKey = data.data;
-          file.status = 'loaded';
+        const data = request.parseUploadResponseBody(response.data);
 
-          let newData = [
-            {
-              name: data.data,
-              path: data.data,
-              type: file.type
-            }
-          ];
-          if (props.value?.value?.length > 0) {
-            newData = newData.concat(props.value?.value);
+        file.fileKey = data.data;
+        file.status = 'loaded';
+        removeUploading(file);
+
+        let newData = [
+          {
+            name: data.data,
+            path: data.data,
+            type: file.type
           }
-
-          props.onChange({
-            dataType: 'array',
-            useType: 'link',
-            value: newData
-          });
+        ];
+        if (props.value?.value?.length > 0) {
+          newData = newData.concat(props.value?.value);
         }
+
+        props.onChange({
+          dataType: 'array',
+          useType: 'link',
+          value: newData
+        });
       })
       .catch((e) => {
-        console.log(e);
-        setUploadingFiles(uploadingFiles.filter((item) => item !== file));
+        removeUploading(file);
         Taro.showToast({
-          title: '上传出错：' + (e?.toString() || ''),
+          title: e?.message || '上传出错',
           icon: 'none',
           duration: 2000
         });
       });
   };
 
-  const mediaType = [];
-  if (inputConfig?.acceptTypes?.includes('image')) {
-    mediaType.push('image');
-  }
-  if (inputConfig?.acceptTypes?.includes('video')) {
-    mediaType.push('video');
-  }
+  const resolveMediaTypes = () => {
+    const accept = inputConfig?.acceptTypes;
+    const types = [];
+    if (Array.isArray(accept)) {
+      if (accept.includes('image')) {
+        types.push('image');
+      }
+      if (accept.includes('video')) {
+        types.push('video');
+      }
+    }
+    if (types.length > 0) {
+      return types;
+    }
+    // 未配置或与 PC 不一致时，图片/视频字段默认可选两种（避免 mediaType=[] 安卓无反应）
+    return ['image', 'video'];
+  };
 
   // 统一 sourceType
   const sourceType = inputConfig?.enableTakePhoto ? ['camera'] : ['album', 'camera'];
 
+  const isAndroid = () => {
+    try {
+      return Taro.getSystemInfoSync().platform === 'android';
+    } catch (e) {
+      return false;
+    }
+  };
+
   // 校验上传数量和大小
   function checkUploadLimit(selectedFiles, alreadyFiles, inputConfig) {
-    if (inputConfig?.uploadType) {
-      const allowedTypes = inputConfig.uploadType.split(' ').map((type) => type.trim());
-      const fileExtension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
-      if (!allowedTypes.includes(fileExtension)) {
-        Taro.showToast({
-          title: '文件类型不被允许',
-          icon: 'none',
-          duration: 2000
-        });
-        return false;
-      }
-    }
-
     const alreadyCount = alreadyFiles?.length || 0;
     const selectCount = selectedFiles.length;
     if (alreadyCount + selectCount > (inputConfig?.maxUploadNum || 1)) {
@@ -134,10 +137,91 @@ export default function FlowMediaUpload(props) {
     return true;
   }
 
-  const chooseMedia = () => {
-    if (readonly) {
+  const pickImages = () => {
+    const maxNum = inputConfig?.maxUploadNum || 1;
+    const current = props.value?.value?.length || 0;
+    const count = Math.max(1, maxNum - current);
+    const runChoose = (chooser) =>
+      chooser({
+        count,
+        sizeType: ['compressed'],
+        sourceType,
+        success: (res) => {
+          const tempFiles = res.tempFiles || [];
+          const paths = res.tempFilePaths || tempFiles.map((f) => f.tempFilePath || f.path);
+          if (!checkUploadLimit(tempFiles.length ? tempFiles : paths.map((p) => ({ size: 0 })), props.value?.value, inputConfig)) {
+            return;
+          }
+          paths.forEach((filePath) => upload({ filePath, type: 'image' }));
+        },
+        fail: onPickFail
+      });
+    if (typeof Taro.chooseMedia === 'function') {
+      runChoose((opts) =>
+        Taro.chooseMedia({
+          ...opts,
+          mediaType: ['image']
+        })
+      );
+    } else {
+      runChoose((opts) => Taro.chooseImage(opts));
+    }
+  };
+
+  const pickVideo = () => {
+    if (typeof Taro.chooseMedia === 'function') {
+      Taro.chooseMedia({
+        count: 1,
+        mediaType: ['video'],
+        sourceType,
+        success: (res) => {
+          const tempFiles = res.tempFiles || [];
+          if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
+            return;
+          }
+          tempFiles.forEach((tempFile) => {
+            upload({
+              filePath: tempFile.tempFilePath,
+              type: 'video'
+            });
+          });
+        },
+        fail: onPickFail
+      });
+    } else {
+      Taro.chooseVideo({
+        compressed: true,
+        sourceType,
+        success: (videoRes) => {
+          if (!checkUploadLimit([videoRes], props.value?.value, inputConfig)) {
+            return;
+          }
+          upload({
+            filePath: videoRes.tempFilePath || videoRes.filePath,
+            type: 'video'
+          });
+        },
+        fail: onPickFail
+      });
+    }
+  };
+
+  const onPickFail = (err) => {
+    const msg = err?.errMsg || '';
+    if (msg.includes('cancel')) {
       return;
     }
+    Taro.showToast({ title: msg || '无法选择文件', icon: 'none', duration: 2500 });
+  };
+
+  const chooseMedia = (e) => {
+    e?.stopPropagation?.();
+    if (readonly) {
+      Taro.showToast({ title: '当前为只读，无法上传', icon: 'none', duration: 2000 });
+      return;
+    }
+
+    const mediaType = resolveMediaTypes();
 
     // 判断是否为钉钉小程序
     if (Taro.getEnv && Taro.getEnv() === 'dd') {
@@ -227,11 +311,45 @@ export default function FlowMediaUpload(props) {
       }
     }
 
-    // 其他环境
+    // 企微/微信：安卓上 chooseMedia 同时选图+视频易失败，拆成 ActionSheet
+    if (mediaType.length > 1 && isAndroid()) {
+      Taro.showActionSheet({
+        itemList: ['图片', '视频'],
+        success: (res) => {
+          if (res.index === 0) {
+            pickImages();
+          } else if (res.index === 1) {
+            pickVideo();
+          }
+        },
+        fail: (err) => {
+          const msg = err?.errMsg || '';
+          if (!msg.includes('cancel')) {
+            onPickFail(err);
+          }
+        }
+      });
+      return;
+    }
+
+    if (mediaType.length === 1 && mediaType[0] === 'image') {
+      pickImages();
+      return;
+    }
+    if (mediaType.length === 1 && mediaType[0] === 'video') {
+      pickVideo();
+      return;
+    }
+
+    const maxNum = inputConfig?.maxUploadNum || 1;
+    const current = props.value?.value?.length || 0;
+    const count = Math.max(1, maxNum - current);
+
     Taro.chooseMedia({
+      count,
       sizeType: ['compressed'],
-      mediaType: mediaType,
-      sourceType: sourceType,
+      mediaType,
+      sourceType,
       success: (res) => {
         const tempFiles = res.tempFiles;
         if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
@@ -240,10 +358,11 @@ export default function FlowMediaUpload(props) {
         tempFiles.forEach((tempFile) => {
           upload({
             filePath: tempFile.tempFilePath,
-            type: tempFile.type || tempFile.fileType
+            type: tempFile.type || tempFile.fileType || 'image'
           });
         });
-      }
+      },
+      fail: onPickFail
     });
   };
 
@@ -254,15 +373,12 @@ export default function FlowMediaUpload(props) {
       useType: 'link',
       value: updatedUrls
     });
-    setUploadingFiles(uploadingFiles.filter((item) => item !== file));
+    setUploadingFiles((prev) => prev.filter((item) => item !== file));
   };
 
   return (
-    <View>
-      <View style={{ marginTop: '-66rpx', float: 'right', padding: '20rpx' }} onClick={chooseMedia}>
-        <Image className="qf-upload-button" src={uploadIcon} />
-      </View>
-      <View style={{ display: 'flex', flexWrap: 'wrap' }}>
+    <View style={uploadRootStyle}>
+      <View style={uploadListStyle}>
         {uploadingFiles.map((file, index) => (
           <View key={file.fileKey} className="uploading-file">
             {file.type === 'image' && (
@@ -308,6 +424,9 @@ export default function FlowMediaUpload(props) {
               </View>
             </View>
           ))}
+      </View>
+      <View style={uploadTriggerStyle} onClick={chooseMedia} catchMove>
+        <Image className="qf-upload-button" src={uploadIcon} />
       </View>
     </View>
   );

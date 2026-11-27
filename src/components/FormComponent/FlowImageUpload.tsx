@@ -7,6 +7,7 @@ import AuthImage from '@/components/AuthImage';
 import Context from './Context';
 import './index.css';
 import { uploadIcon } from './Icons';
+import { uploadListStyle, uploadRootStyle, uploadTriggerStyle } from './uploadLayout';
 
 export default function FlowImageUpload(props) {
   const {
@@ -29,9 +30,12 @@ export default function FlowImageUpload(props) {
   const [uploadingFiles, setUploadingFiles] = useState([]);
   const context = useContext(Context);
 
-  const upload = async (file) => {
-    setUploadingFiles([...uploadingFiles, file]);
+  const removeUploading = (target) => {
+    setUploadingFiles((prev) => prev.filter((item) => item !== target));
+  };
 
+  const upload = async (file) => {
+    setUploadingFiles((prev) => [...prev, file]);
     file.status = 'loading';
 
     const formData = {};
@@ -40,88 +44,114 @@ export default function FlowImageUpload(props) {
     }
 
     request
-      .uploadFile('/qflow/file/upload', file.filePath, 'file', {
-        formData: formData,
-        header: {
-          'Content-Type': 'multipart/form-data'
-        }
-      })
+      .uploadFile('/qflow/file/upload', file.filePath, 'file', { formData })
       .then((response) => {
-        // setUploadingFiles(uploadingFiles.filter((item) => item !== file));
+        const data = request.parseUploadResponseBody(response.data);
 
-        const data = JSON.parse(response.data);
-        if (data.status === 0) {
-          file.fileKey = data.data;
-          file.status = 'loaded';
+        file.fileKey = data.data;
+        file.status = 'loaded';
+        removeUploading(file);
 
-          let newData = [
-            {
-              name: data.data,
-              path: data.data
-            }
-          ];
-          if (props.value?.value?.length > 0) {
-            newData = newData.concat(props.value?.value);
+        let newData = [
+          {
+            name: data.data,
+            path: data.data
           }
-
-          props.onChange({
-            dataType: 'array',
-            useType: 'link',
-            value: newData
-          });
+        ];
+        if (props.value?.value?.length > 0) {
+          newData = newData.concat(props.value?.value);
         }
+
+        props.onChange({
+          dataType: 'array',
+          useType: 'link',
+          value: newData
+        });
       })
-      .catch(() => {
-        setUploadingFiles(uploadingFiles.filter((item) => item !== file));
+      .catch((e) => {
+        removeUploading(file);
         Taro.showToast({
-          title: '上传出错',
+          title: e?.message || '上传出错',
           icon: 'none',
           duration: 2000
         });
       });
   };
 
-  const chooseImage = () => {
-    if (readonly) {
+  const applyChosenImages = (tempFiles, tempFilePaths) => {
+    const paths = tempFilePaths || tempFiles?.map((f) => f.tempFilePath || f.path).filter(Boolean) || [];
+    const maxNum = inputConfig?.maxUploadNum ?? 1;
+    const current = props.value?.value?.length || 0;
+    if (current + paths.length > maxNum) {
+      Taro.showToast({
+        title: '最多上传 ' + maxNum + ' 个',
+        icon: 'none',
+        duration: 2000
+      });
       return;
     }
-    Taro.chooseImage({
-      count: inputConfig?.maxUploadNum ?? 1,
-      sizeType: ['compressed'],
-      sourceType: inputConfig?.enableTakePhoto ? ['camera'] : ['album', 'camera'],
-      success: (res) => {
-        const tempFilePaths = res.tempFilePaths;
-        if (props.value?.value?.length + res.tempFilePaths.length > inputConfig?.maxUploadNum) {
-          Taro.showToast({
-            title: '最多上传 ' + (inputConfig?.maxUploadNum || 1) + '个',
-            icon: 'none',
-            duration: 2000
-          });
-          return;
-        }
-
-        const tempFiles = res.tempFiles;
-        let shouldUpload = true;
-        tempFiles.forEach((file) => {
-          if (inputConfig?.maxUploadSize > 0 && file.size / 1024 / 1024 > inputConfig?.maxUploadSize) {
-            shouldUpload = false;
-            Taro.showToast({
-              title: '文件必须小于 ' + inputConfig?.maxUploadSize + 'MB',
-              icon: 'none',
-              duration: 2000
-            });
-          }
-        });
-        if (!shouldUpload) {
-          return;
-        }
-
-        tempFilePaths.forEach((filePath) => {
-          upload({
-            filePath: filePath
-          });
+    const files = tempFiles || paths.map((p) => ({ tempFilePath: p, size: 0 }));
+    let shouldUpload = true;
+    files.forEach((file) => {
+      if (inputConfig?.maxUploadSize > 0 && file.size / 1024 / 1024 > inputConfig?.maxUploadSize) {
+        shouldUpload = false;
+        Taro.showToast({
+          title: '文件必须小于 ' + inputConfig?.maxUploadSize + 'MB',
+          icon: 'none',
+          duration: 2000
         });
       }
+    });
+    if (!shouldUpload) {
+      return;
+    }
+    paths.forEach((filePath) => {
+      upload({ filePath });
+    });
+  };
+
+  const onPickFail = (err) => {
+    const msg = err?.errMsg || '';
+    if (msg.includes('cancel')) {
+      return;
+    }
+    Taro.showToast({
+      title: msg || '无法选择图片',
+      icon: 'none',
+      duration: 2500
+    });
+  };
+
+  const chooseImage = (e) => {
+    e?.stopPropagation?.();
+    if (readonly) {
+      Taro.showToast({ title: '当前为只读，无法上传', icon: 'none', duration: 2000 });
+      return;
+    }
+    const sourceType = inputConfig?.enableTakePhoto ? ['camera'] : ['album', 'camera'];
+    const maxNum = Math.max(1, inputConfig?.maxUploadNum ?? 1);
+    const current = props.value?.value?.length || 0;
+    const count = Math.max(1, maxNum - current);
+
+    // 企微/微信优先 chooseMedia，避免 chooseImage 无响应
+    if (typeof Taro.chooseMedia === 'function') {
+      Taro.chooseMedia({
+        count,
+        mediaType: ['image'],
+        sizeType: ['compressed'],
+        sourceType,
+        success: (res) => applyChosenImages(res.tempFiles, res.tempFiles?.map((f) => f.tempFilePath)),
+        fail: onPickFail
+      });
+      return;
+    }
+
+    Taro.chooseImage({
+      count,
+      sizeType: ['compressed'],
+      sourceType,
+      success: (res) => applyChosenImages(res.tempFiles, res.tempFilePaths),
+      fail: onPickFail
     });
   };
 
@@ -132,15 +162,12 @@ export default function FlowImageUpload(props) {
       useType: 'link',
       value: updatedUrls
     });
-    setUploadingFiles(uploadingFiles.filter((item) => item !== file));
+    setUploadingFiles((prev) => prev.filter((item) => item !== file));
   };
 
   return (
-    <View>
-      <View style={{ marginTop: '-66rpx', float: 'right', padding: '20rpx' }} onClick={chooseImage}>
-        <Image className="qf-upload-button" src={uploadIcon} />
-      </View>
-      <View style={{ display: 'flex', flexWrap: 'wrap' }}>
+    <View style={uploadRootStyle}>
+      <View style={uploadListStyle}>
         {uploadingFiles.map((file, index) => (
           <View key={file.fileKey} className="uploading-file">
             <PreviewImage className="uploading-file-target" mode="aspectFit" src={file.filePath} />
@@ -178,6 +205,9 @@ export default function FlowImageUpload(props) {
               </View>
             </View>
           ))}
+      </View>
+      <View style={uploadTriggerStyle} onClick={chooseImage} catchMove>
+        <Image className="qf-upload-button" src={uploadIcon} />
       </View>
     </View>
   );

@@ -1,6 +1,8 @@
 import Taro, { useLaunch } from '@tarojs/taro';
 import request from './utils/request';
 import utils from './utils/utils';
+import { API_HOST } from './config/qflow';
+import { loginWithWeCom } from './utils/wecomLogin';
 import './app.scss';
 
 const taroEnv = process.env.TARO_ENV;
@@ -49,23 +51,22 @@ function App({ children }) {
     //     console.error(222, err);
     //   }
     // });
-    if (process.env.NODE_ENV === 'development') {
-      config = {
-        token: '208c6bd6-8d82-4771-9e03-67ca86c3e62d',
-        env: 'beta',
-        platform: 'dd'
-      };
-    }
     if (process.env.USE_SUBPACKAGE) {
       utils.useSubPackage(true);
     }
-    if (config.host) {
+    if (config?.host) {
       request.setHost(config.host);
-    } else if (config.env) {
+    } else if (config?.env) {
       request.setEnv(config.env);
+    } else {
+      request.setHost(API_HOST);
     }
-    if (config.token) {
+    if (config?.token) {
       request.setToken(config.token);
+    } else if (process.env.NODE_ENV !== 'development') {
+      loginWithWeCom().catch((err) => {
+        Taro.showToast({ title: err?.message || '登录失败', icon: 'none', duration: 3000 });
+      });
     }
     if (config.pathPrefix) {
       utils.setPathPrefix(config.pathPrefix);

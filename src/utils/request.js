@@ -1,6 +1,7 @@
 import Taro from '@tarojs/taro';
+import { API_HOST as CONFIG_PROD_HOST } from '../config/qflow';
 
-const PROD_HOST = 'https://www.kuaiflow.com';
+const PROD_HOST = CONFIG_PROD_HOST;
 const BETA_HOST = 'https://beta.kuaiflow.com';
 const DEV_HOST = 'http://localhost:3000';
 
@@ -73,7 +74,7 @@ const request = {
 
   setToken(token) {
     header.Cookie = 'qToken=' + token;
-    // header.qToken = token;
+    header.qToken = token;
   },
 
   getFullUrl(url) {
@@ -103,10 +104,19 @@ const request = {
 
   get(url, params, options) {
     url = request.getFullUrl(url);
+    if (params && Object.keys(params).length > 0) {
+      const qs = Object.entries(params)
+        .filter(([, v]) => v !== undefined && v !== null)
+        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+        .join('&');
+      if (qs) {
+        url += url.includes('?') ? (url.endsWith('?') || url.endsWith('&') ? '' : '&') : '?';
+        url += qs;
+      }
+    }
     return sendRequest({
       url,
       method: 'GET',
-      data: params,
       header: header,
       ...options
     });
@@ -135,18 +145,57 @@ const request = {
       ...newOptions
     });
   },
+  parseUploadResponseBody(raw) {
+    let body;
+    try {
+      body = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    } catch (e) {
+      throw new Error('上传响应异常');
+    }
+    const bizStatus = body?.status;
+    const bizCode = body?.code;
+    if (bizCode === 401 || bizStatus === 401) {
+      throw new Error(body?.msg || '未登录，请退出重试');
+    }
+    if (bizStatus !== 0) {
+      throw new Error(body?.msg || '上传失败');
+    }
+    return body;
+  },
+
   uploadFile(url, filePath, name, options) {
     url = request.getFullUrl(url);
-    const newHeader = { ...header, ...options?.header, method: 'PUT' };
     const newOptions = { ...options };
+    const extraHeader = newOptions.header || {};
     delete newOptions.header;
+    const newHeader = { ...header, ...extraHeader };
+    // 微信小程序 uploadFile 需由运行时设置 multipart boundary，勿手写 Content-Type
+    delete newHeader['Content-Type'];
+    delete newHeader['content-type'];
 
-    return Taro.uploadFile({
-      url,
-      filePath,
-      name,
-      header: newHeader,
-      ...newOptions
+    return new Promise((resolve, reject) => {
+      Taro.uploadFile({
+        url,
+        filePath,
+        name,
+        header: newHeader,
+        ...newOptions,
+        success: (res) => {
+          if (res.statusCode < 200 || res.statusCode >= 300) {
+            reject(new Error(`上传失败(HTTP ${res.statusCode})`));
+            return;
+          }
+          try {
+            request.parseUploadResponseBody(res.data);
+            resolve(res);
+          } catch (e) {
+            reject(e);
+          }
+        },
+        fail: (err) => {
+          reject(new Error(err?.errMsg || '上传失败'));
+        }
+      });
     });
   }
 };

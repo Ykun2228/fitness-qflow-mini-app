@@ -7,6 +7,7 @@ import AuthVideo from '@/components/AuthVideo';
 import Context from './Context';
 import './index.css';
 import { uploadIcon } from './Icons';
+import { uploadListStyle, uploadRootStyle, uploadTriggerStyle } from './uploadLayout';
 
 export default function FlowVideoUpload(props) {
   const {
@@ -29,9 +30,12 @@ export default function FlowVideoUpload(props) {
   const [uploadingFiles, setUploadingFiles] = useState([]);
   const context = useContext(Context);
 
-  const upload = async (file) => {
-    setUploadingFiles([...uploadingFiles, file]);
+  const removeUploading = (target) => {
+    setUploadingFiles((prev) => prev.filter((item) => item !== target));
+  };
 
+  const upload = async (file) => {
+    setUploadingFiles((prev) => [...prev, file]);
     file.status = 'loading';
 
     const formData = {};
@@ -40,39 +44,34 @@ export default function FlowVideoUpload(props) {
     }
 
     request
-      .uploadFile('/qflow/file/upload', file.filePath, 'file', {
-        formData: formData,
-        header: {
-          'Content-Type': 'multipart/form-data'
-        }
-      })
+      .uploadFile('/qflow/file/upload', file.filePath, 'file', { formData })
       .then((response) => {
-        const data = JSON.parse(response.data);
-        if (data.status === 0) {
-          file.fileKey = data.data;
-          file.status = 'loaded';
+        const data = request.parseUploadResponseBody(response.data);
 
-          let newData = [
-            {
-              name: data.data,
-              path: data.data
-            }
-          ];
-          if (props.value?.value?.length > 0) {
-            newData = newData.concat(props.value?.value);
+        file.fileKey = data.data;
+        file.status = 'loaded';
+        removeUploading(file);
+
+        let newData = [
+          {
+            name: data.data,
+            path: data.data
           }
-
-          props.onChange({
-            dataType: 'array',
-            useType: 'link',
-            value: newData
-          });
+        ];
+        if (props.value?.value?.length > 0) {
+          newData = newData.concat(props.value?.value);
         }
+
+        props.onChange({
+          dataType: 'array',
+          useType: 'link',
+          value: newData
+        });
       })
-      .catch(() => {
-        setUploadingFiles(uploadingFiles.filter((item) => item !== file));
+      .catch((e) => {
+        removeUploading(file);
         Taro.showToast({
-          title: '上传出错',
+          title: e?.message || '上传出错',
           icon: 'none',
           duration: 2000
         });
@@ -124,7 +123,7 @@ export default function FlowVideoUpload(props) {
       useType: 'link',
       value: updatedUrls
     });
-    setUploadingFiles(uploadingFiles.filter((item) => item !== file));
+    setUploadingFiles((prev) => prev.filter((item) => item !== file));
   };
 
   const handleClick = (key) => {
@@ -133,11 +132,8 @@ export default function FlowVideoUpload(props) {
   };
 
   return (
-    <View>
-      <View style={{ marginTop: '-66rpx', float: 'right', padding: '20rpx' }} onClick={chooseVideo}>
-        <Image className="qf-upload-button" src={uploadIcon} />
-      </View>
-      <View style={{ display: 'flex', flexWrap: 'wrap' }}>
+    <View style={uploadRootStyle}>
+      <View style={uploadListStyle}>
         {uploadingFiles.map((file, index) => (
           <View key={file.fileKey} className="uploading-file">
             <PreviewVideo id={file.fileKey} className="uploading-file-target" src={file.filePath} />
@@ -175,6 +171,9 @@ export default function FlowVideoUpload(props) {
               </View>
             </View>
           ))}
+      </View>
+      <View style={uploadTriggerStyle} onClick={chooseVideo} catchMove>
+        <Image className="qf-upload-button" src={uploadIcon} />
       </View>
     </View>
   );
