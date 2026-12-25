@@ -4,11 +4,12 @@ import { View, Button, Image, Video } from '@tarojs/components';
 import request from '@/utils/request';
 
 export default function PreviewVideo(props) {
-  const { src } = props;
+  const { src, poster } = props;
   const [controlsVisible, setControlsVisible] = useState(false);
   const [id, setId] = useState(Math.random().toString());
   const [isOpen, setIsOpen] = useState(false);
   const isDingTalk = Taro.getEnv && Taro.getEnv() === 'dd';
+  const isWeapp = Taro.getEnv && Taro.getEnv() === Taro.ENV_TYPE.WEAPP;
 
   const handleClick = () => {
     if (src) {
@@ -45,9 +46,11 @@ export default function PreviewVideo(props) {
           controls={controlsVisible}
           autoplay={false}
           showFullscreenBtn={false}
+          showCenterPlayBtn
           autoPauseIfNavigate
           objectFit={'contain'}
-          enableNative={false}
+          enableNative={!!isWeapp}
+          poster={poster || ''}
           onFullScreenChange={onFullScreenChange}
           {...props}
           id={id}
@@ -94,7 +97,8 @@ export default function PreviewVideo(props) {
               showFullscreenBtn={false}
               autoPauseIfNavigate
               objectFit={'contain'}
-              enableNative={false}
+              enableNative={!!isWeapp}
+              poster={poster || ''}
               style={{ width: '100%', height: '100%' }}
               {...props}
               id={`${id}-fullscreen`}

@@ -78,13 +78,32 @@ export default function FlowVideoUpload(props) {
       });
   };
 
+  const resolveVideoSourceType = () => {
+    if (inputConfig?.enableTakePhoto) {
+      return ['camera'];
+    }
+    try {
+      const info = Taro.getSystemInfoSync();
+      const platform = (info.platform || '').toLowerCase();
+      const system = (info.system || '').toLowerCase();
+      const isAndroid =
+        platform === 'android' ||
+        system.indexOf('android') >= 0 ||
+        system.indexOf('harmony') >= 0 ||
+        platform === 'ohos';
+      return isAndroid ? ['camera'] : ['album', 'camera'];
+    } catch (e) {
+      return ['album', 'camera'];
+    }
+  };
+
   const chooseVideo = () => {
     if (readonly) {
       return;
     }
     Taro.chooseVideo({
       sizeType: ['compressed'],
-      sourceType: inputConfig?.enableTakePhoto ? ['camera'] : ['album', 'camera'],
+      sourceType: resolveVideoSourceType(),
       success: (res) => {
         const tempFilePath = res.tempFilePath;
         if (props.value?.value?.length + 1 >= inputConfig?.maxUploadNum) {

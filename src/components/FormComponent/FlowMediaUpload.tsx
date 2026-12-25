@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import Taro from '@tarojs/taro';
-import { View, Button, Image, Video } from '@tarojs/components';
+import { View, Button, Image } from '@tarojs/components';
 import request from '@/utils/request';
 import PreviewVideo from '@/components/PreviewVideo';
 import AuthVideo from '@/components/AuthVideo';
@@ -30,6 +30,9 @@ export default function FlowMediaUpload(props) {
     children
   } = props.config;
   const [uploadingFiles, setUploadingFiles] = useState([]);
+  const [androidSourcePicker, setAndroidSourcePicker] = useState(null);
+  /** 打开来源面板时记录平台，避免渲染阶段误判导致安卓出现相册入口 */
+  const [pickerPlatform, setPickerPlatform] = useState(null);
   const context = useContext(Context);
 
   const removeUploading = (target) => {
@@ -102,12 +105,66 @@ export default function FlowMediaUpload(props) {
   // 统一 sourceType
   const sourceType = inputConfig?.enableTakePhoto ? ['camera'] : ['album', 'camera'];
 
-  const isAndroid = () => {
+  const getWeappPlatform = () => {
     try {
-      return Taro.getSystemInfoSync().platform === 'android';
+      const info = Taro.getSystemInfoSync();
+      const platform = (info.platform || '').toLowerCase();
+      const system = (info.system || '').toLowerCase();
+      if (
+        platform === 'android' ||
+        system.indexOf('android') >= 0 ||
+        system.indexOf('harmony') >= 0 ||
+        platform === 'ohos'
+      ) {
+        return 'android';
+      }
+      if (platform === 'ios' || platform === 'iphone' || system.indexOf('ios') >= 0) {
+        return 'ios';
+      }
+      return 'other';
+    } catch (e) {
+      return 'other';
+    }
+  };
+
+  const isAndroid = () => getWeappPlatform() === 'android';
+
+  const isIOS = () => getWeappPlatform() === 'ios';
+
+  /** 安卓仅允许相机拍摄，不提供相册 */
+  const pickSourceTypeForApi = () => (isAndroid() ? ['camera'] : sourceType);
+
+  /** 企微安卓 chooseMedia 不稳定，一律走 chooseImage / chooseVideo */
+  const avoidChooseMedia = () => isAndroid();
+
+  const isWeChatWork = () => {
+    try {
+      return Taro.getEnv && Taro.getEnv() === Taro.ENV_TYPE.WEAPP;
     } catch (e) {
       return false;
     }
+  };
+
+  const afterSheetDismiss = (fn) => {
+    setTimeout(fn, 450);
+  };
+
+  const wxApi = () => {
+    if (typeof wx !== 'undefined') {
+      return wx;
+    }
+    return Taro;
+  };
+
+  const getPickCount = () => {
+    const maxNum = inputConfig?.maxUploadNum || 1;
+    const current = props.value?.value?.length || 0;
+    return Math.max(1, maxNum - current);
+  };
+
+  const closeAndroidPicker = () => {
+    setAndroidSourcePicker(null);
+    setPickerPlatform(null);
   };
 
   // 校验上传数量和大小
@@ -141,69 +198,88 @@ export default function FlowMediaUpload(props) {
     const maxNum = inputConfig?.maxUploadNum || 1;
     const current = props.value?.value?.length || 0;
     const count = Math.max(1, maxNum - current);
-    const runChoose = (chooser) =>
-      chooser({
-        count,
-        sizeType: ['compressed'],
-        sourceType,
-        success: (res) => {
-          const tempFiles = res.tempFiles || [];
-          const paths = res.tempFilePaths || tempFiles.map((f) => f.tempFilePath || f.path);
-          if (!checkUploadLimit(tempFiles.length ? tempFiles : paths.map((p) => ({ size: 0 })), props.value?.value, inputConfig)) {
-            return;
-          }
-          paths.forEach((filePath) => upload({ filePath, type: 'image' }));
-        },
-        fail: onPickFail
-      });
-    if (typeof Taro.chooseMedia === 'function') {
-      runChoose((opts) =>
-        Taro.chooseMedia({
-          ...opts,
-          mediaType: ['image']
-        })
-      );
-    } else {
-      runChoose((opts) => Taro.chooseImage(opts));
+    const onImageSuccess = (res) => {
+      const tempFiles = res.tempFiles || [];
+      const paths =
+        res.tempFilePaths || tempFiles.map((f) => f.tempFilePath || f.path);
+      if (
+        !checkUploadLimit(
+          tempFiles.length ? tempFiles : paths.map(() => ({ size: 0 })),
+          props.value?.value,
+          inputConfig
+        )
+      ) {
+        return;
+      }
+      paths.forEach((filePath) => upload({ filePath, type: 'image' }));
+    };
+
+    const chooseImageOpts = {
+      count,
+      sizeType: ['compressed'],
+      sourceType: pickSourceTypeForApi(),
+      success: onImageSuccess,
+      fail: onPickFail
+    };
+
+    if (avoidChooseMedia() || typeof Taro.chooseMedia !== 'function') {
+      Taro.chooseImage(chooseImageOpts);
+      return;
     }
+    Taro.chooseMedia({
+      count,
+      sizeType: ['compressed'],
+      mediaType: ['image'],
+      sourceType: pickSourceTypeForApi(),
+      success: onImageSuccess,
+      fail: (err) => {
+        Taro.chooseImage({
+          ...chooseImageOpts,
+          fail: () => onPickFail(err)
+        });
+      }
+    });
   };
 
   const pickVideo = () => {
-    if (typeof Taro.chooseMedia === 'function') {
-      Taro.chooseMedia({
-        count: 1,
-        mediaType: ['video'],
-        sourceType,
-        success: (res) => {
-          const tempFiles = res.tempFiles || [];
-          if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
-            return;
-          }
-          tempFiles.forEach((tempFile) => {
-            upload({
-              filePath: tempFile.tempFilePath,
-              type: 'video'
-            });
-          });
-        },
-        fail: onPickFail
+    const onVideoFromMedia = (res) => {
+      const tempFiles = res.tempFiles || [];
+      if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
+        return;
+      }
+      tempFiles.forEach((tempFile) => {
+        uploadVideoFile(tempFile.tempFilePath, tempFile.thumbTempFilePath);
       });
-    } else {
+    };
+
+    const onVideoFromChoose = (videoRes) => {
+      if (!checkUploadLimit([videoRes], props.value?.value, inputConfig)) {
+        return;
+      }
+      uploadVideoFile(videoRes.tempFilePath || videoRes.filePath, videoRes.thumbTempFilePath);
+    };
+
+    const runChooseVideo = () => {
       Taro.chooseVideo({
         compressed: true,
-        sourceType,
-        success: (videoRes) => {
-          if (!checkUploadLimit([videoRes], props.value?.value, inputConfig)) {
-            return;
-          }
-          upload({
-            filePath: videoRes.tempFilePath || videoRes.filePath,
-            type: 'video'
-          });
-        },
+        sourceType: pickSourceTypeForApi(),
+        maxDuration: 60,
+        success: onVideoFromChoose,
         fail: onPickFail
       });
+    };
+
+    if (avoidChooseMedia() || isWeChatWork() || typeof Taro.chooseVideo === 'function') {
+      runChooseVideo();
+      return;
     }
+    Taro.chooseMedia({
+      count: 1,
+      mediaType: ['video'],
+      sourceType: pickSourceTypeForApi(),
+      success: onVideoFromMedia,
+      fail: (err) => runChooseVideo()
+    });
   };
 
   const onPickFail = (err) => {
@@ -213,6 +289,233 @@ export default function FlowMediaUpload(props) {
     }
     Taro.showToast({ title: msg || '无法选择文件', icon: 'none', duration: 2500 });
   };
+
+  const androidTakePhoto = (e) => {
+    e?.stopPropagation?.();
+    const api = wxApi();
+    const count = getPickCount();
+    api.chooseImage({
+      count,
+      sizeType: ['compressed'],
+      sourceType: ['camera'],
+      success: (imgRes) => {
+        closeAndroidPicker();
+        const paths = imgRes.tempFilePaths || [];
+        if (!checkUploadLimit(paths.map(() => ({ size: 0 })), props.value?.value, inputConfig)) {
+          return;
+        }
+        paths.forEach((filePath) => upload({ filePath, type: 'image' }));
+      },
+      fail: (err) => {
+        closeAndroidPicker();
+        onPickFail(err);
+      }
+    });
+  };
+
+  const androidTakeVideo = (e) => {
+    e?.stopPropagation?.();
+    const api = wxApi();
+    api.chooseVideo({
+      compressed: true,
+      sourceType: ['camera'],
+      success: (videoRes) => {
+        closeAndroidPicker();
+        if (!checkUploadLimit([videoRes], props.value?.value, inputConfig)) {
+          return;
+        }
+        uploadVideoFile(videoRes.tempFilePath || videoRes.filePath, videoRes.thumbTempFilePath);
+      },
+      fail: (err) => {
+        closeAndroidPicker();
+        onPickFail(err);
+      }
+    });
+  };
+
+  const iosPickFromAlbum = (e) => {
+    e?.stopPropagation?.();
+    const api = wxApi();
+    const mode = androidSourcePicker;
+    closeAndroidPicker();
+
+    const onAlbumImageSuccess = (res) => {
+      const tempFiles = res.tempFiles || [];
+      const paths = res.tempFilePaths || tempFiles.map((f) => f.tempFilePath || f.path);
+      if (
+        !checkUploadLimit(
+          tempFiles.length ? tempFiles : paths.map(() => ({ size: 0 })),
+          props.value?.value,
+          inputConfig
+        )
+      ) {
+        return;
+      }
+      paths.forEach((filePath) => upload({ filePath, type: 'image' }));
+    };
+
+    if (mode === 'image-ios') {
+      api.chooseImage({
+        count: getPickCount(),
+        sizeType: ['compressed'],
+        sourceType: ['album'],
+        success: onAlbumImageSuccess,
+        fail: onPickFail
+      });
+      return;
+    }
+    if (mode === 'video-ios') {
+      api.chooseVideo({
+        compressed: true,
+        sourceType: ['album'],
+        maxDuration: 60,
+        success: (videoRes) => {
+          if (!checkUploadLimit([videoRes], props.value?.value, inputConfig)) {
+            return;
+          }
+          uploadVideoFile(videoRes.tempFilePath || videoRes.filePath, videoRes.thumbTempFilePath);
+        },
+        fail: onPickFail
+      });
+      return;
+    }
+    if (mode === 'mixed-ios') {
+      if (typeof Taro.chooseMedia === 'function') {
+        Taro.chooseMedia({
+          count: getPickCount(),
+          mediaType: ['image', 'video'],
+          sourceType: ['album'],
+          success: (res) => {
+            const tempFiles = res.tempFiles || [];
+            if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
+              return;
+            }
+            tempFiles.forEach((tempFile) => {
+              const path = tempFile.tempFilePath || tempFile.filePath;
+              const fileType = tempFile.fileType || tempFile.type || 'image';
+              if (fileType === 'video') {
+                uploadVideoFile(path, tempFile.thumbTempFilePath);
+              } else {
+                upload({ filePath: path, type: 'image' });
+              }
+            });
+          },
+          fail: onPickFail
+        });
+        return;
+      }
+      Taro.showActionSheet({
+        itemList: ['图片', '视频'],
+        success: (res) => {
+          afterSheetDismiss(() => {
+            if (res.index === 0) {
+              api.chooseImage({
+                count: getPickCount(),
+                sizeType: ['compressed'],
+                sourceType: ['album'],
+                success: onAlbumImageSuccess,
+                fail: onPickFail
+              });
+            } else if (res.index === 1) {
+              api.chooseVideo({
+                compressed: true,
+                sourceType: ['album'],
+                maxDuration: 60,
+                success: (videoRes) => {
+                  if (!checkUploadLimit([videoRes], props.value?.value, inputConfig)) {
+                    return;
+                  }
+                  uploadVideoFile(
+                    videoRes.tempFilePath || videoRes.filePath,
+                    videoRes.thumbTempFilePath
+                  );
+                },
+                fail: onPickFail
+              });
+            }
+          });
+        }
+      });
+    }
+  };
+
+  const uploadVideoFile = (filePath, poster) => {
+    upload({
+      filePath,
+      type: 'video',
+      poster: poster || ''
+    });
+  };
+
+  const stopMaskClose = (e) => {
+    if (e && typeof e.stopPropagation === 'function') {
+      e.stopPropagation();
+    }
+  };
+
+  const openAndroidSourcePicker = (mediaType) => {
+    const onlyCamera = inputConfig?.enableTakePhoto;
+    const hasImage = mediaType.includes('image');
+    const hasVideo = mediaType.includes('video');
+    const platform = getWeappPlatform();
+    setPickerPlatform(platform);
+
+    if (onlyCamera && hasImage && !hasVideo) {
+      setAndroidSourcePicker(platform === 'ios' ? 'image-ios' : 'image-android');
+      return;
+    }
+    if (onlyCamera && hasVideo && !hasImage) {
+      setAndroidSourcePicker(platform === 'ios' ? 'video-ios' : 'video-android');
+      return;
+    }
+    if (onlyCamera && hasImage && hasVideo) {
+      setAndroidSourcePicker(platform === 'ios' ? 'mixed-ios' : 'mixed-android');
+      return;
+    }
+
+    if (platform === 'android') {
+      if (hasImage && !hasVideo) {
+        setAndroidSourcePicker('image-android');
+        return;
+      }
+      if (hasVideo && !hasImage) {
+        setAndroidSourcePicker('video-android');
+        return;
+      }
+      setAndroidSourcePicker('mixed-android');
+      return;
+    }
+
+    if (platform === 'ios') {
+      if (hasImage && !hasVideo) {
+        setAndroidSourcePicker('image-ios');
+        return;
+      }
+      if (hasVideo && !hasImage) {
+        setAndroidSourcePicker('video-ios');
+        return;
+      }
+      setAndroidSourcePicker('mixed-ios');
+      return;
+    }
+
+    if (hasImage && !hasVideo) {
+      pickImages();
+      return;
+    }
+    if (hasVideo && !hasImage) {
+      pickVideo();
+      return;
+    }
+    setAndroidSourcePicker('mixed-android');
+  };
+
+  const showAlbumInPicker =
+    !inputConfig?.enableTakePhoto &&
+    pickerPlatform === 'ios' &&
+    (androidSourcePicker === 'image-ios' ||
+      androidSourcePicker === 'video-ios' ||
+      androidSourcePicker === 'mixed-ios');
 
   const chooseMedia = (e) => {
     e?.stopPropagation?.();
@@ -268,7 +571,7 @@ export default function FlowMediaUpload(props) {
         Taro.showActionSheet({
           itemList: ['图片', '视频'],
           success: (res) => {
-            console.log(res);
+            afterSheetDismiss(() => {
             if (res.index === 0) {
               dd.chooseImage({
                 count: inputConfig?.maxUploadNum || 1,
@@ -305,64 +608,29 @@ export default function FlowMediaUpload(props) {
                 }
               });
             }
+            });
           }
         });
         return;
       }
     }
 
-    // 企微/微信：安卓上 chooseMedia 同时选图+视频易失败，拆成 ActionSheet
-    if (mediaType.length > 1 && isAndroid()) {
-      Taro.showActionSheet({
-        itemList: ['图片', '视频'],
-        success: (res) => {
-          if (res.index === 0) {
-            pickImages();
-          } else if (res.index === 1) {
-            pickVideo();
-          }
-        },
-        fail: (err) => {
-          const msg = err?.errMsg || '';
-          if (!msg.includes('cancel')) {
-            onPickFail(err);
-          }
-        }
-      });
+    const useCustomSourcePicker = !(Taro.getEnv && Taro.getEnv() === 'dd');
+
+    if (useCustomSourcePicker && (isAndroid() || isIOS())) {
+      openAndroidSourcePicker(mediaType);
       return;
     }
 
-    if (mediaType.length === 1 && mediaType[0] === 'image') {
-      pickImages();
-      return;
-    }
-    if (mediaType.length === 1 && mediaType[0] === 'video') {
-      pickVideo();
-      return;
-    }
-
-    const maxNum = inputConfig?.maxUploadNum || 1;
-    const current = props.value?.value?.length || 0;
-    const count = Math.max(1, maxNum - current);
-
-    Taro.chooseMedia({
-      count,
-      sizeType: ['compressed'],
-      mediaType,
-      sourceType,
+    Taro.showActionSheet({
+      itemList: ['图片', '视频'],
       success: (res) => {
-        const tempFiles = res.tempFiles;
-        if (!checkUploadLimit(tempFiles, props.value?.value, inputConfig)) {
-          return;
+        if (res.index === 0) {
+          pickImages();
+        } else if (res.index === 1) {
+          pickVideo();
         }
-        tempFiles.forEach((tempFile) => {
-          upload({
-            filePath: tempFile.tempFilePath,
-            type: tempFile.type || tempFile.fileType || 'image'
-          });
-        });
-      },
-      fail: onPickFail
+      }
     });
   };
 
@@ -385,7 +653,12 @@ export default function FlowMediaUpload(props) {
               <PreviewImage id={file.fileKey} className="uploading-file-target" mode="aspectFit" src={file.filePath} />
             )}
             {file.type === 'video' && (
-              <PreviewVideo id={file.fileKey} className="uploading-file-target" src={file.filePath} />
+              <PreviewVideo
+                id={file.fileKey}
+                className="uploading-file-target"
+                src={file.filePath}
+                poster={file.poster}
+              />
             )}
             {file.status === 'loading' && (
               <View
@@ -428,6 +701,59 @@ export default function FlowMediaUpload(props) {
       <View style={uploadTriggerStyle} onClick={chooseMedia} catchMove>
         <Image className="qf-upload-button" src={uploadIcon} />
       </View>
+      {androidSourcePicker && (
+        <View className="qf-media-source-mask" onClick={closeAndroidPicker} catchMove>
+          <View
+            className="qf-media-source-panel"
+            catchMove
+            catchClick={stopMaskClose}
+            onClick={stopMaskClose}
+          >
+            <View className="qf-media-source-group qf-media-source-group-flush" catchClick={stopMaskClose}>
+              {(androidSourcePicker === 'mixed' ||
+                androidSourcePicker === 'mixed-camera-only' ||
+                androidSourcePicker === 'mixed-android' ||
+                androidSourcePicker === 'mixed-ios' ||
+                androidSourcePicker === 'image-ios' ||
+                androidSourcePicker === 'image-android') && (
+                <Button
+                  className="qf-media-source-item"
+                  hoverClass="none"
+                  catchClick={androidTakePhoto}
+                  onClick={androidTakePhoto}
+                >
+                  拍照
+                </Button>
+              )}
+              {(androidSourcePicker === 'mixed' ||
+                androidSourcePicker === 'mixed-camera-only' ||
+                androidSourcePicker === 'mixed-android' ||
+                androidSourcePicker === 'mixed-ios' ||
+                androidSourcePicker === 'video-ios' ||
+                androidSourcePicker === 'video-android') && (
+                <Button
+                  className="qf-media-source-item"
+                  hoverClass="none"
+                  catchClick={androidTakeVideo}
+                  onClick={androidTakeVideo}
+                >
+                  摄像
+                </Button>
+              )}
+              {showAlbumInPicker && (
+                <Button
+                  className="qf-media-source-item qf-media-source-item-last"
+                  hoverClass="none"
+                  catchClick={iosPickFromAlbum}
+                  onClick={iosPickFromAlbum}
+                >
+                  从手机相册选择
+                </Button>
+              )}
+            </View>
+          </View>
+        </View>
+      )}
     </View>
   );
 }

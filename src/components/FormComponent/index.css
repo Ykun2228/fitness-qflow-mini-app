@@ -15,6 +15,65 @@
   /*border: 2rpx solid #eee;*/
 }
 
+.qf-media-source-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100010;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* 贴屏幕最底，盖住底部「确认」；点蒙层可关闭 */
+.qf-media-source-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100011;
+  background: #fff;
+  padding: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.qf-media-source-group {
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  overflow: hidden;
+}
+
+.qf-media-source-group-flush {
+  margin-bottom: 0;
+}
+
+.qf-media-source-item {
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  background: #fff;
+  font-size: 34rpx;
+  line-height: 112rpx;
+  height: 112rpx;
+  color: #000;
+  font-weight: normal;
+}
+
+.qf-media-source-item::after {
+  border: none;
+}
+
+.qf-media-source-item-tap {
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.qf-media-source-item-last::after {
+  border: none;
+}
+
 .uploading-file-target {
   width: 100%;
   height: 100%;

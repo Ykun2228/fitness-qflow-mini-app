@@ -128,12 +128,47 @@ export default function FlowImageUpload(props) {
       Taro.showToast({ title: '当前为只读，无法上传', icon: 'none', duration: 2000 });
       return;
     }
-    const sourceType = inputConfig?.enableTakePhoto ? ['camera'] : ['album', 'camera'];
+    const getPlatformInfo = () => {
+      try {
+        const info = Taro.getSystemInfoSync();
+        const platform = (info.platform || '').toLowerCase();
+        const system = (info.system || '').toLowerCase();
+        const isAndroid =
+          platform === 'android' ||
+          system.indexOf('android') >= 0 ||
+          system.indexOf('harmony') >= 0 ||
+          platform === 'ohos';
+        return { isAndroid };
+      } catch (e) {
+        return { isAndroid: false };
+      }
+    };
+    const { isAndroid } = getPlatformInfo();
+    const sourceType = inputConfig?.enableTakePhoto
+      ? ['camera']
+      : isAndroid
+        ? ['camera']
+        : ['album', 'camera'];
     const maxNum = Math.max(1, inputConfig?.maxUploadNum ?? 1);
     const current = props.value?.value?.length || 0;
     const count = Math.max(1, maxNum - current);
 
-    // 企微/微信优先 chooseMedia，避免 chooseImage 无响应
+    const avoidChooseMedia = isAndroid;
+
+    const chooseImageOpts = {
+      count,
+      sizeType: ['compressed'],
+      sourceType,
+      success: (res) => applyChosenImages(res.tempFiles, res.tempFilePaths),
+      fail: onPickFail
+    };
+
+  // 企微安卓：禁止 chooseMedia（含 mixed mode 报错）
+    if (avoidChooseMedia) {
+      Taro.chooseImage(chooseImageOpts);
+      return;
+    }
+
     if (typeof Taro.chooseMedia === 'function') {
       Taro.chooseMedia({
         count,
@@ -146,13 +181,7 @@ export default function FlowImageUpload(props) {
       return;
     }
 
-    Taro.chooseImage({
-      count,
-      sizeType: ['compressed'],
-      sourceType,
-      success: (res) => applyChosenImages(res.tempFiles, res.tempFilePaths),
-      fail: onPickFail
-    });
+    Taro.chooseImage(chooseImageOpts);
   };
 
   const onRemove = (file, key) => {

@@ -77,6 +77,13 @@ const request = {
     header.qToken = token;
   },
 
+  getAuthHeader() {
+    const h = { ...header };
+    delete h['Content-Type'];
+    delete h['content-type'];
+    return h;
+  },
+
   getFullUrl(url) {
     if (url && url.indexOf('/') === 0) {
       url = host + url;
